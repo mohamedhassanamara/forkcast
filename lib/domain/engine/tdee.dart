@@ -125,7 +125,7 @@ abstract final class TdeeEngine {
         conf = Confidence.low;
         reason = complete.length < params.minUsableDays
             ? 'Only ${complete.length} complete days in the last ${params.windowDays} (need ${params.minUsableDays}); using your profile estimate.'
-            : 'Only $weighIns weigh-ins in the last ${params.windowDays} days (need ${params.minWeighIns}).';
+            : 'Only ${plural(weighIns, 'weigh-in')} in the last ${params.windowDays} days (need ${params.minWeighIns}).';
       } else {
         final xs = [for (final p in windowPoints) daysBetween(from, p.day).toDouble()];
         final ys = [for (final p in windowPoints) p.trend];
@@ -148,10 +148,10 @@ abstract final class TdeeEngine {
         if (sumRecent + delta < -params.weeklyClamp) delta = -params.weeklyClamp - sumRecent;
         if (complete.length >= 16 && weighIns >= 10) {
           conf = Confidence.high;
-          reason = '${complete.length} complete days and $weighIns weigh-ins in the last ${params.windowDays} days.';
+          reason = '${plural(complete.length, 'complete day')} and ${plural(weighIns, 'weigh-in')} in the last ${params.windowDays} days.';
         } else {
           conf = Confidence.medium;
-          reason = '${complete.length} complete days and $weighIns weigh-ins in the last ${params.windowDays} days; more data will tighten it.';
+          reason = '${plural(complete.length, 'complete day')} and ${plural(weighIns, 'weigh-in')} in the last ${params.windowDays} days; more data will tighten it.';
         }
       }
       var next = (prev + delta).clamp(lo, hi);

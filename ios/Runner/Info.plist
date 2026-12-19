@@ -24,6 +24,10 @@
 	<string>????</string>
 	<key>CFBundleVersion</key>
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
+	<key>NSHealthShareUsageDescription</key>
+	<string>Forkcast reads your weight, body fat, steps, active energy, sleep, resting heart rate and workouts to learn your real energy expenditure, plan walk quests and explain changes in your trend.</string>
+	<key>NSHealthUpdateUsageDescription</key>
+	<string>Forkcast writes the meals you log (energy, macros and micronutrients) and your weigh-ins to Apple Health so other apps can use them.</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>UIApplicationSceneManifest</key>
@@ -56,8 +60,6 @@
 	<key>UISupportedInterfaceOrientations</key>
 	<array>
 		<string>UIInterfaceOrientationPortrait</string>
-		<string>UIInterfaceOrientationLandscapeLeft</string>
-		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
 	<key>UISupportedInterfaceOrientations~ipad</key>
 	<array>

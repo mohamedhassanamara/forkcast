@@ -1,0 +1,36 @@
+import 'package:forkcast/domain/nutrients/catalog.dart';
+import 'package:intl/intl.dart';
+
+const kgPerLb = 0.45359237;
+
+abstract final class Fmt {
+  static final _int = NumberFormat.decimalPattern();
+
+  static String kcal(num v) => '${_int.format(v.round())} kcal';
+  static String number(num v) => _int.format(v.round());
+  static String grams(num v) => v >= 10 ? '${v.round()} g' : '${v.toStringAsFixed(1)} g';
+
+  /// Amount of a nutrient in its catalog unit, compact.
+  static String nutrient(String key, double? v) {
+    if (v == null) return '—';
+    final n = NutrientCatalog.byKey[key];
+    final unit = n?.unit.symbol ?? '';
+    final s = v >= 100 ? v.round().toString() : v >= 10 ? v.toStringAsFixed(0) : v >= 1 ? v.toStringAsFixed(1) : v.toStringAsFixed(2);
+    return unit == 'kcal' ? '$s kcal' : '$s $unit';
+  }
+
+  static String weight(double kg, {required bool imperial, int digits = 1}) =>
+      imperial ? '${(kg / kgPerLb).toStringAsFixed(digits)} lb' : '${kg.toStringAsFixed(digits)} kg';
+
+  static String rate(double kgPerWeek, {required bool imperial}) {
+    final v = imperial ? kgPerWeek / kgPerLb : kgPerWeek;
+    final sign = v > 0 ? '+' : v < 0 ? '−' : '±';
+    return '$sign${v.abs().toStringAsFixed(2)} ${imperial ? 'lb' : 'kg'}/wk';
+  }
+
+  static String day(DateTime d) => DateFormat.MMMEd().format(d);
+  static String shortDay(DateTime d) => DateFormat.MMMd().format(d);
+  static String weekday(DateTime d) => DateFormat.E().format(d);
+  static String time(DateTime d) => DateFormat.jm().format(d);
+  static String pct(double v) => '${(v * 100).round()}%';
+}

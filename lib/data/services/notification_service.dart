@@ -27,6 +27,11 @@ abstract class NotificationScheduler {
 class LocalNotificationScheduler implements NotificationScheduler {
   final _plugin = FlutterLocalNotificationsPlugin();
   bool _ready = false;
+  final _initialized = Completer<void>();
+
+  /// Scheduling waits for [init] (time zone + plugin), which the app shell
+  /// starts on launch; the first dashboard can otherwise race it.
+  Future<void> get _whenReady => _initialized.future;
 
   static const logCategory = 'forkcast_log';
   static const walkCategory = 'forkcast_walk';
@@ -66,6 +71,7 @@ class LocalNotificationScheduler implements NotificationScheduler {
       if (p != null) scheduleMicrotask(() => onOpen(p));
     }
     _ready = true;
+    _initialized.complete();
   }
 
   @override
@@ -75,12 +81,16 @@ class LocalNotificationScheduler implements NotificationScheduler {
   }
 
   @override
-  Future<List<({int id, String? title, String? body, String? payload})>> pending() async => [
-        for (final p in await _plugin.pendingNotificationRequests()) (id: p.id, title: p.title, body: p.body, payload: p.payload),
-      ];
+  Future<List<({int id, String? title, String? body, String? payload})>> pending() async {
+    await _whenReady;
+    return [
+      for (final p in await _plugin.pendingNotificationRequests()) (id: p.id, title: p.title, body: p.body, payload: p.payload),
+    ];
+  }
 
   @override
   Future<void> schedule(PlannedNotification n) async {
+    await _whenReady;
     final category = switch (n.type) {
       ReminderType.meal => logCategory,
       ReminderType.walk => walkCategory,
@@ -100,7 +110,10 @@ class LocalNotificationScheduler implements NotificationScheduler {
   }
 
   @override
-  Future<void> cancel(int id) => _plugin.cancel(id: id);
+  Future<void> cancel(int id) async {
+    await _whenReady;
+    await _plugin.cancel(id: id);
+  }
 }
 
 class FakeNotificationScheduler implements NotificationScheduler {

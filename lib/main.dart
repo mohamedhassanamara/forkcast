@@ -1,16 +1,28 @@
+import 'dart:convert';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:forkcast/app/app.dart';
+import 'package:forkcast/app/bootstrap.dart';
+import 'package:forkcast/app/providers.dart';
+import 'package:forkcast/data/db/database.dart';
+import 'package:forkcast/domain/nutrients/dri.dart';
 import 'package:material_ui/material_ui.dart';
 
-void main() {
-  runApp(const MainApp());
-}
-
-class MainApp extends StatelessWidget {
-  const MainApp({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return const MaterialApp(
-      home: Scaffold(body: Center(child: Text('Hello World!'))),
-    );
-  }
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final db = AppDatabase.open();
+  final dri = DriTable.fromJson(jsonDecode(await rootBundle.loadString('assets/db/dri.json')) as Map<String, dynamic>);
+  await ensureFoodDb(db);
+  runApp(
+    ProviderScope(
+      overrides: [
+        dbProvider.overrideWithValue(db),
+        driProvider.overrideWithValue(dri),
+        developerModeProvider.overrideWithValue(kDebugMode),
+      ],
+      child: const ForkcastApp(),
+    ),
+  );
 }

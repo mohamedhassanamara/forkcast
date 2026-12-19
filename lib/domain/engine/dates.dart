@@ -61,3 +61,6 @@ double? slope(List<double> xs, List<double> ys) {
   if (den == 0) return null;
   return num / den;
 }
+
+/// `1 day`, `3 days`.
+String plural(int n, String word, [String? pluralWord]) => '$n ${n == 1 ? word : (pluralWord ?? '${word}s')}';

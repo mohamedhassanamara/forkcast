@@ -1,3 +1,4 @@
+import 'package:forkcast/domain/engine/dates.dart';
 import 'package:forkcast/domain/entities/enums.dart';
 
 enum DriftState {
@@ -55,10 +56,10 @@ abstract final class DriftDetector {
   static DriftResult detect(DriftInputs i) {
     String f(double? x) => x == null ? '?' : '${x >= 0 ? '+' : ''}${x.toStringAsFixed(2)}';
     if (i.weighIns14 < 7 || i.slope14 == null) {
-      return DriftResult(DriftState.insufficientData, 'Only ${i.weighIns14} weigh-ins in the last 14 days — need 7 to read your trend.');
+      return DriftResult(DriftState.insufficientData, 'Only ${plural(i.weighIns14, 'weigh-in')} in the last 14 days — need 7 to read your trend.');
     }
     if (i.completeDays14 < 5) {
-      return DriftResult(DriftState.insufficientData, 'Only ${i.completeDays14} complete logging days in the last 14 — need 5.');
+      return DriftResult(DriftState.insufficientData, 'Only ${plural(i.completeDays14, 'complete logging day')} in the last 14 — need 5.');
     }
     final s14 = i.slope14!;
     final goodLogging = i.completeDays14 >= 10;
@@ -68,7 +69,7 @@ abstract final class DriftDetector {
         return DriftResult(DriftState.onTrack, 'Weight steady (${f(s14)} kg/week).');
       }
       if (!goodLogging) {
-        return DriftResult(DriftState.adherenceProblem, 'Weight moving ${f(s14)} kg/week with only ${i.completeDays14} complete days logged — fix logging first.');
+        return DriftResult(DriftState.adherenceProblem, 'Weight moving ${f(s14)} kg/week with only ${plural(i.completeDays14, 'complete day')} logged — fix logging first.');
       }
       return DriftResult(DriftState.driftingWrongWay, 'Weight moving ${f(s14)} kg/week while maintaining.');
     }
