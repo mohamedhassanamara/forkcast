@@ -587,7 +587,11 @@ class EngineService {
     // Verify active quests (today and any left over from earlier days).
     final intervals = await (db.select(db.stepIntervals)..where((s) => s.start.isBiggerOrEqualValue(addDays(today, -2)))).get();
     final samples = [for (final s in intervals) StepSample(s.start, s.end, s.steps)];
-    final activeQuests = await (db.select(db.quests)..where((q) => q.status.equals(QuestStatus.active.name))).get();
+    // Never judge quests dated after the day being refreshed (e.g. a replay of
+    // past days while today's quests already exist).
+    final activeQuests = await (db.select(db.quests)
+          ..where((q) => q.status.equals(QuestStatus.active.name) & q.date.isSmallerOrEqualValue(dateKey(today))))
+        .get();
     for (final q in activeQuests) {
       final d = fromDateKey(q.date);
       final sum = summaries[q.date] ?? await logs.summary(d);

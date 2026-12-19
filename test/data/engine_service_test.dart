@@ -5,6 +5,7 @@ import 'package:forkcast/data/repos/log_repository.dart';
 import 'package:forkcast/data/seed/demo_seeder.dart';
 import 'package:forkcast/data/services/engine_service.dart';
 import 'package:forkcast/data/services/notification_service.dart';
+import 'package:forkcast/domain/engine/dates.dart';
 import 'package:forkcast/domain/engine/day_scoring.dart';
 import 'package:forkcast/domain/engine/drift_detector.dart';
 import 'package:forkcast/domain/engine/tdee.dart';
@@ -96,5 +97,17 @@ void main() {
     // Later in the day, past reminders drop out and nothing duplicates.
     final later = await svc.sync(dash, now: DateTime(2026, 12, 10, 15));
     expect(scheduler.scheduled.keys.toSet(), later.map((n) => n.id).toSet());
+  });
+
+  test('a refresh for an earlier day never settles later quests', () async {
+    final todayKey = dateKey(dayOf(now));
+    await engine.refresh(now: now);
+    final before = await (db.select(db.quests)..where((q) => q.date.equals(todayKey))).get();
+    expect(before, isNotEmpty);
+    // Replay yesterday morning (what the demo seeder does while the app is open).
+    await engine.refresh(now: DateTime(2026, 12, 9, 7, 5));
+    final after = await (db.select(db.quests)..where((q) => q.date.equals(todayKey))).get();
+    expect({for (final q in after) q.id: q.status}, {for (final q in before) q.id: q.status});
+    await engine.refresh(now: now);
   });
 }
