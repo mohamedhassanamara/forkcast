@@ -1,0 +1,1 @@
+{"schema":"forkcast.capture.v1","meal":"dinner","items":[{"name":"Beef steak","quantity":200,"unit":"g","nutrients":{"energy_kcal":420,"protein_g":52g,"carbs_g":0,"fat_g":23 g,"iron_mg":5.2mg,"zinc_mg":9 mg,"vitamin_b12_mcg":4.8 mcg}}]}

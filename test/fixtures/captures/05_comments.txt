@@ -1,0 +1,20 @@
+{
+  // AI generated
+  "schema": "forkcast.capture.v1",
+  "meal": "lunch",
+  "items": [
+    {
+      "name": "Tuna salad", /* canned in water */
+      "quantity": 200,
+      "unit": "g",
+      "basis": "portion",
+      "nutrients": {
+        "energy_kcal": 220, // approx
+        "protein_g": 30,
+        "carbs_g": 8,
+        "fiber_g": 3,
+        "fat_g": 7
+      }
+    }
+  ]
+}

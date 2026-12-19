@@ -1,0 +1,32 @@
+{
+  "schema": "forkcast.dri.v1",
+  "population": "Healthy adults, non-pregnant, non-lactating",
+  "age_bands": ["19-30", "31-50", "51-70", "71+"],
+  "nutrients": {
+    "calcium_mg":         {"kind": "rda", "male": [1000, 1000, 1000, 1200], "female": [1000, 1000, 1200, 1200], "ul": [2500, 2500, 2000, 2000], "ul_scope": "total", "source": "NIH ODS Calcium fact sheet (IOM 2011)"},
+    "iron_mg":            {"kind": "rda", "male": [8, 8, 8, 8], "female": [18, 18, 8, 8], "ul": [45, 45, 45, 45], "ul_scope": "total", "source": "NIH ODS Iron fact sheet (IOM 2001)"},
+    "magnesium_mg":       {"kind": "rda", "male": [400, 420, 420, 420], "female": [310, 320, 320, 320], "ul": [350, 350, 350, 350], "ul_scope": "supplemental", "source": "NIH ODS Magnesium fact sheet (IOM 1997); UL applies to supplemental magnesium only"},
+    "zinc_mg":            {"kind": "rda", "male": [11, 11, 11, 11], "female": [8, 8, 8, 8], "ul": [40, 40, 40, 40], "ul_scope": "total", "source": "NIH ODS Zinc fact sheet (IOM 2001)"},
+    "potassium_mg":       {"kind": "ai", "male": [3400, 3400, 3400, 3400], "female": [2600, 2600, 2600, 2600], "ul": null, "source": "NIH ODS Potassium fact sheet (NASEM 2019)"},
+    "sodium_mg":          {"kind": "cdrr", "male": [2300, 2300, 2300, 2300], "female": [2300, 2300, 2300, 2300], "adequate": [1500, 1500, 1500, 1500], "ul": null, "source": "NASEM 2019 Sodium and Potassium DRIs: AI 1,500 mg, CDRR 2,300 mg"},
+    "phosphorus_mg":      {"kind": "rda", "male": [700, 700, 700, 700], "female": [700, 700, 700, 700], "ul": [4000, 4000, 4000, 3000], "ul_scope": "total", "source": "NIH ODS Phosphorus fact sheet (IOM 1997)"},
+    "selenium_mcg":       {"kind": "rda", "male": [55, 55, 55, 55], "female": [55, 55, 55, 55], "ul": [400, 400, 400, 400], "ul_scope": "total", "source": "NIH ODS Selenium fact sheet (IOM 2000)"},
+    "copper_mg":          {"kind": "rda", "male": [0.9, 0.9, 0.9, 0.9], "female": [0.9, 0.9, 0.9, 0.9], "ul": [10, 10, 10, 10], "ul_scope": "total", "source": "NIH ODS Copper fact sheet (IOM 2001)"},
+    "manganese_mg":       {"kind": "ai", "male": [2.3, 2.3, 2.3, 2.3], "female": [1.8, 1.8, 1.8, 1.8], "ul": [11, 11, 11, 11], "ul_scope": "total", "source": "NIH ODS Manganese fact sheet (IOM 2001)"},
+    "iodine_mcg":         {"kind": "rda", "male": [150, 150, 150, 150], "female": [150, 150, 150, 150], "ul": [1100, 1100, 1100, 1100], "ul_scope": "total", "source": "NIH ODS Iodine fact sheet (IOM 2001)"},
+    "vitamin_a_mcg_rae":  {"kind": "rda", "male": [900, 900, 900, 900], "female": [700, 700, 700, 700], "ul": [3000, 3000, 3000, 3000], "ul_scope": "preformed", "source": "NIH ODS Vitamin A fact sheet (IOM 2001); UL applies to preformed vitamin A (retinol) only"},
+    "vitamin_c_mg":       {"kind": "rda", "male": [90, 90, 90, 90], "female": [75, 75, 75, 75], "ul": [2000, 2000, 2000, 2000], "ul_scope": "total", "source": "NIH ODS Vitamin C fact sheet (IOM 2000)"},
+    "vitamin_d_mcg":      {"kind": "rda", "male": [15, 15, 15, 20], "female": [15, 15, 15, 20], "ul": [100, 100, 100, 100], "ul_scope": "total", "source": "NIH ODS Vitamin D fact sheet (IOM 2011); 1 mcg = 40 IU"},
+    "vitamin_e_mg":       {"kind": "rda", "male": [15, 15, 15, 15], "female": [15, 15, 15, 15], "ul": [1000, 1000, 1000, 1000], "ul_scope": "supplemental", "source": "NIH ODS Vitamin E fact sheet (IOM 2000); UL applies to supplemental alpha-tocopherol"},
+    "vitamin_k_mcg":      {"kind": "ai", "male": [120, 120, 120, 120], "female": [90, 90, 90, 90], "ul": null, "source": "NIH ODS Vitamin K fact sheet (IOM 2001)"},
+    "thiamin_mg":         {"kind": "rda", "male": [1.2, 1.2, 1.2, 1.2], "female": [1.1, 1.1, 1.1, 1.1], "ul": null, "source": "NIH ODS Thiamin fact sheet (IOM 1998)"},
+    "riboflavin_mg":      {"kind": "rda", "male": [1.3, 1.3, 1.3, 1.3], "female": [1.1, 1.1, 1.1, 1.1], "ul": null, "source": "NIH ODS Riboflavin fact sheet (IOM 1998)"},
+    "niacin_mg":          {"kind": "rda", "male": [16, 16, 16, 16], "female": [14, 14, 14, 14], "ul": [35, 35, 35, 35], "ul_scope": "supplemental", "source": "NIH ODS Niacin fact sheet (IOM 1998); UL applies to supplements and fortified foods"},
+    "pantothenic_acid_mg":{"kind": "ai", "male": [5, 5, 5, 5], "female": [5, 5, 5, 5], "ul": null, "source": "NIH ODS Pantothenic Acid fact sheet (IOM 1998)"},
+    "vitamin_b6_mg":      {"kind": "rda", "male": [1.3, 1.3, 1.7, 1.7], "female": [1.3, 1.3, 1.5, 1.5], "ul": [100, 100, 100, 100], "ul_scope": "total", "source": "NIH ODS Vitamin B6 fact sheet (IOM 1998)"},
+    "folate_mcg_dfe":     {"kind": "rda", "male": [400, 400, 400, 400], "female": [400, 400, 400, 400], "ul": [1000, 1000, 1000, 1000], "ul_scope": "supplemental", "source": "NIH ODS Folate fact sheet (IOM 1998); UL applies to synthetic folic acid"},
+    "vitamin_b12_mcg":    {"kind": "rda", "male": [2.4, 2.4, 2.4, 2.4], "female": [2.4, 2.4, 2.4, 2.4], "ul": null, "source": "NIH ODS Vitamin B12 fact sheet (IOM 1998)"},
+    "choline_mg":         {"kind": "ai", "male": [550, 550, 550, 550], "female": [425, 425, 425, 425], "ul": [3500, 3500, 3500, 3500], "ul_scope": "total", "source": "NIH ODS Choline fact sheet (IOM 1998)"},
+    "fiber_g":            {"kind": "ai", "male": [38, 38, 30, 30], "female": [25, 25, 21, 21], "ul": null, "source": "IOM 2005 Macronutrients (14 g per 1,000 kcal); app uses 14 g/1,000 kcal of the energy target"}
+  }
+}

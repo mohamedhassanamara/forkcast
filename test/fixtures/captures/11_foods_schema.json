@@ -1,0 +1,1 @@
+{"schema":"forkcast.foods.v1","foods":[{"name":"Harissa (homemade)","basis":"per_100g","nutrients":{"energy_kcal":150,"protein_g":3,"carbs_g":12,"fiber_g":5,"fat_g":10,"sodium_mg":1500},"portions":[{"label":"1 tsp","grams":5},{"label":"1 tbsp","grams":15}]},{"name":"Bsissa mix","nutrients":{"energy_kcal":420,"protein_g":14,"carbs_g":55,"fat_g":15}}]}

@@ -1,0 +1,5 @@
+Sure! Here is the JSON for your meal:
+
+{"schema":"forkcast.capture.v1","meal":"dinner","items":[{"name":"Couscous with vegetables","quantity":300,"unit":"g","basis":"portion","confidence":0.7,"nutrients":{"energy_kcal":390,"protein_g":12,"carbs_g":70,"fiber_g":6,"fat_g":7}}]}
+
+Let me know if you want me to adjust the portion sizes. Enjoy your meal!

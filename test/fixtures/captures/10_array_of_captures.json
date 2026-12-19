@@ -1,0 +1,4 @@
+[
+ {"schema":"forkcast.capture.v1","meal":"breakfast","items":[{"name":"Eggs, scrambled","quantity":120,"unit":"g","nutrients":{"energy_kcal":180,"protein_g":12,"carbs_g":2,"fat_g":13.5}}]},
+ {"schema":"forkcast.capture.v1","meal":"lunch","items":[{"name":"Rice, white, cooked","quantity":200,"unit":"g","nutrients":{"energy_kcal":260,"protein_g":5.4,"carbs_g":57,"fat_g":0.6}}]}
+]

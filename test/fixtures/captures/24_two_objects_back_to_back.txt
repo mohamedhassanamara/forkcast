@@ -1,0 +1,4 @@
+Breakfast:
+{"schema":"forkcast.capture.v1","meal":"breakfast","items":[{"name":"Skyr","quantity":150,"unit":"g","nutrients":{"energy_kcal":95,"protein_g":16.5,"carbs_g":6,"fat_g":0.3}}]}
+Lunch:
+{"schema":"forkcast.capture.v1","meal":"lunch","items":[{"name":"Chickpea salad","quantity":250,"unit":"g","nutrients":{"energy_kcal":330,"protein_g":14,"carbs_g":40,"fiber_g":11,"fat_g":12}}]}
