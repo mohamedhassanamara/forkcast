@@ -207,7 +207,7 @@ class _ItemCardState extends State<_ItemCard> {
             Padding(
               padding: const EdgeInsets.only(top: 6),
               child: Text(
-                [if (it.source.quantity != null) '${it.source.quantity} ${it.source.unit ?? ''}'.trim(), ?it.source.householdMeasure].join(' · '),
+                [if (it.source.quantity != null) '${_qty(it.source.quantity!)} ${it.source.unit ?? ''}'.trim(), ?it.source.householdMeasure].join(' · '),
                 style: t.textTheme.bodySmall?.copyWith(color: t.colorScheme.onSurfaceVariant),
               ),
             ),
@@ -313,3 +313,5 @@ class _MatchDiff extends StatelessWidget {
     );
   }
 }
+
+String _qty(double q) => q == q.roundToDouble() ? q.round().toString() : q.toStringAsFixed(1);

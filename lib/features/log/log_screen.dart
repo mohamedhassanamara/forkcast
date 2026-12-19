@@ -56,6 +56,7 @@ class _LogScreenState extends ConsumerState<LogScreen> {
   }
 
   Future<void> _open(FoodHit hit) async {
+    FocusScope.of(context).unfocus();
     final target = _resolve(ref.read(logTargetProvider));
     final added = await showAddFoodSheet(context, hit: hit, day: target.day, slot: target.slot);
     if ((added ?? false) && mounted) showSnack(context, 'Added ${hit.name}');

@@ -10,6 +10,7 @@ import 'package:forkcast/data/db/database.dart';
 import 'package:forkcast/data/seed/demo_seeder.dart';
 import 'package:forkcast/domain/engine/dates.dart';
 import 'package:forkcast/domain/entities/enums.dart';
+import 'package:forkcast/features/capture/paste_flow.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Debug builds only: demo data and notification/outbox inspection.
@@ -82,6 +83,13 @@ class _DeveloperScreenState extends ConsumerState<DeveloperScreen> {
         children: [
           FilledButton.icon(onPressed: _progress == null ? _seed : null, icon: const Icon(Icons.science_outlined), label: const Text('Load 60-day demo data')),
           if (_progress != null) ...[const SizedBox(height: 8), LinearProgressIndicator(value: _progress)],
+          const SizedBox(height: 8),
+          OutlinedButton.icon(
+            key: const Key('dev-sample-capture'),
+            onPressed: () => unawaited(PasteFlow.fromText(context, ref, _sampleCapture)),
+            icon: const Icon(Icons.content_paste_go),
+            label: const Text('Review a sample capture'),
+          ),
           const SizedBox(height: 20),
           SectionCard(
             title: 'Scheduled notifications',
@@ -139,3 +147,18 @@ class _DeveloperScreenState extends ConsumerState<DeveloperScreen> {
     );
   }
 }
+
+/// A realistic AI reply (prose + fenced JSON, one item missing grams) for QA.
+const _sampleCapture = """
+Here's your lunch:
+```json
+{"schema":"forkcast.capture.v1","meal":"lunch","items":[
+ {"name":"Grilled chicken breast","quantity":150,"unit":"g","household_measure":"1 breast","basis":"portion","confidence":0.85,"assumptions":"skinless, little oil",
+  "nutrients":{"energy_kcal":248,"protein_g":46.5,"fat_g":5.4,"carbs_g":0,"sodium_mg":110,"potassium_mg":390}},
+ {"name":"Brown rice, cooked","quantity":180,"unit":"g","basis":"portion","confidence":0.7,
+  "nutrients":{"energy_kcal":222,"protein_g":4.6,"fat_g":1.6,"carbs_g":46,"fiber_g":3.2,"magnesium_mg":77}},
+ {"name":"Side salad with vinaigrette","unit":"g","household_measure":"1 small bowl","basis":"portion","confidence":0.4,
+  "nutrients":{"energy_kcal":90,"fat_g":7,"carbs_g":5,"fiber_g":1.5}}
+]}
+```
+""";

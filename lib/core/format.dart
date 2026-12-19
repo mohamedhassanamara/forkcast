@@ -8,14 +8,14 @@ abstract final class Fmt {
 
   static String kcal(num v) => '${_int.format(v.round())} kcal';
   static String number(num v) => _int.format(v.round());
-  static String grams(num v) => v >= 10 ? '${v.round()} g' : '${v.toStringAsFixed(1)} g';
+  static String grams(num v) => v == 0 ? '0 g' : v >= 10 ? '${v.round()} g' : '${v.toStringAsFixed(1)} g';
 
   /// Amount of a nutrient in its catalog unit, compact.
   static String nutrient(String key, double? v) {
     if (v == null) return '—';
     final n = NutrientCatalog.byKey[key];
     final unit = n?.unit.symbol ?? '';
-    final s = v >= 100 ? v.round().toString() : v >= 10 ? v.toStringAsFixed(0) : v >= 1 ? v.toStringAsFixed(1) : v.toStringAsFixed(2);
+    final s = v == 0 ? '0' : v >= 100 ? v.round().toString() : v >= 10 ? v.toStringAsFixed(0) : v >= 1 ? v.toStringAsFixed(1) : v.toStringAsFixed(2);
     return unit == 'kcal' ? '$s kcal' : '$s $unit';
   }
 

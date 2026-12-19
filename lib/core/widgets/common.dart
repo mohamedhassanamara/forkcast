@@ -147,7 +147,11 @@ class StatTile extends StatelessWidget {
         children: [
           Text(label, style: t.textTheme.labelMedium?.copyWith(color: t.colorScheme.onSurfaceVariant)),
           const SizedBox(height: 2),
-          Text(value, style: t.textTheme.titleLarge?.copyWith(color: color)),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(value, maxLines: 1, style: t.textTheme.titleLarge?.copyWith(color: color)),
+          ),
           if (sub != null) Text(sub!, style: t.textTheme.bodySmall?.copyWith(color: t.colorScheme.onSurfaceVariant)),
         ],
       ),

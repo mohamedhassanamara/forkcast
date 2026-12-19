@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forkcast/app/providers.dart';
-import 'package:forkcast/core/widgets/common.dart';
 import 'package:forkcast/domain/capture/capture_models.dart';
 import 'package:forkcast/features/capture/capture_prompt_screen.dart';
 import 'package:forkcast/features/capture/capture_review_screen.dart';
@@ -14,10 +13,12 @@ abstract final class PasteFlow {
   static Future<void> fromClipboard(BuildContext context, WidgetRef ref) async {
     final data = await Clipboard.getData(Clipboard.kTextPlain);
     if (!context.mounted) return;
-    final text = data?.text?.trim() ?? '';
+    var text = data?.text?.trim() ?? '';
     if (text.isEmpty) {
-      showSnack(context, 'Clipboard is empty. Copy the JSON your AI assistant produced, then tap Paste.');
-      return;
+      // Empty clipboard, or iOS paste access denied: let the user paste by hand
+      // (the system edit menu never needs the paste permission).
+      text = (await showModalBottomSheet<String>(context: context, isScrollControlled: true, builder: (_) => const _ManualPaste()))?.trim() ?? '';
+      if (text.isEmpty || !context.mounted) return;
     }
     await fromText(context, ref, text);
   }
@@ -89,6 +90,65 @@ class _ParseError extends StatelessWidget {
             ]),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _ManualPaste extends StatefulWidget {
+  const _ManualPaste();
+  @override
+  State<_ManualPaste> createState() => _ManualPasteState();
+}
+
+class _ManualPasteState extends State<_ManualPaste> {
+  final _text = TextEditingController();
+
+  @override
+  void dispose() {
+    _text.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context);
+    return Padding(
+      padding: EdgeInsets.fromLTRB(24, 0, 24, 24 + MediaQuery.viewInsetsOf(context).bottom),
+      child: SafeArea(
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text('Paste your capture', style: t.textTheme.titleLarge),
+          const SizedBox(height: 8),
+          Text(
+            "Forkcast couldn't read the clipboard — it's empty, or paste access is off "
+            '(iOS Settings › Forkcast › Paste from Other Apps). Long-press below and choose Paste.',
+            style: t.textTheme.bodyMedium?.copyWith(color: t.colorScheme.onSurfaceVariant),
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            key: const Key('manual-paste'),
+            controller: _text,
+            autofocus: true,
+            minLines: 4,
+            maxLines: 8,
+            autocorrect: false,
+            enableSuggestions: false,
+            smartQuotesType: SmartQuotesType.disabled,
+            smartDashesType: SmartDashesType.disabled,
+            style: const TextStyle(fontFamily: 'Menlo', fontSize: 12),
+            decoration: const InputDecoration(hintText: '{"schema":"forkcast.capture.v1", …}'),
+            onChanged: (_) => setState(() {}),
+          ),
+          const SizedBox(height: 12),
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton(
+              key: const Key('manual-paste-review'),
+              onPressed: _text.text.trim().isEmpty ? null : () => Navigator.pop(context, _text.text),
+              child: const Text('Review'),
+            ),
+          ),
+        ]),
       ),
     );
   }

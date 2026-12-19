@@ -17,6 +17,13 @@ class ForkcastApp extends ConsumerWidget {
       theme: FcTheme.dark(),
       darkTheme: FcTheme.dark(),
       themeMode: ThemeMode.dark,
+      // Tap anywhere outside a field to dismiss the keyboard (iOS number pads
+      // have no Done key).
+      builder: (context, child) => GestureDetector(
+        behavior: HitTestBehavior.translucent,
+        onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
+        child: child,
+      ),
       home: switch (profile) {
         AsyncData(value: null) => const OnboardingScreen(),
         AsyncData() => const HomeShell(),

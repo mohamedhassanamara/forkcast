@@ -60,16 +60,20 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
             SectionCard(
               title: 'Weight trend',
               icon: Icons.show_chart,
-              trailing: SegmentedButton<_Range>(
+              child: dash.trend.isEmpty
+                  ? const EmptyState(art: EmptyArt.scale, title: 'No weigh-ins yet', message: 'Weigh in a few mornings a week. The trend line smooths out water swings.', compact: true)
+                  : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      SizedBox(
+                        width: double.infinity,
+                        child: SegmentedButton<_Range>(
                 style: const ButtonStyle(visualDensity: VisualDensity.compact, tapTargetSize: MaterialTapTargetSize.shrinkWrap),
                 showSelectedIcon: false,
                 segments: [for (final r in _Range.values) ButtonSegment(value: r, label: Text(r.label, style: const TextStyle(fontSize: 11)))],
                 selected: {_range},
                 onSelectionChanged: (s) => setState(() => _range = s.first),
               ),
-              child: dash.trend.isEmpty
-                  ? const EmptyState(art: EmptyArt.scale, title: 'No weigh-ins yet', message: 'Weigh in a few mornings a week. The trend line smooths out water swings.', compact: true)
-                  : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      ),
+                      const SizedBox(height: 12),
                       _WeightStats(dash: dash, imperial: imperial, hide: hide),
                       const SizedBox(height: 12),
                       SizedBox(height: 200, child: _WeightChart(dash: dash, days: _range.days, imperial: imperial, hide: hide)),
@@ -195,6 +199,7 @@ class _WeightStats extends StatelessWidget {
     final pct = rate?.pctPerWeek;
     return Row(children: [
       Expanded(child: StatTile(label: 'Trend', value: hide ? '••' : Fmt.weight(latest, imperial: imperial))),
+      const SizedBox(width: 12),
       Expanded(
         child: StatTile(
           label: 'Rate (14 d)',
@@ -202,6 +207,7 @@ class _WeightStats extends StatelessWidget {
           color: rate == null ? null : (p.goal == GoalType.gain ? rate.kgPerWeek >= 0 : rate.kgPerWeek <= 0) ? FcColors.win : FcColors.gold,
         ),
       ),
+      const SizedBox(width: 12),
       Expanded(child: StatTile(label: 'Goal ETA', value: eta)),
     ]);
   }
@@ -227,24 +233,44 @@ class _WeightChart extends StatelessWidget {
     final hi = ys.reduce(math.max);
     final pad = math.max(0.5, (hi - lo) * 0.15);
     final span = math.max(1, daysBetween(origin, pts.last.day));
+    final minY = lo - pad;
+    final maxY = hi + pad;
+    final yStep = _niceStep((maxY - minY) / 4);
+    final xStep = math.max(1, (span / 4).ceil()).toDouble();
     return Semantics(
       label: 'Weight trend chart, ${pts.length} weigh-ins',
       child: LineChart(
         LineChartData(
-          minY: lo - pad,
-          maxY: hi + pad,
-          gridData: FlGridData(drawVerticalLine: false, getDrawingHorizontalLine: (_) => FlLine(color: t.colorScheme.outlineVariant.withValues(alpha: 0.4), strokeWidth: 1)),
+          minY: minY,
+          maxY: maxY,
+          gridData: FlGridData(drawVerticalLine: false, horizontalInterval: yStep, getDrawingHorizontalLine: (_) => FlLine(color: t.colorScheme.outlineVariant.withValues(alpha: 0.4), strokeWidth: 1)),
           borderData: FlBorderData(show: false),
           titlesData: FlTitlesData(
             topTitles: const AxisTitles(),
             rightTitles: const AxisTitles(),
-            leftTitles: AxisTitles(sideTitles: SideTitles(showTitles: !hide, reservedSize: 40, getTitlesWidget: (v, m) => SideTitleWidget(meta: m, child: Text(v.toStringAsFixed(0), style: t.textTheme.labelSmall)))),
+            leftTitles: AxisTitles(
+              sideTitles: SideTitles(
+                showTitles: !hide,
+                reservedSize: 40,
+                interval: yStep,
+                getTitlesWidget: (v, m) {
+                  // fl_chart also labels the axis ends; skip them when off-grid.
+                  final onGrid = ((v / yStep) - (v / yStep).round()).abs() < 1e-6;
+                  if (!onGrid) return const SizedBox.shrink();
+                  return SideTitleWidget(meta: m, child: Text(v.toStringAsFixed(yStep < 1 ? 1 : 0), style: t.textTheme.labelSmall));
+                },
+              ),
+            ),
             bottomTitles: AxisTitles(
               sideTitles: SideTitles(
                 showTitles: true,
                 reservedSize: 24,
-                interval: math.max(1, span / 4).toDouble(),
-                getTitlesWidget: (v, m) => SideTitleWidget(meta: m, child: Text(Fmt.shortDay(addDays(origin, v.round())), style: t.textTheme.labelSmall)),
+                interval: xStep,
+                getTitlesWidget: (v, m) {
+                  // Skip the forced end label when it would crowd the last tick.
+                  if (v % xStep != 0) return const SizedBox.shrink();
+                  return SideTitleWidget(meta: m, fitInside: SideTitleFitInsideData.fromTitleMeta(m), child: Text(Fmt.shortDay(addDays(origin, v.round())), style: t.textTheme.labelSmall));
+                },
               ),
             ),
           ),
@@ -315,7 +341,16 @@ class _EnergyChart extends StatelessWidget {
       topTitles: const AxisTitles(),
       rightTitles: const AxisTitles(),
       leftTitles: AxisTitles(sideTitles: SideTitles(showTitles: true, reservedSize: 40, interval: 1000, getTitlesWidget: (v, m) => SideTitleWidget(meta: m, child: Text('${(v / 1000).toStringAsFixed(0)}k', style: t.textTheme.labelSmall)))),
-      bottomTitles: AxisTitles(sideTitles: SideTitles(showTitles: true, reservedSize: 22, interval: 7, getTitlesWidget: (v, m) => SideTitleWidget(meta: m, child: Text(Fmt.shortDay(addDays(from, v.round())), style: t.textTheme.labelSmall)))),
+      bottomTitles: AxisTitles(
+        sideTitles: SideTitles(
+          showTitles: true,
+          reservedSize: 22,
+          // Bar charts label every group; keep one label a week.
+          getTitlesWidget: (v, m) => v.round() % 7 != 0
+              ? const SizedBox.shrink()
+              : SideTitleWidget(meta: m, fitInside: SideTitleFitInsideData.fromTitleMeta(m), child: Text(Fmt.shortDay(addDays(from, v.round())), style: t.textTheme.labelSmall)),
+        ),
+      ),
     );
     final top = maxY * 1.1;
     return Semantics(
@@ -410,4 +445,14 @@ class _Heatmap extends StatelessWidget {
       ]),
     ]);
   }
+}
+
+/// 0.1 / 0.2 / 0.25 / 0.5 / 1 / 2 / 5 … step close to [raw].
+double _niceStep(double raw) {
+  if (raw <= 0) return 1;
+  final mag = math.pow(10, (math.log(raw) / math.ln10).floor()).toDouble();
+  for (final m in const [1.0, 2.0, 2.5, 5.0, 10.0]) {
+    if (raw <= m * mag) return m * mag;
+  }
+  return 10 * mag;
 }
