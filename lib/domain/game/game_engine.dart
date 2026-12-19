@@ -46,19 +46,36 @@ enum RankTier {
 
 class Rank {
   const Rank(this.points);
-  static const perDivision = 100;
-  static const maxPoints = 6 * 3 * perDivision - 1;
+
+  /// Division 0 (Sprout III) costs [baseCost] points; each later division
+  /// costs [costStep] more, so the top ranks take months, not weeks.
+  static const baseCost = 100;
+  static const costStep = 25;
+  static const divisions = 18;
+
+  /// Points needed to enter division [i].
+  static int floorOf(int i) => baseCost * i + costStep * i * (i - 1) ~/ 2;
+  static int costOf(int i) => baseCost + costStep * i;
+  static final maxPoints = floorOf(divisions) - 1;
 
   final int points;
-  int get divisionIndex => math.min(points ~/ perDivision, RankTier.values.length * 3 - 1);
+  int get divisionIndex {
+    var i = 0;
+    while (i < divisions - 1 && points >= floorOf(i + 1)) {
+      i++;
+    }
+    return i;
+  }
+
   RankTier get tier => RankTier.values[divisionIndex ~/ 3];
 
   /// 3 = III (lowest), 1 = I (highest).
   int get division => 3 - divisionIndex % 3;
   String get divisionLabel => const {3: 'III', 2: 'II', 1: 'I'}[division]!;
   String get label => '${tier.label} $divisionLabel';
-  int get divisionFloor => divisionIndex * perDivision;
-  double get progress => (points - divisionFloor) / perDivision;
+  int get divisionFloor => floorOf(divisionIndex);
+  int get divisionCost => costOf(divisionIndex);
+  double get progress => math.min(1, (points - divisionFloor) / divisionCost);
 }
 
 // ---------------------------------------------------------------------------

@@ -25,8 +25,11 @@ void main() {
   test('ranks and divisions', () {
     expect(const Rank(0).label, 'Sprout III');
     expect(const Rank(250).label, 'Sprout I');
-    expect(const Rank(300).label, 'Forager III');
-    expect(const Rank(Rank.maxPoints).label, 'Titan I');
+    expect(Rank(Rank.maxPoints).label, 'Titan I');
+    expect(const Rank(99).label, 'Sprout III');
+    expect(const Rank(100).label, 'Sprout II');
+    expect(const Rank(225).label, 'Sprout I');
+    expect(Rank(Rank.floorOf(3)).label, 'Forager III');
   });
 
   test('XP: win 100, draw 40, loss 0 and never removes XP', () {

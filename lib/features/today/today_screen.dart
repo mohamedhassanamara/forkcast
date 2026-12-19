@@ -241,9 +241,17 @@ class _Macro extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 5),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Row(children: [
-            Text(label, style: t.textTheme.labelMedium),
+            Flexible(child: Text(label, style: t.textTheme.labelMedium, maxLines: 1, overflow: TextOverflow.ellipsis)),
+            const SizedBox(width: 4),
             const Spacer(),
-            Text('${value.round()}/${target.round()} g', style: t.textTheme.labelMedium?.copyWith(color: t.colorScheme.onSurfaceVariant)),
+            Flexible(
+              flex: 3,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.centerRight,
+                child: Text('${value.round()}/${target.round()} g', style: t.textTheme.labelMedium?.copyWith(color: t.colorScheme.onSurfaceVariant)),
+              ),
+            ),
           ]),
           const SizedBox(height: 4),
           ThinBar(value: target <= 0 ? 0 : value / target, color: color, height: 6),
@@ -334,9 +342,9 @@ class _MealSection extends ConsumerWidget {
         padding: const EdgeInsets.fromLTRB(16, 6, 4, 6),
         child: Column(children: [
           Row(children: [
-            Text(slot.label, style: t.textTheme.titleMedium),
+            Flexible(child: Text(slot.label, style: t.textTheme.titleMedium, maxLines: 1, overflow: TextOverflow.ellipsis)),
             const SizedBox(width: 8),
-            if (entries.isNotEmpty) Text(Fmt.kcal(kcal), style: t.textTheme.labelMedium?.copyWith(color: t.colorScheme.onSurfaceVariant)),
+            if (entries.isNotEmpty) Flexible(child: Text(Fmt.kcal(kcal), maxLines: 1, overflow: TextOverflow.ellipsis, style: t.textTheme.labelMedium?.copyWith(color: t.colorScheme.onSurfaceVariant))),
             const Spacer(),
             if (entries.isNotEmpty)
               PopupMenuButton<String>(

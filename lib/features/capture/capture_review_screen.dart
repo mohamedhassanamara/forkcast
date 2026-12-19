@@ -232,20 +232,18 @@ class _ItemCardState extends State<_ItemCard> {
             setState(() {});
           }),
           const Divider(height: 20),
-          Row(children: [
+          Wrap(spacing: 8, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
             DropdownButton<MealSlot>(
               value: it.slot,
               underline: const SizedBox.shrink(),
               items: [for (final s in MealSlot.values) DropdownMenuItem(value: s, child: Text(s.label))],
               onChanged: (s) => setState(() => it.slot = s ?? it.slot),
             ),
-            const Spacer(),
             _Toggle(label: 'Log', value: it.logIt, onChanged: (v) {
               it.logIt = v;
               widget.onChanged();
               setState(() {});
             }),
-            const SizedBox(width: 8),
             _Toggle(label: 'Save as food', value: it.saveAsFood, onChanged: (v) {
               it.saveAsFood = v;
               widget.onChanged();

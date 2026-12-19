@@ -71,14 +71,14 @@ class _RecipeComposerScreenState extends ConsumerState<RecipeComposerScreen> {
     super.dispose();
   }
 
-  RecipeSpec get _spec => RecipeSpec(
-        ingredients: [for (final i in _items) i.ingredient],
-        cookedWeightG: double.tryParse(_cooked.text),
-        servings: double.tryParse(_servings.text),
-      );
+  RecipeSpec get _spec => RecipeSpec(ingredients: [for (final i in _items) i.ingredient], cookedWeightG: double.tryParse(_cooked.text), servings: double.tryParse(_servings.text));
 
   Future<void> _addIngredient() async {
-    final hit = await showModalBottomSheet<FoodHit>(context: context, isScrollControlled: true, builder: (_) => _IngredientPicker(excludeRecipe: widget.recipeId));
+    final hit = await showModalBottomSheet<FoodHit>(
+      context: context,
+      isScrollControlled: true,
+      builder: (_) => _IngredientPicker(excludeRecipe: widget.recipeId),
+    );
     if (hit == null) return;
     final foods = ref.read(foodRepoProvider);
     if (hit.isRecipe) {
@@ -97,14 +97,16 @@ class _RecipeComposerScreenState extends ConsumerState<RecipeComposerScreen> {
       showSnack(context, 'Add a name and at least one ingredient.');
       return;
     }
-    await ref.read(foodRepoProvider).saveRecipe(
-            id: widget.recipeId,
-            name: _name.text.trim(),
-            servings: double.tryParse(_servings.text),
-            cookedWeightG: double.tryParse(_cooked.text),
-            notes: _notes.text.trim().isEmpty ? null : _notes.text.trim(),
-            ingredients: [for (final i in _items) (foodId: i.foodId, subRecipeId: i.recipeId, grams: i.grams, portionLabel: null)],
-          );
+    await ref
+        .read(foodRepoProvider)
+        .saveRecipe(
+          id: widget.recipeId,
+          name: _name.text.trim(),
+          servings: double.tryParse(_servings.text),
+          cookedWeightG: double.tryParse(_cooked.text),
+          notes: _notes.text.trim().isEmpty ? null : _notes.text.trim(),
+          ingredients: [for (final i in _items) (foodId: i.foodId, subRecipeId: i.recipeId, grams: i.grams, portionLabel: null)],
+        );
     ref.read(appActionsProvider).changed();
     if (mounted) Navigator.pop(context);
   }
@@ -137,47 +139,61 @@ class _RecipeComposerScreenState extends ConsumerState<RecipeComposerScreen> {
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          TextField(controller: _name, decoration: const InputDecoration(labelText: 'Recipe name')),
+          TextField(
+            controller: _name,
+            decoration: const InputDecoration(labelText: 'Recipe name'),
+          ),
           const SizedBox(height: 10),
-          Row(children: [
-            Expanded(child: TextField(controller: _servings, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'Servings'), onChanged: (_) => setState(() {}))),
-            const SizedBox(width: 10),
-            Expanded(
-              child: TextField(
-                controller: _cooked,
-                keyboardType: TextInputType.number,
-                decoration: InputDecoration(labelText: 'Cooked weight', suffixText: 'g', helperText: 'Raw total ${raw.round()} g'),
-                onChanged: (_) => setState(() {}),
+          Row(
+            children: [
+              Expanded(
+                child: TextField(
+                  controller: _servings,
+                  keyboardType: TextInputType.number,
+                  decoration: const InputDecoration(labelText: 'Servings'),
+                  onChanged: (_) => setState(() {}),
+                ),
               ),
-            ),
-          ]),
+              const SizedBox(width: 10),
+              Expanded(
+                child: TextField(
+                  controller: _cooked,
+                  keyboardType: TextInputType.number,
+                  decoration: InputDecoration(labelText: 'Cooked weight', suffixText: 'g', helperText: 'Raw total ${raw.round()} g'),
+                  onChanged: (_) => setState(() {}),
+                ),
+              ),
+            ],
+          ),
           const SizedBox(height: 16),
-          Row(children: [
-            Text('Ingredients', style: t.textTheme.titleMedium),
-            const Spacer(),
-            TextButton.icon(onPressed: _addIngredient, icon: const Icon(Icons.add), label: const Text('Add')),
-          ]),
+          Row(
+            children: [
+              Text('Ingredients', style: t.textTheme.titleMedium),
+              const Spacer(),
+              TextButton.icon(onPressed: _addIngredient, icon: const Icon(Icons.add), label: const Text('Add')),
+            ],
+          ),
           if (_items.isEmpty)
             const EmptyState(art: EmptyArt.plate, title: 'No ingredients yet', message: 'Add foods or other recipes. Weigh the pot after cooking for accurate per-portion numbers.', compact: true),
-          for (var i = 0; i < _items.length; i++)
-            _IngredientRow(
-              key: ObjectKey(_items[i]),
-              item: _items[i],
-              onChanged: () => setState(() {}),
-              onRemove: () => setState(() => _items.removeAt(i)),
-            ),
+          for (var i = 0; i < _items.length; i++) _IngredientRow(key: ObjectKey(_items[i]), item: _items[i], onChanged: () => setState(() {}), onRemove: () => setState(() => _items.removeAt(i))),
           const SizedBox(height: 16),
           if (_items.isNotEmpty)
             SectionCard(
               title: 'Nutrition',
-              child: Column(children: [
-                _row(context, 'Whole recipe', total),
-                _row(context, 'Per 100 g ${spec.cookedWeightG != null ? '(cooked)' : '(raw)'}', per100),
-                if (spec.servings != null && spec.servings! > 0) _row(context, 'Per serving (${RecipeMath.servingGrams(spec)?.round()} g)', perServing),
-              ]),
+              child: Column(
+                children: [
+                  _row(context, 'Whole recipe', total),
+                  _row(context, 'Per 100 g ${spec.cookedWeightG != null ? '(cooked)' : '(raw)'}', per100),
+                  if (spec.servings != null && spec.servings! > 0) _row(context, 'Per serving (${RecipeMath.servingGrams(spec)?.round()} g)', perServing),
+                ],
+              ),
             ),
           const SizedBox(height: 12),
-          TextField(controller: _notes, maxLines: 3, decoration: const InputDecoration(labelText: 'Notes')),
+          TextField(
+            controller: _notes,
+            maxLines: 3,
+            decoration: const InputDecoration(labelText: 'Notes'),
+          ),
         ],
       ),
     );
@@ -187,16 +203,18 @@ class _RecipeComposerScreenState extends ConsumerState<RecipeComposerScreen> {
     final t = Theme.of(context);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
-      child: Row(children: [
-        Expanded(child: Text(label, style: t.textTheme.bodyMedium)),
-        Text(Fmt.kcal(n[NutrientKeys.energy] ?? 0), style: t.textTheme.titleSmall),
-        const SizedBox(width: 10),
-        Text('P ${(n[NutrientKeys.protein] ?? 0).round()}', style: const TextStyle(color: FcColors.protein)),
-        const SizedBox(width: 6),
-        Text('C ${(n[NutrientKeys.carbs] ?? 0).round()}', style: const TextStyle(color: FcColors.carbs)),
-        const SizedBox(width: 6),
-        Text('F ${(n[NutrientKeys.fat] ?? 0).round()}', style: const TextStyle(color: FcColors.fat)),
-      ]),
+      child: Row(
+        children: [
+          Expanded(child: Text(label, style: t.textTheme.bodyMedium)),
+          Text(Fmt.kcal(n[NutrientKeys.energy] ?? 0), style: t.textTheme.titleSmall),
+          const SizedBox(width: 10),
+          Text('P ${(n[NutrientKeys.protein] ?? 0).round()}', style: const TextStyle(color: FcColors.protein)),
+          const SizedBox(width: 6),
+          Text('C ${(n[NutrientKeys.carbs] ?? 0).round()}', style: const TextStyle(color: FcColors.carbs)),
+          const SizedBox(width: 6),
+          Text('F ${(n[NutrientKeys.fat] ?? 0).round()}', style: const TextStyle(color: FcColors.fat)),
+        ],
+      ),
     );
   }
 }
@@ -224,26 +242,37 @@ class _IngredientRowState extends State<_IngredientRow> {
     final kcal = (widget.item.per100[NutrientKeys.energy] ?? 0) * widget.item.grams / 100;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
-      child: Row(children: [
-        if (widget.item.spec != null) const Padding(padding: EdgeInsets.only(right: 6), child: Icon(Icons.menu_book, size: 16, color: FcColors.violet)),
-        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(widget.item.name, maxLines: 1, overflow: TextOverflow.ellipsis),
-          Text(Fmt.kcal(kcal), style: t.textTheme.bodySmall?.copyWith(color: t.colorScheme.onSurfaceVariant)),
-        ])),
-        SizedBox(
-          width: 84,
-          child: TextField(
-            controller: _g,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            decoration: const InputDecoration(suffixText: 'g', isDense: true),
-            onChanged: (v) {
-              widget.item.grams = double.tryParse(v.replaceAll(',', '.')) ?? 0;
-              widget.onChanged();
-            },
+      child: Row(
+        children: [
+          if (widget.item.spec != null)
+            const Padding(
+              padding: EdgeInsets.only(right: 6),
+              child: Icon(Icons.menu_book, size: 16, color: FcColors.violet),
+            ),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(widget.item.name, maxLines: 1, overflow: TextOverflow.ellipsis),
+                Text(Fmt.kcal(kcal), style: t.textTheme.bodySmall?.copyWith(color: t.colorScheme.onSurfaceVariant)),
+              ],
+            ),
           ),
-        ),
-        IconButton(tooltip: 'Remove', onPressed: widget.onRemove, icon: const Icon(Icons.remove_circle_outline)),
-      ]),
+          SizedBox(
+            width: 84,
+            child: TextField(
+              controller: _g,
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              decoration: const InputDecoration(suffixText: 'g', isDense: true),
+              onChanged: (v) {
+                widget.item.grams = double.tryParse(v.replaceAll(',', '.')) ?? 0;
+                widget.onChanged();
+              },
+            ),
+          ),
+          IconButton(tooltip: 'Remove', onPressed: widget.onRemove, icon: const Icon(Icons.remove_circle_outline)),
+        ],
+      ),
     );
   }
 }
@@ -270,35 +299,48 @@ class _IngredientPickerState extends ConsumerState<_IngredientPicker> {
     return DraggableScrollableSheet(
       expand: false,
       initialChildSize: 0.85,
-      builder: (_, controller) => Column(children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-          child: TextField(
-            controller: _q,
-            autofocus: true,
-            decoration: const InputDecoration(hintText: 'Search ingredient or recipe', prefixIcon: Icon(Icons.search)),
-            onChanged: (v) => setState(() => _hits = ref.read(foodRepoProvider).search(v.trim())),
+      builder: (_, controller) => Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+            child: TextField(
+              controller: _q,
+              autofocus: true,
+              decoration: const InputDecoration(hintText: 'Search ingredient or recipe', prefixIcon: Icon(Icons.search)),
+              onChanged: (v) {
+                final next = ref.read(foodRepoProvider).search(v.trim());
+                setState(() {
+                  _hits = next;
+                });
+              },
+            ),
           ),
-        ),
-        Expanded(
-          child: FutureBuilder<List<FoodHit>>(
-            future: _hits,
-            builder: (context, snap) {
-              final hits = (snap.data ?? const <FoodHit>[]).where((h) => !(h.isRecipe && h.id == widget.excludeRecipe)).toList();
-              return ListView.builder(
-                controller: controller,
-                itemCount: hits.length,
-                itemBuilder: (_, i) => ListTile(
-                  title: Text(hits[i].name),
-                  subtitle: Text(hits[i].kcalPer100 == null ? '' : '${hits[i].kcalPer100!.round()} kcal/100 g'),
-                  leading: Icon(hits[i].isRecipe ? Icons.menu_book : hits[i].verified ? Icons.verified : Icons.restaurant),
-                  onTap: () => Navigator.pop(context, hits[i]),
-                ),
-              );
-            },
+          Expanded(
+            child: FutureBuilder<List<FoodHit>>(
+              future: _hits,
+              builder: (context, snap) {
+                final hits = (snap.data ?? const <FoodHit>[]).where((h) => !(h.isRecipe && h.id == widget.excludeRecipe)).toList();
+                return ListView.builder(
+                  controller: controller,
+                  itemCount: hits.length,
+                  itemBuilder: (_, i) => ListTile(
+                    title: Text(hits[i].name),
+                    subtitle: Text(hits[i].kcalPer100 == null ? '' : '${hits[i].kcalPer100!.round()} kcal/100 g'),
+                    leading: Icon(
+                      hits[i].isRecipe
+                          ? Icons.menu_book
+                          : hits[i].verified
+                          ? Icons.verified
+                          : Icons.restaurant,
+                    ),
+                    onTap: () => Navigator.pop(context, hits[i]),
+                  ),
+                );
+              },
+            ),
           ),
-        ),
-      ]),
+        ],
+      ),
     );
   }
 }

@@ -43,7 +43,10 @@ class _LogScreenState extends ConsumerState<LogScreen> {
     _debounce = Timer(const Duration(milliseconds: 120), () {
       if (!mounted) return;
       final q = _query.text.trim();
-      setState(() => _results = q.isEmpty && _filter == FoodFilter.all ? null : ref.read(foodRepoProvider).search(q, filter: _filter));
+      final next = q.isEmpty && _filter == FoodFilter.all ? null : ref.read(foodRepoProvider).search(q, filter: _filter);
+      setState(() {
+        _results = next;
+      });
     });
   }
 

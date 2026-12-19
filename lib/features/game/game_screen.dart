@@ -129,7 +129,7 @@ class _RankCard extends StatelessWidget {
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(r.label, style: t.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800)),
-            Text('${r.points - r.divisionFloor}/${Rank.perDivision} rank points', style: t.textTheme.bodySmall),
+            Text('${r.points - r.divisionFloor}/${r.divisionCost} rank points', style: t.textTheme.bodySmall),
             const SizedBox(height: 6),
             ThinBar(value: r.progress, color: FcColors.violet),
             const SizedBox(height: 12),
