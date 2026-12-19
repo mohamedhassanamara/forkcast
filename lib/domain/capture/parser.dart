@@ -79,9 +79,7 @@ class CaptureParser {
           captures.add(_parseCapture({'items': node}, captures.length, issues));
           return;
         }
-        for (final e in node) {
-          handle(e);
-        }
+        node.forEach(handle);
         return;
       }
       if (node is! Map) {
@@ -89,13 +87,13 @@ class CaptureParser {
         return;
       }
       final map = _lowerKeys(node);
-      final schema = (map['schema'] as Object?)?.toString().toLowerCase();
+      final schema = map['schema']?.toString().toLowerCase();
       if (map['meals'] is List) {
         handle(map['meals']);
         return;
       }
       if (schema == foodsSchemaV1 || (map['foods'] is List && map['items'] == null)) {
-        final list = map['foods'] as List? ?? const [];
+        final list = map['foods'] as List<Object?>? ?? const <Object?>[];
         for (var i = 0; i < list.length; i++) {
           final f = list[i];
           if (f is Map) {
@@ -199,7 +197,7 @@ class CaptureParser {
     if (unit == 'grams' || unit == 'gram' || unit == 'gr') unit = 'g';
     if (unit == 'milliliter' || unit == 'millilitre' || unit == 'milliliters') unit = 'ml';
     final household = _str(m['household_measure'] ?? m['measure'] ?? m['portion']);
-    double? grams = parseQuantity(m['grams'] ?? m['weight_g'] ?? m['weight'] ?? m['serving_g'] ?? m['serving_size_g'])?.value;
+    var grams = parseQuantity(m['grams'] ?? m['weight_g'] ?? m['weight'] ?? m['serving_g'] ?? m['serving_size_g'])?.value;
     if (grams == null && qty != null) {
       if (unit == 'g') {
         grams = qty.value;

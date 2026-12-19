@@ -20,3 +20,6 @@ linter:
     cascade_invocations: false
     no_default_cases: false
     document_ignores: false
+    unnecessary_type_name_in_constructor: false
+    unnecessary_const_in_enum_constructor: false
+    specify_nonobvious_property_types: false

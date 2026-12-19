@@ -1,7 +1,7 @@
 /// The prompt the user copies into an AI chat (e.g. Gemini). Keep it in sync
-/// with [CaptureParser]: `test/capture/prompt_sync_test.dart` checks that
+/// with `CaptureParser`: `test/capture/prompt_sync_test.dart` checks that
 /// every key in the schema line resolves to a catalog nutrient.
-const String capturePrompt = r'''
+const String capturePrompt = '''
 You are a nutrition estimator for my tracking app. I will send a photo and/or description of what I ate.
 Reply with ONLY one JSON object, no prose, no markdown fences, matching this schema exactly:
 

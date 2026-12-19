@@ -22,7 +22,7 @@ abstract final class NutrientMath {
   }
 
   /// Sum several maps. A key that is unknown in any item stays in the
-  /// result with the sum of known parts; use [DayTotals] for completeness.
+  /// result with the sum of known parts; use [NutrientTotals] for completeness.
   static NutrientMap sum(Iterable<NutrientMap> maps) {
     final out = <String, double?>{};
     for (final m in maps) {
