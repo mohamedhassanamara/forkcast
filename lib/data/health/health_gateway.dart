@@ -72,7 +72,7 @@ abstract class HealthGateway {
 class NoHealthGateway implements HealthGateway {
   const NoHealthGateway();
   @override
-  String get ownSourceId => 'app.forkcast.forkcast';
+  String get ownSourceId => 'com.hassan.forkcast';
   @override
   Future<bool> isAvailable() async => false;
   @override
@@ -117,7 +117,7 @@ class FakeHealthGateway implements HealthGateway {
   final List<ExternalMeal> meals = [];
 
   @override
-  String get ownSourceId => 'app.forkcast.forkcast';
+  String get ownSourceId => 'com.hassan.forkcast';
 
   String _uuid() => 'fake-${_n++}';
 

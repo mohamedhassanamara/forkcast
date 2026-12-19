@@ -64,7 +64,7 @@ const _readTypes = [
 ];
 
 class RealHealthGateway implements HealthGateway {
-  RealHealthGateway({this.bundleId = 'app.forkcast.forkcast'});
+  RealHealthGateway({this.bundleId = 'com.hassan.forkcast'});
 
   final String bundleId;
   final Health _health = Health();
