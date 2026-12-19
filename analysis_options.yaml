@@ -16,10 +16,11 @@ linter:
     sort_pub_dependencies: false
     flutter_style_todos: false
     avoid_positional_boolean_parameters: false
-    one_member_abstracts: false
+    async_return_with_no_await: false
     cascade_invocations: false
     no_default_cases: false
     document_ignores: false
     unnecessary_type_name_in_constructor: false
     unnecessary_const_in_enum_constructor: false
     specify_nonobvious_property_types: false
+    always_put_required_named_parameters_first: false

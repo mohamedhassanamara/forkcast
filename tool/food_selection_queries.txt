@@ -1,0 +1,369 @@
+protein|Chicken breast, roasted|chicken, broilers or fryers, breast, meat only, cooked, roasted
+protein|Chicken breast, raw|chicken, broilers or fryers, breast, meat only, raw
+protein|Chicken thigh, roasted|chicken, broilers or fryers, thigh, meat only, cooked, roasted
+protein|Chicken thigh, raw|chicken, broilers or fryers, thigh, meat only, raw
+protein|Chicken drumstick, roasted|chicken, broilers or fryers, drumstick, meat only, cooked, roasted
+protein|Chicken liver, cooked|chicken, liver, all classes, cooked, simmered
+protein|Turkey breast, roasted|turkey, retail parts, breast, meat only, cooked, roasted
+protein|Ground turkey, cooked|turkey, ground, cooked
+protein|Lean ground beef 95%, raw|beef, ground, 95% lean meat / 5% fat, raw
+protein|Lean ground beef 95%, cooked|beef, ground, 95% lean meat / 5% fat, crumbles, cooked, pan-browned
+protein|Ground beef 90%, raw|beef, ground, 90% lean meat / 10% fat, raw
+protein|Ground beef 90%, cooked|beef, ground, 90% lean meat / 10% fat, crumbles, cooked, pan-browned
+protein|Ground beef 80%, cooked|beef, ground, 80% lean meat / 20% fat, crumbles, cooked, pan-browned
+protein|Beef sirloin steak, broiled|beef, top sirloin, steak, separable lean only, trimmed to 0" fat, choice, cooked, broiled
+protein|Beef ribeye steak, broiled|beef, rib, eye, small end (ribs 10-12), separable lean only, trimmed to 0" fat, choice, cooked, broiled
+protein|Beef tenderloin, broiled|beef, tenderloin, steak, separable lean only, trimmed to 1/8" fat, choice, cooked, broiled
+protein|Beef chuck, braised|beef, chuck, blade roast, separable lean only, trimmed to 0" fat, all grades, cooked, braised
+protein|Beef liver, cooked|beef, variety meats and by-products, liver, cooked, pan-fried
+protein|Lamb leg, roasted|lamb, leg, whole (shank and sirloin), separable lean only, trimmed to 1/4" fat, choice, cooked, roasted
+protein|Lamb shoulder, braised|lamb, shoulder, whole (arm and blade), separable lean only, trimmed to 1/4" fat, choice, cooked, braised
+protein|Lamb chop (loin), broiled|lamb, loin, separable lean only, trimmed to 1/4" fat, choice, cooked, broiled
+protein|Ground lamb, cooked|lamb, ground, cooked, broiled
+protein|Veal, cooked|veal, leg (top round), separable lean only, cooked, braised
+protein|Pork tenderloin, roasted|pork, fresh, loin, tenderloin, separable lean only, cooked, roasted
+protein|Rabbit, roasted|game meat, rabbit, domesticated, composite of cuts, cooked, roasted
+protein|Tuna, canned in water|fish, tuna, light, canned in water, drained solids
+protein|Tuna, canned in oil|fish, tuna, light, canned in oil, drained solids
+protein|Tuna, fresh, cooked|fish, tuna, fresh, yellowfin, cooked, dry heat
+protein|Sardines, canned in oil|fish, sardine, atlantic, canned in oil, drained solids with bone
+protein|Sardines in tomato sauce|fish, sardine, pacific, canned in tomato sauce, drained solids with bone
+protein|Salmon, farmed, cooked|fish, salmon, atlantic, farmed, cooked, dry heat
+protein|Salmon, wild, cooked|fish, salmon, atlantic, wild, cooked, dry heat
+protein|Smoked salmon|fish, salmon, chinook, smoked
+protein|Cod, cooked|fish, cod, atlantic, cooked, dry heat
+protein|Sea bass, cooked|fish, sea bass, mixed species, cooked, dry heat
+protein|Tilapia, cooked|fish, tilapia, cooked, dry heat
+protein|Mackerel, cooked|fish, mackerel, atlantic, cooked, dry heat
+protein|Anchovies, canned in oil|fish, anchovy, european, canned in oil, drained solids
+protein|Sea bream / snapper, cooked|fish, snapper, mixed species, cooked, dry heat
+protein|Shrimp, cooked|crustaceans, shrimp, cooked
+protein|Squid, raw|mollusks, squid, mixed species, raw
+protein|Octopus, cooked|mollusks, octopus, common, cooked, moist heat
+protein|Mussels, cooked|mollusks, mussel, blue, cooked, moist heat
+protein|Egg, whole, raw|egg, whole, raw, fresh
+protein|Egg, hard-boiled|egg, whole, cooked, hard-boiled
+protein|Egg, fried|egg, whole, cooked, fried
+protein|Egg, scrambled|egg, whole, cooked, scrambled
+protein|Egg white|egg, white, raw, fresh
+protein|Egg yolk|egg, yolk, raw, fresh
+protein|Greek yogurt / skyr-style, plain, nonfat|yogurt, greek, plain, nonfat (includes foods for usda's food distribution program)
+protein|Greek yogurt, plain, lowfat|yogurt, greek, plain, lowfat
+protein|Greek yogurt, plain, whole milk|yogurt, greek, plain, whole milk
+protein|Yogurt, plain, whole milk|yogurt, plain, whole milk
+protein|Yogurt, plain, low fat|yogurt, plain, low fat
+protein|Milk, whole (3.25%)|milk, whole, 3.25% milkfat, with added vitamin d
+protein|Milk, semi-skimmed (2%)|milk, reduced fat, fluid, 2% milkfat, with added vitamin a and vitamin d
+protein|Milk, low fat (1%)|milk, lowfat, fluid, 1% milkfat, with added vitamin a and vitamin d
+protein|Milk, skim|milk, nonfat, fluid, with added vitamin a and vitamin d (fat free or skim)
+protein|Buttermilk (lben-style), low fat|milk, buttermilk, fluid, cultured, lowfat
+protein|Kefir, plain|kefir, lowfat, plain
+protein|Cottage cheese, 2%|cheese, cottage, lowfat, 2% milkfat
+protein|Cottage cheese, 1%|cheese, cottage, lowfat, 1% milkfat
+protein|Cottage cheese, full fat|cheese, cottage, creamed, large or small curd
+protein|Ricotta, part skim|cheese, ricotta, part skim milk
+protein|Feta|cheese, feta
+protein|Mozzarella, part skim|cheese, mozzarella, part skim milk
+protein|Mozzarella, whole milk|cheese, mozzarella, whole milk
+protein|Cheddar|cheese, cheddar (includes foods for usda's food distribution program)
+protein|Parmesan, grated|cheese, parmesan, grated
+protein|Swiss cheese / Emmental|cheese, swiss
+protein|Goat cheese, soft|cheese, goat, soft type
+protein|Gouda|cheese, gouda
+protein|Edam|cheese, edam
+protein|Cream cheese|cheese, cream
+protein|Halloumi-style (Provolone proxy)|cheese, provolone
+protein|Processed cheese wedge|cheese, pasteurized process, american, fortified with vitamin d
+protein|Whey protein powder|beverages, protein powder whey based
+protein|Whey protein isolate|beverages, whey protein powder isolate
+protein|Tofu, firm|tofu, raw, firm, prepared with calcium sulfate
+protein|Tofu, regular|tofu, raw, regular, prepared with calcium sulfate
+protein|Tempeh|tempeh
+protein|Edamame, cooked|edamame, frozen, prepared
+protein|Lentils, cooked|lentils, mature seeds, cooked, boiled, without salt
+protein|Lentils, dry|lentils, raw
+protein|Chickpeas, cooked|chickpeas (garbanzo beans, bengal gram), mature seeds, cooked, boiled, without salt
+protein|Chickpeas, canned|chickpeas (garbanzo beans, bengal gram), mature seeds, canned, drained, rinsed in tap water
+protein|Chickpeas, dry|chickpeas (garbanzo beans, bengal gram), mature seeds, raw
+protein|Kidney beans, cooked|beans, kidney, red, mature seeds, cooked, boiled, without salt
+protein|White beans, cooked|beans, white, mature seeds, cooked, boiled, without salt
+protein|Black beans, cooked|beans, black, mature seeds, cooked, boiled, without salt
+protein|Fava beans (dried), cooked|broadbeans (fava beans), mature seeds, cooked, boiled, without salt
+protein|Fava beans, fresh, cooked|broadbeans, immature seeds, cooked, boiled, drained, without salt
+protein|Split peas, cooked|peas, split, mature seeds, cooked, boiled, without salt
+protein|Hummus|hummus, commercial
+protein|Falafel|falafel, home-prepared
+protein|Lunch meat, turkey breast|turkey breast, low salt, prepackaged or deli, luncheon meat
+protein|Beef jerky|snacks, beef jerky, chopped and formed
+protein|Merguez-style beef sausage|sausage, beef, fresh, cooked
+carbs|White rice, cooked|rice, white, long-grain, regular, enriched, cooked
+carbs|White rice, dry|rice, white, long-grain, regular, raw, enriched
+carbs|Brown rice, cooked|rice, brown, long-grain, cooked
+carbs|Basmati rice, cooked|rice, white, long-grain, parboiled, enriched, cooked
+carbs|Couscous, cooked|couscous, cooked
+carbs|Couscous, dry|couscous, dry
+carbs|Bulgur, cooked|bulgur, cooked
+carbs|Bulgur, dry|bulgur, dry
+carbs|Durum semolina|semolina, enriched
+carbs|Pasta, cooked|pasta, cooked, enriched, without added salt
+carbs|Pasta, dry|pasta, dry, enriched
+carbs|Whole-wheat pasta, cooked|pasta, whole-wheat, cooked
+carbs|Egg noodles, cooked|noodles, egg, cooked, enriched
+carbs|Oats, rolled, dry|cereals, oats, regular and quick, not fortified, dry
+carbs|Oatmeal, cooked with water|cereals, oats, regular and quick, unenriched, cooked with water (includes boiling and microwaving), without salt
+carbs|Corn flakes|cereals ready-to-eat, ralston corn flakes
+carbs|Granola|cereals ready-to-eat, granola, homemade
+carbs|White bread|bread, white, commercially prepared (includes soft bread crumbs)
+carbs|Whole-wheat bread|bread, whole-wheat, commercially prepared
+carbs|Baguette / French bread|bread, french or vienna (includes sourdough)
+carbs|Pita bread, white|bread, pita, white, enriched
+carbs|Pita bread, whole-wheat|bread, pita, whole-wheat
+carbs|Multigrain bread|bread, multi-grain (includes whole-grain)
+carbs|Rye bread|bread, rye
+carbs|Flour tortilla|tortillas, ready-to-bake or -fry, flour, refrigerated
+carbs|Corn tortilla|tortillas, ready-to-bake or -fry, corn
+carbs|Croissant|croissants, butter
+carbs|Wheat flour, white|wheat flour, white, all-purpose, enriched, bleached
+carbs|Wheat flour, whole-grain|wheat flour, whole-grain
+carbs|Crackers, whole-wheat|crackers, whole-wheat
+carbs|Rice cakes|snacks, rice cakes, brown rice, plain
+carbs|Potatoes, boiled|potatoes, boiled, cooked without skin, flesh, without salt
+carbs|Potatoes, baked with skin|potatoes, baked, flesh and skin, without salt
+carbs|Potatoes, raw|potatoes, flesh and skin, raw
+carbs|French fries, oven-baked|potatoes, french fried, all types, salt not added in processing, frozen, oven-heated
+carbs|French fries, fast food|fast foods, potato, french fried in vegetable oil
+carbs|Mashed potatoes|potatoes, mashed, home-prepared, whole milk and butter added
+carbs|Sweet potato, baked|sweet potato, cooked, baked in skin, flesh, without salt
+carbs|Sweet potato, raw|sweet potato, raw, unprepared
+carbs|Barley, pearled, cooked|barley, pearled, cooked
+carbs|Quinoa, cooked|quinoa, cooked
+carbs|Polenta / cornmeal, cooked|cornmeal, whole-grain, yellow
+carbs|Popcorn, air-popped|snacks, popcorn, air-popped
+carbs|Corn, sweet, cooked|corn, sweet, yellow, cooked, boiled, drained, without salt
+carbs|Green peas, cooked|peas, green, frozen, cooked, boiled, drained, without salt
+fats|Olive oil|oil, olive, salad or cooking
+fats|Sunflower oil|oil, sunflower, linoleic, (approx. 65%)
+fats|Canola oil|oil, canola
+fats|Butter, salted|butter, salted
+fats|Butter, unsalted|butter, without salt
+fats|Ghee / clarified butter|butter oil, anhydrous
+fats|Margarine|margarine, regular, 80% fat, composite, stick, with salt
+fats|Mayonnaise|salad dressing, mayonnaise, regular
+fats|Almonds|nuts, almonds
+fats|Walnuts|nuts, walnuts, english
+fats|Peanuts, dry-roasted|peanuts, all types, dry-roasted, without salt
+fats|Peanuts, raw|peanuts, all types, raw
+fats|Pistachios, roasted|nuts, pistachio nuts, dry roasted, without salt added
+fats|Cashews|nuts, cashew nuts, raw
+fats|Hazelnuts|nuts, hazelnuts or filberts
+fats|Pine nuts|nuts, pine nuts, dried
+fats|Brazil nuts|nuts, brazilnuts, dried, unblanched
+fats|Peanut butter|peanut butter, smooth style, without salt
+fats|Tahini|seeds, sesame butter, tahini, from roasted and toasted kernels (most common type)
+fats|Sesame seeds|seeds, sesame seeds, whole, dried
+fats|Sunflower seeds|seeds, sunflower seed kernels, dried
+fats|Pumpkin seeds|seeds, pumpkin and squash seed kernels, dried
+fats|Chia seeds|seeds, chia seeds, dried
+fats|Flaxseed|seeds, flaxseed
+fats|Black olives|olives, ripe, canned (small-extra large)
+fats|Green olives|olives, pickled, canned or bottled, green
+fats|Avocado|avocados, raw, all commercial varieties
+fats|Cream, heavy|cream, fluid, heavy whipping
+fats|Sour cream|cream, sour, cultured
+fats|Coconut, dried|nuts, coconut meat, dried (desiccated), not sweetened
+fats|Dark chocolate 70-85%|chocolate, dark, 70-85% cacao solids
+veg|Tomato, raw|tomatoes, red, ripe, raw, year round average
+veg|Tomatoes, canned|tomatoes, red, ripe, canned, packed in tomato juice
+veg|Tomato paste|tomato products, canned, paste, without salt added
+veg|Tomato sauce|tomato products, canned, sauce
+veg|Sun-dried tomatoes|tomatoes, sun-dried
+veg|Red bell pepper|peppers, sweet, red, raw
+veg|Green bell pepper|peppers, sweet, green, raw
+veg|Yellow bell pepper|peppers, sweet, yellow, raw
+veg|Hot chili pepper, green|peppers, hot chili, green, raw
+veg|Hot chili pepper, red|peppers, hot chili, red, raw
+veg|Onion|onions, raw
+veg|Spring onion|onions, spring or scallions (includes tops and bulb), raw
+veg|Garlic|garlic, raw
+veg|Zucchini, raw|squash, summer, zucchini, includes skin, raw
+veg|Zucchini, cooked|squash, summer, zucchini, includes skin, cooked, boiled, drained, without salt
+veg|Eggplant, raw|eggplant, raw
+veg|Eggplant, cooked|eggplant, cooked, boiled, drained, without salt
+veg|Spinach, raw|spinach, raw
+veg|Spinach, cooked|spinach, cooked, boiled, drained, without salt
+veg|Swiss chard, raw|chard, swiss, raw
+veg|Swiss chard, cooked|chard, swiss, cooked, boiled, drained, without salt
+veg|Carrot, raw|carrots, raw
+veg|Carrots, cooked|carrots, cooked, boiled, drained, without salt
+veg|Cucumber|cucumber, with peel, raw
+veg|Lettuce, romaine|lettuce, cos or romaine, raw
+veg|Lettuce, iceberg|lettuce, iceberg (includes crisphead types), raw
+veg|Arugula|arugula, raw
+veg|Cabbage, raw|cabbage, raw
+veg|Red cabbage|cabbage, red, raw
+veg|Broccoli, raw|broccoli, raw
+veg|Broccoli, cooked|broccoli, cooked, boiled, drained, without salt
+veg|Cauliflower, raw|cauliflower, raw
+veg|Cauliflower, cooked|cauliflower, cooked, boiled, drained, without salt
+veg|Green beans, cooked|beans, snap, green, cooked, boiled, drained, without salt
+veg|Okra, cooked|okra, cooked, boiled, drained, without salt
+veg|Artichoke, cooked|artichokes, (globe or french), cooked, boiled, drained, without salt
+veg|Fennel|fennel, bulb, raw
+veg|Celery|celery, raw
+veg|Beetroot, cooked|beets, cooked, boiled, drained
+veg|Pumpkin, cooked|pumpkin, cooked, boiled, drained, without salt
+veg|Butternut squash, baked|squash, winter, butternut, cooked, baked, without salt
+veg|Mushrooms, white|mushrooms, white, raw
+veg|Kale|kale, raw
+veg|Asparagus, cooked|asparagus, cooked, boiled, drained
+veg|Leek|leeks, (bulb and lower leaf-portion), raw
+veg|Radish|radishes, raw
+veg|Turnip, cooked|turnips, cooked, boiled, drained, without salt
+veg|Parsley, fresh|parsley, fresh
+veg|Coriander / cilantro|coriander (cilantro) leaves, raw
+veg|Mint, fresh|spearmint, fresh
+veg|Brussels sprouts, cooked|brussels sprouts, cooked, boiled, drained, without salt
+veg|Sauerkraut|sauerkraut, canned, solids and liquids
+veg|Pickled cucumber|pickles, cucumber, dill or kosher dill
+veg|Capers|capers, canned
+veg|Mixed salad greens|lettuce, green leaf, raw
+fruit|Dates, Deglet Noor|dates, deglet noor
+fruit|Dates, Medjool|dates, medjool
+fruit|Figs, fresh|figs, raw
+fruit|Figs, dried|figs, dried, uncooked
+fruit|Orange|oranges, raw, all commercial varieties
+fruit|Mandarin / clementine|tangerines, (mandarin oranges), raw
+fruit|Pomegranate|pomegranates, raw
+fruit|Watermelon|watermelon, raw
+fruit|Melon (cantaloupe)|melons, cantaloupe, raw
+fruit|Grapes|grapes, red or green (european type, such as thompson seedless), raw
+fruit|Banana|bananas, raw
+fruit|Apple|apples, raw, with skin (includes foods for usda's food distribution program)
+fruit|Pear|pears, raw
+fruit|Peach|peaches, yellow, raw
+fruit|Apricot|apricots, raw
+fruit|Dried apricots|apricots, dried, sulfured, uncooked
+fruit|Plum|plums, raw
+fruit|Prunes|plums, dried (prunes), uncooked
+fruit|Cherries|cherries, sweet, raw
+fruit|Strawberries|strawberries, raw
+fruit|Blueberries|blueberries, raw
+fruit|Raspberries|raspberries, raw
+fruit|Kiwi|kiwifruit, green, raw
+fruit|Lemon juice|lemon juice, raw
+fruit|Lemon|lemons, raw, without peel
+fruit|Grapefruit|grapefruit, raw, pink and red, all areas
+fruit|Mango|mangos, raw
+fruit|Pineapple|pineapple, raw, all varieties
+fruit|Raisins|raisins, dark, seedless (includes foods for usda's food distribution program)
+fruit|Prickly pear|prickly pears, raw
+fruit|Quince|quinces, raw
+fruit|Persimmon|persimmons, japanese, raw
+fruit|Coconut water|nuts, coconut water (liquid from coconuts)
+other|Honey|honey
+other|Sugar, white|sugars, granulated
+other|Brown sugar|sugars, brown
+other|Maple syrup|syrups, maple
+other|Jam|jams and preserves
+other|Date syrup (molasses proxy)|molasses
+other|Harissa-style chili paste (sriracha)|sauce, hot chile, sriracha
+other|Hot sauce|sauce, ready-to-serve, pepper or hot
+other|Ketchup|catsup
+other|Mustard|mustard, prepared, yellow
+other|Soy sauce|soy sauce made from soy and wheat (shoyu)
+other|Vinegar|vinegar, distilled
+other|Balsamic vinegar|vinegar, balsamic
+other|Pesto|sauce, pesto, ready-to-serve, refrigerated
+other|Tomato-based pasta sauce|sauce, pasta, spaghetti/marinara, ready-to-serve
+other|Salt|salt, table
+other|Cumin, ground|spices, cumin seed
+other|Paprika|spices, paprika
+other|Black pepper|spices, pepper, black
+other|Cinnamon|spices, cinnamon, ground
+other|Turmeric|spices, turmeric, ground
+other|Caraway seeds|spices, caraway seed
+other|Coriander seed|spices, coriander seed
+other|Coffee, brewed|beverages, coffee, brewed, prepared with tap water
+other|Espresso|beverages, coffee, brewed, espresso, restaurant-prepared
+other|Tea, black, brewed|beverages, tea, black, brewed, prepared with tap water
+other|Green tea, brewed|beverages, tea, green, brewed, regular
+other|Cola|beverages, carbonated, cola, regular
+other|Cola, diet|beverages, carbonated, cola, without caffeine
+other|Lemon-lime soda|beverages, carbonated, lemon-lime soda, no caffeine
+other|Orange juice|orange juice, raw
+other|Apple juice|apple juice, canned or bottled, unsweetened, without added ascorbic acid
+other|Grape juice|grape juice, canned or bottled, unsweetened, without added ascorbic acid
+other|Pomegranate juice|pomegranate juice, bottled
+other|Beer|alcoholic beverage, beer, regular, all
+other|Red wine|alcoholic beverage, wine, table, red
+other|White wine|alcoholic beverage, wine, table, white
+other|Water|beverages, water, tap, drinking
+other|Almond milk, unsweetened|beverages, almond milk, unsweetened, shelf stable
+other|Soy milk|soymilk, original and vanilla, unfortified
+other|Sports drink|beverages, gatorade, g performance o 2, ready-to-drink
+other|Energy drink|beverages, energy drink, red bull
+other|Protein bar|snacks, granola bars, soft, uncoated, plain
+other|Potato chips|snacks, potato chips, plain, salted
+other|Dark chocolate|candies, chocolate, dark, 60-69% cacao solids
+other|Milk chocolate|candies, milk chocolate
+other|Ice cream, vanilla|ice creams, vanilla
+other|Pizza, cheese|pizza, cheese topping, regular crust, frozen, cooked
+other|Hamburger, fast food|fast foods, hamburger; single, regular patty; plain
+other|Shawarma-style chicken wrap proxy (chicken sandwich)|fast foods, chicken fillet sandwich, plain with pickles
+other|Baklava proxy (pastry, puff)|puff pastry, frozen, ready-to-bake
+other|Halva|candies, halavah, plain
+other|Cookies, butter|cookies, butter, commercially prepared, enriched
+other|Doughnut|doughnuts, cake-type, plain (includes unsugared, old-fashioned)
+other|Cake, yellow|cake, yellow, commercially prepared, with chocolate frosting
+protein|Chicken wings, roasted|chicken, broilers or fryers, wing, meat and skin, cooked, roasted
+protein|Rotisserie chicken, breast|chicken, broilers or fryers, rotisserie, original seasoning, breast, meat only, cooked
+protein|Chicken breast, grilled (stewed proxy)|chicken, broilers or fryers, breast, meat only, cooked, stewed
+protein|Turkey sausage|sausage, turkey, reduced fat, brown and serve, cooked
+protein|Salami|salami, cooked, beef and pork
+protein|Bacon, cooked|pork, cured, bacon, pan-fried
+protein|Ham, sliced|ham, sliced, regular (approximately 11% fat)
+protein|Trout, cooked|fish, trout, rainbow, farmed, cooked, dry heat
+protein|Herring, pickled|fish, herring, atlantic, pickled
+protein|Crab, cooked|crustaceans, crab, blue, cooked, moist heat
+protein|Pinto beans, cooked|beans, pinto, mature seeds, cooked, boiled, without salt
+protein|Lima beans, cooked|lima beans, large, mature seeds, cooked, boiled, without salt
+protein|Peas, black-eyed, cooked|cowpeas, common (blackeyes, crowder, southern), mature seeds, cooked, boiled, without salt
+protein|Mung beans, cooked|mung beans, mature seeds, cooked, boiled, without salt
+carbs|Wild rice, cooked|wild rice, cooked
+carbs|Millet, cooked|millet, cooked
+carbs|Buckwheat groats, cooked|buckwheat groats, roasted, cooked
+carbs|Bagel|bagels, plain, enriched, with calcium propionate (includes onion, poppy, sesame)
+carbs|Pancakes|pancakes, plain, prepared from recipe
+carbs|Oat bran, cooked|oat bran, cooked
+carbs|Cassava, raw|cassava, raw
+carbs|Plantain, cooked|plantains, yellow, baked
+fruit|Blackberries|blackberries, raw
+fruit|Nectarine|nectarines, raw
+fruit|Papaya|papayas, raw
+fruit|Guava|guavas, common, raw
+fruit|Cranberries, dried|cranberries, dried, sweetened
+veg|Sweet corn, canned|corn, sweet, yellow, canned, whole kernel, drained solids
+veg|Green peas, raw|peas, green, raw
+veg|Bean sprouts|mung beans, mature seeds, sprouted, raw
+veg|Watercress|watercress, raw
+veg|Bok choy|cabbage, chinese (pak-choi), raw
+veg|Collard greens, cooked|collards, cooked, boiled, drained, without salt
+veg|Seaweed, nori|seaweed, laver, raw
+veg|Jalapeño|peppers, jalapeno, raw
+veg|Roasted red peppers|peppers, sweet, red, canned, solids and liquids
+veg|Grape leaves|grape leaves, raw
+veg|Dill, fresh|dill weed, fresh
+veg|Ginger root|ginger root, raw
+other|Cocoa powder|cocoa, dry powder, unsweetened
+other|Oregano, dried|spices, oregano, dried
+other|Basil, fresh|basil, fresh
+other|Hummus, homemade|hummus, home prepared
+other|Orange juice, from concentrate|orange juice, frozen concentrate, unsweetened, diluted with 3 volume water
+other|Lemonade|lemonade, frozen concentrate, white, prepared with water
+other|Sparkling water|beverages, carbonated, club soda
+other|Coconut milk|nuts, coconut milk, raw (liquid expressed from grated meat and water)
+other|Rice pudding|puddings, rice, ready-to-eat
+other|Granola bar, chocolate chip|snacks, granola bars, hard, chocolate chip
+other|Pretzels|snacks, pretzels, hard, plain, salted
+other|Tortilla chips|snacks, tortilla chips, plain, white corn, salted
+other|Pastry, Danish|danish pastry, fruit, enriched (includes apple, cinnamon, raisin, lemon, raspberry, strawberry)

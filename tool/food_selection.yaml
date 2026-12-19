@@ -1,0 +1,373 @@
+# Curated food selection for tool/build_food_db.py.
+# One food per line: {fdc: <FDC id>, name: "<display name>", group: <group>}
+# desc is the USDA description (for review).
+foods:
+  - {fdc: 171477, name: "Chicken breast, roasted", group: protein, desc: "Chicken, broilers or fryers, breast, meat only, cooked, roasted"}
+  - {fdc: 171509, name: "Chicken breast, raw", group: protein, desc: "Chicken, broilers or fryers, breast, skinless, boneless, meat only, with added solution, raw"}
+  - {fdc: 172388, name: "Chicken thigh, roasted", group: protein, desc: "Chicken, broilers or fryers, thigh, meat only, cooked, roasted"}
+  - {fdc: 173627, name: "Chicken thigh, raw", group: protein, desc: "Chicken, broilers or fryers, dark meat, thigh, meat only, raw"}
+  - {fdc: 172376, name: "Chicken drumstick, roasted", group: protein, desc: "Chicken, broilers or fryers, dark meat, drumstick, meat only, cooked, roasted"}
+  - {fdc: 171061, name: "Chicken liver, cooked", group: protein, desc: "Chicken, liver, all classes, cooked, simmered"}
+  - {fdc: 174516, name: "Turkey breast, roasted", group: protein, desc: "Turkey, retail parts, breast, meat only, cooked, roasted"}
+  - {fdc: 171506, name: "Ground turkey, cooked", group: protein, desc: "Turkey, Ground, cooked"}
+  - {fdc: 171790, name: "Lean ground beef 95%, raw", group: protein, desc: "Beef, ground, 95% lean meat / 5% fat, raw"}
+  - {fdc: 174028, name: "Lean ground beef 95%, cooked", group: protein, desc: "Beef, ground, 95% lean meat / 5% fat, crumbles, cooked, pan-browned"}
+  - {fdc: 174030, name: "Ground beef 90%, raw", group: protein, desc: "Beef, ground, 90% lean meat / 10% fat, raw"}
+  - {fdc: 171794, name: "Ground beef 90%, cooked", group: protein, desc: "Beef, ground, 90% lean meat / 10% fat, crumbles, cooked, pan-browned"}
+  - {fdc: 171799, name: "Ground beef 80%, cooked", group: protein, desc: "Beef, ground, 80% lean meat / 20% fat, crumbles, cooked, pan-browned"}
+  - {fdc: 168635, name: "Beef sirloin steak, broiled", group: protein, desc: "Beef, top sirloin, steak, separable lean only, trimmed to 0' fat, choice, cooked, broiled"}
+  - {fdc: 169438, name: "Beef ribeye steak, broiled", group: protein, desc: "Beef, rib, eye, small end (ribs 10-12), separable lean only, trimmed to 0' fat, choice, cooked, broiled"}
+  - {fdc: 173117, name: "Beef tenderloin, broiled", group: protein, desc: "Beef, tenderloin, steak, separable lean only, trimmed to 1/8' fat, choice, cooked, broiled"}
+  - {fdc: 170215, name: "Beef chuck, braised", group: protein, desc: "Beef, chuck, blade roast, separable lean only, trimmed to 0' fat, all grades, cooked, braised"}
+  - {fdc: 168627, name: "Beef liver, cooked", group: protein, desc: "Beef, variety meats and by-products, liver, cooked, pan-fried"}
+  - {fdc: 174314, name: "Lamb leg, roasted", group: protein, desc: "Lamb, leg, whole (shank and sirloin), separable lean only, trimmed to 1/4' fat, choice, cooked, roasted"}
+  - {fdc: 174327, name: "Lamb shoulder, braised", group: protein, desc: "Lamb, shoulder, whole (arm and blade), separable lean only, trimmed to 1/4' fat, choice, cooked, braised"}
+  - {fdc: 172492, name: "Lamb chop (loin), broiled", group: protein, desc: "Lamb, loin, separable lean only, trimmed to 1/4' fat, choice, cooked, broiled"}
+  - {fdc: 172544, name: "Ground lamb, cooked", group: protein, desc: "Lamb, ground, cooked, broiled"}
+  - {fdc: 175270, name: "Veal, cooked", group: protein, desc: "Veal, leg (top round), separable lean only, cooked, braised"}
+  - {fdc: 168250, name: "Pork tenderloin, roasted", group: protein, desc: "Pork, fresh, loin, tenderloin, separable lean only, cooked, roasted"}
+  - {fdc: 172522, name: "Rabbit, roasted", group: protein, desc: "Game meat, rabbit, domesticated, composite of cuts, cooked, roasted"}
+  - {fdc: 171986, name: "Tuna, canned in water", group: protein, desc: "Fish, tuna, light, canned in water, without salt, drained solids"}
+  - {fdc: 173708, name: "Tuna, canned in oil", group: protein, desc: "Fish, tuna, light, canned in oil, drained solids"}
+  - {fdc: 172006, name: "Tuna, fresh, cooked", group: protein, desc: "Fish, tuna, yellowfin, fresh, cooked, dry heat"}
+  - {fdc: 175139, name: "Sardines, canned in oil", group: protein, desc: "Fish, sardine, Atlantic, canned in oil, drained solids with bone"}
+  - {fdc: 175140, name: "Sardines in tomato sauce", group: protein, desc: "Fish, sardine, Pacific, canned in tomato sauce, drained solids with bone"}
+  - {fdc: 175168, name: "Salmon, farmed, cooked", group: protein, desc: "Fish, salmon, Atlantic, farmed, cooked, dry heat"}
+  - {fdc: 171998, name: "Salmon, wild, cooked", group: protein, desc: "Fish, salmon, Atlantic, wild, cooked, dry heat"}
+  - {fdc: 173687, name: "Smoked salmon", group: protein, desc: "Fish, salmon, chinook, smoked"}
+  - {fdc: 171956, name: "Cod, cooked", group: protein, desc: "Fish, cod, Atlantic, cooked, dry heat"}
+  - {fdc: 173694, name: "Sea bass, cooked", group: protein, desc: "Fish, sea bass, mixed species, cooked, dry heat"}
+  - {fdc: 175177, name: "Tilapia, cooked", group: protein, desc: "Fish, tilapia, cooked, dry heat"}
+  - {fdc: 175120, name: "Mackerel, cooked", group: protein, desc: "Fish, mackerel, Atlantic, cooked, dry heat"}
+  - {fdc: 174183, name: "Anchovies, canned in oil", group: protein, desc: "Fish, anchovy, european, canned in oil, drained solids"}
+  - {fdc: 173699, name: "Sea bream / snapper, cooked", group: protein, desc: "Fish, snapper, mixed species, cooked, dry heat"}
+  - {fdc: 175180, name: "Shrimp, cooked", group: protein, desc: "Crustaceans, shrimp, cooked"}
+  - {fdc: 174223, name: "Squid, raw", group: protein, desc: "Mollusks, squid, mixed species, raw"}
+  - {fdc: 174249, name: "Octopus, cooked", group: protein, desc: "Mollusks, octopus, common, cooked, moist heat"}
+  - {fdc: 174217, name: "Mussels, cooked", group: protein, desc: "Mollusks, mussel, blue, cooked, moist heat"}
+  - {fdc: 171287, name: "Egg, whole, raw", group: protein, desc: "Egg, whole, raw, fresh"}
+  - {fdc: 173424, name: "Egg, hard-boiled", group: protein, desc: "Egg, whole, cooked, hard-boiled"}
+  - {fdc: 173423, name: "Egg, fried", group: protein, desc: "Egg, whole, cooked, fried"}
+  - {fdc: 172187, name: "Egg, scrambled", group: protein, desc: "Egg, whole, cooked, scrambled"}
+  - {fdc: 172183, name: "Egg white", group: protein, desc: "Egg, white, raw, fresh"}
+  - {fdc: 172184, name: "Egg yolk", group: protein, desc: "Egg, yolk, raw, fresh"}
+  - {fdc: 170894, name: "Greek yogurt / skyr-style, plain, nonfat", group: protein, desc: "Yogurt, Greek, plain, nonfat (Includes foods for USDA's Food Distribution Program)"}
+  - {fdc: 170903, name: "Greek yogurt, plain, lowfat", group: protein, desc: "Yogurt, Greek, plain, lowfat"}
+  - {fdc: 171304, name: "Greek yogurt, plain, whole milk", group: protein, desc: "Yogurt, Greek, plain, whole milk"}
+  - {fdc: 171284, name: "Yogurt, plain, whole milk", group: protein, desc: "Yogurt, plain, whole milk"}
+  - {fdc: 170886, name: "Yogurt, plain, low fat", group: protein, desc: "Yogurt, plain, low fat"}
+  - {fdc: 171265, name: "Milk, whole (3.25%)", group: protein, desc: "Milk, whole, 3.25% milkfat, with added vitamin D"}
+  - {fdc: 171267, name: "Milk, semi-skimmed (2%)", group: protein, desc: "Milk, reduced fat, fluid, 2% milkfat, with added vitamin A and vitamin D"}
+  - {fdc: 170872, name: "Milk, low fat (1%)", group: protein, desc: "Milk, lowfat, fluid, 1% milkfat, with added vitamin A and vitamin D"}
+  - {fdc: 171269, name: "Milk, skim", group: protein, desc: "Milk, nonfat, fluid, with added vitamin A and vitamin D (fat free or skim)"}
+  - {fdc: 170874, name: "Buttermilk (lben-style), low fat", group: protein, desc: "Milk, buttermilk, fluid, cultured, lowfat"}
+  - {fdc: 170904, name: "Kefir, plain", group: protein, desc: "Kefir, lowfat, plain, LIFEWAY"}
+  - {fdc: 172182, name: "Cottage cheese, 2%", group: protein, desc: "Cheese, cottage, lowfat, 2% milkfat"}
+  - {fdc: 173417, name: "Cottage cheese, 1%", group: protein, desc: "Cheese, cottage, lowfat, 1% milkfat"}
+  - {fdc: 172179, name: "Cottage cheese, full fat", group: protein, desc: "Cheese, cottage, creamed, large or small curd"}
+  - {fdc: 171248, name: "Ricotta, part skim", group: protein, desc: "Cheese, ricotta, part skim milk"}
+  - {fdc: 173420, name: "Feta", group: protein, desc: "Cheese, feta"}
+  - {fdc: 170847, name: "Mozzarella, part skim", group: protein, desc: "Cheese, mozzarella, part skim milk"}
+  - {fdc: 170845, name: "Mozzarella, whole milk", group: protein, desc: "Cheese, mozzarella, whole milk"}
+  - {fdc: 173414, name: "Cheddar", group: protein, desc: "Cheese, cheddar (Includes foods for USDA's Food Distribution Program)"}
+  - {fdc: 171247, name: "Parmesan, grated", group: protein, desc: "Cheese, parmesan, grated"}
+  - {fdc: 171251, name: "Swiss cheese / Emmental", group: protein, desc: "Cheese, swiss"}
+  - {fdc: 173435, name: "Goat cheese, soft", group: protein, desc: "Cheese, goat, soft type"}
+  - {fdc: 171241, name: "Gouda", group: protein, desc: "Cheese, gouda"}
+  - {fdc: 173419, name: "Edam", group: protein, desc: "Cheese, edam"}
+  - {fdc: 173418, name: "Cream cheese", group: protein, desc: "Cheese, cream"}
+  - {fdc: 170850, name: "Halloumi-style (Provolone proxy)", group: protein, desc: "Cheese, provolone"}
+  - {fdc: 170853, name: "Processed cheese wedge", group: protein, desc: "Cheese, pasteurized process, American, fortified with vitamin D"}
+  - {fdc: 173180, name: "Whey protein powder", group: protein, desc: "Beverages, Protein powder whey based"}
+  - {fdc: 173177, name: "Whey protein isolate", group: protein, desc: "Beverages, Whey protein powder isolate"}
+  - {fdc: 172475, name: "Tofu, firm", group: protein, desc: "Tofu, raw, firm, prepared with calcium sulfate"}
+  - {fdc: 172476, name: "Tofu, regular", group: protein, desc: "Tofu, raw, regular, prepared with calcium sulfate"}
+  - {fdc: 174272, name: "Tempeh", group: protein, desc: "Tempeh"}
+  - {fdc: 168411, name: "Edamame, cooked", group: protein, desc: "Edamame, frozen, prepared"}
+  - {fdc: 172421, name: "Lentils, cooked", group: protein, desc: "Lentils, mature seeds, cooked, boiled, without salt"}
+  - {fdc: 172420, name: "Lentils, dry", group: protein, desc: "Lentils, raw"}
+  - {fdc: 173757, name: "Chickpeas, cooked", group: protein, desc: "Chickpeas (garbanzo beans, bengal gram), mature seeds, cooked, boiled, without salt"}
+  - {fdc: 173801, name: "Chickpeas, canned", group: protein, desc: "Chickpeas (garbanzo beans, bengal gram), mature seeds, canned, drained, rinsed in tap water"}
+  - {fdc: 173756, name: "Chickpeas, dry", group: protein, desc: "Chickpeas (garbanzo beans, bengal gram), mature seeds, raw"}
+  - {fdc: 175194, name: "Kidney beans, cooked", group: protein, desc: "Beans, kidney, red, mature seeds, cooked, boiled, without salt"}
+  - {fdc: 175203, name: "White beans, cooked", group: protein, desc: "Beans, white, mature seeds, cooked, boiled, without salt"}
+  - {fdc: 173735, name: "Black beans, cooked", group: protein, desc: "Beans, black, mature seeds, cooked, boiled, without salt"}
+  - {fdc: 173753, name: "Fava beans (dried), cooked", group: protein, desc: "Broadbeans (fava beans), mature seeds, cooked, boiled, without salt"}
+  - {fdc: 170378, name: "Fava beans, fresh, cooked", group: protein, desc: "Broadbeans, immature seeds, cooked, boiled, drained, without salt"}
+  - {fdc: 172429, name: "Split peas, cooked", group: protein, desc: "Peas, split, mature seeds, cooked, boiled, without salt"}
+  - {fdc: 174289, name: "Hummus", group: protein, desc: "Hummus, commercial"}
+  - {fdc: 172455, name: "Falafel", group: protein, desc: "Falafel, home-prepared"}
+  - {fdc: 174572, name: "Lunch meat, turkey breast", group: protein, desc: "Turkey breast, low salt, prepackaged or deli, luncheon meat"}
+  - {fdc: 167536, name: "Beef jerky", group: protein, desc: "Snacks, beef jerky, chopped and formed"}
+  - {fdc: 174618, name: "Merguez-style beef sausage", group: protein, desc: "Sausage, beef, fresh, cooked"}
+  - {fdc: 168878, name: "White rice, cooked", group: carbs, desc: "Rice, white, long-grain, regular, enriched, cooked"}
+  - {fdc: 168877, name: "White rice, dry", group: carbs, desc: "Rice, white, long-grain, regular, raw, enriched"}
+  - {fdc: 169704, name: "Brown rice, cooked", group: carbs, desc: "Rice, brown, long-grain, cooked (Includes foods for USDA's Food Distribution Program)"}
+  - {fdc: 169708, name: "Basmati rice, cooked", group: carbs, desc: "Rice, white, long-grain, parboiled, enriched, cooked"}
+  - {fdc: 169700, name: "Couscous, cooked", group: carbs, desc: "Couscous, cooked"}
+  - {fdc: 169699, name: "Couscous, dry", group: carbs, desc: "Couscous, dry"}
+  - {fdc: 170287, name: "Bulgur, cooked", group: carbs, desc: "Bulgur, cooked"}
+  - {fdc: 170688, name: "Bulgur, dry", group: carbs, desc: "Bulgur, dry"}
+  - {fdc: 169715, name: "Durum semolina", group: carbs, desc: "Semolina, enriched"}
+  - {fdc: 169737, name: "Pasta, cooked", group: carbs, desc: "Pasta, cooked, enriched, without added salt"}
+  - {fdc: 169736, name: "Pasta, dry", group: carbs, desc: "Pasta, dry, enriched"}
+  - {fdc: 168910, name: "Whole-wheat pasta, cooked", group: carbs, desc: "Pasta, whole-wheat, cooked (Includes foods for USDA's Food Distribution Program)"}
+  - {fdc: 169732, name: "Egg noodles, cooked", group: carbs, desc: "Noodles, egg, enriched, cooked"}
+  - {fdc: 173904, name: "Oats, rolled, dry", group: carbs, desc: "Cereals, oats, regular and quick, not fortified, dry"}
+  - {fdc: 173905, name: "Oatmeal, cooked with water", group: carbs, desc: "Cereals, oats, regular and quick, unenriched, cooked with water (includes boiling and microwaving), without salt"}
+  - {fdc: 174648, name: "Corn flakes", group: carbs, desc: "Cereals ready-to-eat, RALSTON Corn Flakes"}
+  - {fdc: 171646, name: "Granola", group: carbs, desc: "Cereals ready-to-eat, granola, homemade"}
+  - {fdc: 174924, name: "White bread", group: carbs, desc: "Bread, white, commercially prepared (includes soft bread crumbs)"}
+  - {fdc: 172688, name: "Whole-wheat bread", group: carbs, desc: "Bread, whole-wheat, commercially prepared"}
+  - {fdc: 172675, name: "Baguette / French bread", group: carbs, desc: "Bread, french or vienna (includes sourdough)"}
+  - {fdc: 174915, name: "Pita bread, white", group: carbs, desc: "Bread, pita, white, enriched"}
+  - {fdc: 174916, name: "Pita bread, whole-wheat", group: carbs, desc: "Bread, pita, whole-wheat"}
+  - {fdc: 168013, name: "Multigrain bread", group: carbs, desc: "Bread, multi-grain (includes whole-grain)"}
+  - {fdc: 172684, name: "Rye bread", group: carbs, desc: "Bread, rye"}
+  - {fdc: 175037, name: "Flour tortilla", group: carbs, desc: "Tortillas, ready-to-bake or -fry, flour, refrigerated"}
+  - {fdc: 175036, name: "Corn tortilla", group: carbs, desc: "Tortillas, ready-to-bake or -fry, corn"}
+  - {fdc: 174987, name: "Croissant", group: carbs, desc: "Croissants, butter"}
+  - {fdc: 168894, name: "Wheat flour, white", group: carbs, desc: "Wheat flour, white, all-purpose, enriched, bleached"}
+  - {fdc: 168944, name: "Wheat flour, whole-grain", group: carbs, desc: "Wheat flour, whole-grain, soft wheat"}
+  - {fdc: 172749, name: "Crackers, whole-wheat", group: carbs, desc: "Crackers, whole-wheat"}
+  - {fdc: 170250, name: "Rice cakes", group: carbs, desc: "Snacks, rice cakes, brown rice, plain, unsalted"}
+  - {fdc: 170440, name: "Potatoes, boiled", group: carbs, desc: "Potatoes, boiled, cooked without skin, flesh, without salt"}
+  - {fdc: 170093, name: "Potatoes, baked with skin", group: carbs, desc: "Potatoes, baked, flesh and skin, without salt"}
+  - {fdc: 170026, name: "Potatoes, raw", group: carbs, desc: "Potatoes, flesh and skin, raw"}
+  - {fdc: 170118, name: "French fries, oven-baked", group: carbs, desc: "Potatoes, french fried, all types, salt not added in processing, frozen, oven-heated"}
+  - {fdc: 170698, name: "French fries, fast food", group: carbs, desc: "Fast foods, potato, french fried in vegetable oil"}
+  - {fdc: 168555, name: "Mashed potatoes", group: carbs, desc: "Potatoes, mashed, home-prepared, whole milk and butter added"}
+  - {fdc: 168483, name: "Sweet potato, baked", group: carbs, desc: "Sweet potato, cooked, baked in skin, flesh, without salt"}
+  - {fdc: 168482, name: "Sweet potato, raw", group: carbs, desc: "Sweet potato, raw, unprepared (Includes foods for USDA's Food Distribution Program)"}
+  - {fdc: 170285, name: "Barley, pearled, cooked", group: carbs, desc: "Barley, pearled, cooked"}
+  - {fdc: 168917, name: "Quinoa, cooked", group: carbs, desc: "Quinoa, cooked"}
+  - {fdc: 169697, name: "Polenta / cornmeal, cooked", group: carbs, desc: "Cornmeal, whole-grain, yellow"}
+  - {fdc: 167959, name: "Popcorn, air-popped", group: carbs, desc: "Snacks, popcorn, air-popped"}
+  - {fdc: 169999, name: "Corn, sweet, cooked", group: carbs, desc: "Corn, sweet, yellow, cooked, boiled, drained, without salt"}
+  - {fdc: 170017, name: "Green peas, cooked", group: carbs, desc: "Peas, green, frozen, cooked, boiled, drained, without salt"}
+  - {fdc: 171413, name: "Olive oil", group: fats, desc: "Oil, olive, salad or cooking"}
+  - {fdc: 171025, name: "Sunflower oil", group: fats, desc: "Oil, sunflower, linoleic, (approx. 65%)"}
+  - {fdc: 172336, name: "Canola oil", group: fats, desc: "Oil, canola"}
+  - {fdc: 173410, name: "Butter, salted", group: fats, desc: "Butter, salted"}
+  - {fdc: 173430, name: "Butter, unsalted", group: fats, desc: "Butter, without salt"}
+  - {fdc: 173412, name: "Ghee / clarified butter", group: fats, desc: "Butter oil, anhydrous"}
+  - {fdc: 172346, name: "Margarine", group: fats, desc: "Margarine, regular, 80% fat, composite, stick, with salt"}
+  - {fdc: 171009, name: "Mayonnaise", group: fats, desc: "Salad dressing, mayonnaise, regular"}
+  - {fdc: 170567, name: "Almonds", group: fats, desc: "Nuts, almonds"}
+  - {fdc: 170187, name: "Walnuts", group: fats, desc: "Nuts, walnuts, english"}
+  - {fdc: 173806, name: "Peanuts, dry-roasted", group: fats, desc: "Peanuts, all types, dry-roasted, without salt"}
+  - {fdc: 172430, name: "Peanuts, raw", group: fats, desc: "Peanuts, all types, raw"}
+  - {fdc: 170185, name: "Pistachios, roasted", group: fats, desc: "Nuts, pistachio nuts, dry roasted, without salt added"}
+  - {fdc: 170162, name: "Cashews", group: fats, desc: "Nuts, cashew nuts, raw"}
+  - {fdc: 170581, name: "Hazelnuts", group: fats, desc: "Nuts, hazelnuts or filberts"}
+  - {fdc: 170591, name: "Pine nuts", group: fats, desc: "Nuts, pine nuts, dried"}
+  - {fdc: 170569, name: "Brazil nuts", group: fats, desc: "Nuts, brazilnuts, dried, unblanched"}
+  - {fdc: 172470, name: "Peanut butter", group: fats, desc: "Peanut butter, smooth style, without salt"}
+  - {fdc: 170189, name: "Tahini", group: fats, desc: "Seeds, sesame butter, tahini, from roasted and toasted kernels (most common type)"}
+  - {fdc: 170150, name: "Sesame seeds", group: fats, desc: "Seeds, sesame seeds, whole, dried"}
+  - {fdc: 170562, name: "Sunflower seeds", group: fats, desc: "Seeds, sunflower seed kernels, dried"}
+  - {fdc: 170556, name: "Pumpkin seeds", group: fats, desc: "Seeds, pumpkin and squash seed kernels, dried"}
+  - {fdc: 170554, name: "Chia seeds", group: fats, desc: "Seeds, chia seeds, dried"}
+  - {fdc: 169414, name: "Flaxseed", group: fats, desc: "Seeds, flaxseed"}
+  - {fdc: 169094, name: "Black olives", group: fats, desc: "Olives, ripe, canned (small-extra large)"}
+  - {fdc: 169096, name: "Green olives", group: fats, desc: "Olives, pickled, canned or bottled, green"}
+  - {fdc: 171705, name: "Avocado", group: fats, desc: "Avocados, raw, all commercial varieties"}
+  - {fdc: 170859, name: "Cream, heavy", group: fats, desc: "Cream, fluid, heavy whipping"}
+  - {fdc: 171257, name: "Sour cream", group: fats, desc: "Cream, sour, cultured"}
+  - {fdc: 170170, name: "Coconut, dried", group: fats, desc: "Nuts, coconut meat, dried (desiccated), not sweetened"}
+  - {fdc: 170273, name: "Dark chocolate 70-85%", group: fats, desc: "Chocolate, dark, 70-85% cacao solids"}
+  - {fdc: 170457, name: "Tomato, raw", group: veg, desc: "Tomatoes, red, ripe, raw, year round average"}
+  - {fdc: 170051, name: "Tomatoes, canned", group: veg, desc: "Tomatoes, red, ripe, canned, packed in tomato juice"}
+  - {fdc: 170459, name: "Tomato paste", group: veg, desc: "Tomato products, canned, paste, without salt added (Includes foods for USDA's Food Distribution Program)"}
+  - {fdc: 170054, name: "Tomato sauce", group: veg, desc: "Tomato products, canned, sauce"}
+  - {fdc: 168567, name: "Sun-dried tomatoes", group: veg, desc: "Tomatoes, sun-dried"}
+  - {fdc: 170108, name: "Red bell pepper", group: veg, desc: "Peppers, sweet, red, raw"}
+  - {fdc: 170427, name: "Green bell pepper", group: veg, desc: "Peppers, sweet, green, raw"}
+  - {fdc: 169383, name: "Yellow bell pepper", group: veg, desc: "Peppers, sweet, yellow, raw"}
+  - {fdc: 170497, name: "Hot chili pepper, green", group: veg, desc: "Peppers, hot chili, green, raw"}
+  - {fdc: 170106, name: "Hot chili pepper, red", group: veg, desc: "Peppers, hot chili, red, raw"}
+  - {fdc: 170000, name: "Onion", group: veg, desc: "Onions, raw"}
+  - {fdc: 170005, name: "Spring onion", group: veg, desc: "Onions, spring or scallions (includes tops and bulb), raw"}
+  - {fdc: 169230, name: "Garlic", group: veg, desc: "Garlic, raw"}
+  - {fdc: 169291, name: "Zucchini, raw", group: veg, desc: "Squash, summer, zucchini, includes skin, raw"}
+  - {fdc: 169292, name: "Zucchini, cooked", group: veg, desc: "Squash, summer, zucchini, includes skin, cooked, boiled, drained, without salt"}
+  - {fdc: 169228, name: "Eggplant, raw", group: veg, desc: "Eggplant, raw"}
+  - {fdc: 169229, name: "Eggplant, cooked", group: veg, desc: "Eggplant, cooked, boiled, drained, without salt"}
+  - {fdc: 168462, name: "Spinach, raw", group: veg, desc: "Spinach, raw"}
+  - {fdc: 168463, name: "Spinach, cooked", group: veg, desc: "Spinach, cooked, boiled, drained, without salt"}
+  - {fdc: 169991, name: "Swiss chard, raw", group: veg, desc: "Chard, swiss, raw"}
+  - {fdc: 170401, name: "Swiss chard, cooked", group: veg, desc: "Chard, swiss, cooked, boiled, drained, without salt"}
+  - {fdc: 170393, name: "Carrot, raw", group: veg, desc: "Carrots, raw"}
+  - {fdc: 170394, name: "Carrots, cooked", group: veg, desc: "Carrots, cooked, boiled, drained, without salt"}
+  - {fdc: 168409, name: "Cucumber", group: veg, desc: "Cucumber, with peel, raw"}
+  - {fdc: 169247, name: "Lettuce, romaine", group: veg, desc: "Lettuce, cos or romaine, raw"}
+  - {fdc: 169248, name: "Lettuce, iceberg", group: veg, desc: "Lettuce, iceberg (includes crisphead types), raw"}
+  - {fdc: 169387, name: "Arugula", group: veg, desc: "Arugula, raw"}
+  - {fdc: 169975, name: "Cabbage, raw", group: veg, desc: "Cabbage, raw"}
+  - {fdc: 169977, name: "Red cabbage", group: veg, desc: "Cabbage, red, raw"}
+  - {fdc: 170379, name: "Broccoli, raw", group: veg, desc: "Broccoli, raw"}
+  - {fdc: 169967, name: "Broccoli, cooked", group: veg, desc: "Broccoli, cooked, boiled, drained, without salt"}
+  - {fdc: 169986, name: "Cauliflower, raw", group: veg, desc: "Cauliflower, raw"}
+  - {fdc: 170397, name: "Cauliflower, cooked", group: veg, desc: "Cauliflower, cooked, boiled, drained, without salt"}
+  - {fdc: 169141, name: "Green beans, cooked", group: veg, desc: "Beans, snap, green, cooked, boiled, drained, without salt"}
+  - {fdc: 169261, name: "Okra, cooked", group: veg, desc: "Okra, cooked, boiled, drained, without salt"}
+  - {fdc: 168386, name: "Artichoke, cooked", group: veg, desc: "Artichokes, (globe or french), cooked, boiled, drained, without salt"}
+  - {fdc: 169385, name: "Fennel", group: veg, desc: "Fennel, bulb, raw"}
+  - {fdc: 169988, name: "Celery", group: veg, desc: "Celery, raw"}
+  - {fdc: 169146, name: "Beetroot, cooked", group: veg, desc: "Beets, cooked, boiled, drained"}
+  - {fdc: 168449, name: "Pumpkin, cooked", group: veg, desc: "Pumpkin, cooked, boiled, drained, without salt"}
+  - {fdc: 169296, name: "Butternut squash, baked", group: veg, desc: "Squash, winter, butternut, cooked, baked, without salt"}
+  - {fdc: 169251, name: "Mushrooms, white", group: veg, desc: "Mushrooms, white, raw"}
+  - {fdc: 168421, name: "Kale", group: veg, desc: "Kale, raw"}
+  - {fdc: 168390, name: "Asparagus, cooked", group: veg, desc: "Asparagus, cooked, boiled, drained"}
+  - {fdc: 169246, name: "Leek", group: veg, desc: "Leeks, (bulb and lower leaf-portion), raw"}
+  - {fdc: 169276, name: "Radish", group: veg, desc: "Radishes, raw"}
+  - {fdc: 170058, name: "Turnip, cooked", group: veg, desc: "Turnips, cooked, boiled, drained, without salt"}
+  - {fdc: 170416, name: "Parsley, fresh", group: veg, desc: "Parsley, fresh"}
+  - {fdc: 169997, name: "Coriander / cilantro", group: veg, desc: "Coriander (cilantro) leaves, raw"}
+  - {fdc: 173475, name: "Mint, fresh", group: veg, desc: "Spearmint, fresh"}
+  - {fdc: 169971, name: "Brussels sprouts, cooked", group: veg, desc: "Brussels sprouts, cooked, boiled, drained, without salt"}
+  - {fdc: 169279, name: "Sauerkraut", group: veg, desc: "Sauerkraut, canned, solids and liquids"}
+  - {fdc: 168558, name: "Pickled cucumber", group: veg, desc: "Pickles, cucumber, dill or kosher dill"}
+  - {fdc: 172238, name: "Capers", group: veg, desc: "Capers, canned"}
+  - {fdc: 169249, name: "Mixed salad greens", group: veg, desc: "Lettuce, green leaf, raw"}
+  - {fdc: 171726, name: "Dates, Deglet Noor", group: fruit, desc: "Dates, deglet noor"}
+  - {fdc: 168191, name: "Dates, Medjool", group: fruit, desc: "Dates, medjool"}
+  - {fdc: 173021, name: "Figs, fresh", group: fruit, desc: "Figs, raw"}
+  - {fdc: 174665, name: "Figs, dried", group: fruit, desc: "Figs, dried, uncooked"}
+  - {fdc: 169097, name: "Orange", group: fruit, desc: "Oranges, raw, all commercial varieties"}
+  - {fdc: 169105, name: "Mandarin / clementine", group: fruit, desc: "Tangerines, (mandarin oranges), raw"}
+  - {fdc: 169134, name: "Pomegranate", group: fruit, desc: "Pomegranates, raw"}
+  - {fdc: 167765, name: "Watermelon", group: fruit, desc: "Watermelon, raw"}
+  - {fdc: 169092, name: "Melon (cantaloupe)", group: fruit, desc: "Melons, cantaloupe, raw"}
+  - {fdc: 174683, name: "Grapes", group: fruit, desc: "Grapes, red or green (European type, such as Thompson seedless), raw"}
+  - {fdc: 173944, name: "Banana", group: fruit, desc: "Bananas, raw"}
+  - {fdc: 171688, name: "Apple", group: fruit, desc: "Apples, raw, with skin (Includes foods for USDA's Food Distribution Program)"}
+  - {fdc: 169118, name: "Pear", group: fruit, desc: "Pears, raw"}
+  - {fdc: 169928, name: "Peach", group: fruit, desc: "Peaches, yellow, raw"}
+  - {fdc: 171697, name: "Apricot", group: fruit, desc: "Apricots, raw"}
+  - {fdc: 173941, name: "Dried apricots", group: fruit, desc: "Apricots, dried, sulfured, uncooked"}
+  - {fdc: 169949, name: "Plum", group: fruit, desc: "Plums, raw"}
+  - {fdc: 168162, name: "Prunes", group: fruit, desc: "Plums, dried (prunes), uncooked"}
+  - {fdc: 171719, name: "Cherries", group: fruit, desc: "Cherries, sweet, raw"}
+  - {fdc: 167762, name: "Strawberries", group: fruit, desc: "Strawberries, raw"}
+  - {fdc: 171711, name: "Blueberries", group: fruit, desc: "Blueberries, raw"}
+  - {fdc: 167755, name: "Raspberries", group: fruit, desc: "Raspberries, raw"}
+  - {fdc: 168153, name: "Kiwi", group: fruit, desc: "Kiwifruit, green, raw"}
+  - {fdc: 167747, name: "Lemon juice", group: fruit, desc: "Lemon juice, raw"}
+  - {fdc: 167746, name: "Lemon", group: fruit, desc: "Lemons, raw, without peel"}
+  - {fdc: 174673, name: "Grapefruit", group: fruit, desc: "Grapefruit, raw, pink and red, all areas"}
+  - {fdc: 169910, name: "Mango", group: fruit, desc: "Mangos, raw"}
+  - {fdc: 169124, name: "Pineapple", group: fruit, desc: "Pineapple, raw, all varieties"}
+  - {fdc: 168165, name: "Raisins", group: fruit, desc: "Raisins, dark, seedless (Includes foods for USDA's Food Distribution Program)"}
+  - {fdc: 167750, name: "Prickly pear", group: fruit, desc: "Prickly pears, raw"}
+  - {fdc: 168163, name: "Quince", group: fruit, desc: "Quinces, raw"}
+  - {fdc: 169941, name: "Persimmon", group: fruit, desc: "Persimmons, japanese, raw"}
+  - {fdc: 170174, name: "Coconut water", group: fruit, desc: "Nuts, coconut water (liquid from coconuts)"}
+  - {fdc: 169640, name: "Honey", group: other, desc: "Honey"}
+  - {fdc: 169655, name: "Sugar, white", group: other, desc: "Sugars, granulated"}
+  - {fdc: 168833, name: "Brown sugar", group: other, desc: "Sugars, brown"}
+  - {fdc: 169661, name: "Maple syrup", group: other, desc: "Syrups, maple"}
+  - {fdc: 169641, name: "Jam", group: other, desc: "Jams and preserves"}
+  - {fdc: 168820, name: "Date syrup (molasses proxy)", group: other, desc: "Molasses"}
+  - {fdc: 171186, name: "Harissa-style chili paste (sriracha)", group: other, desc: "Sauce, hot chile, sriracha"}
+  - {fdc: 174527, name: "Hot sauce", group: other, desc: "Sauce, ready-to-serve, pepper or hot"}
+  - {fdc: 168556, name: "Ketchup", group: other, desc: "Catsup"}
+  - {fdc: 172234, name: "Mustard", group: other, desc: "Mustard, prepared, yellow"}
+  - {fdc: 174277, name: "Soy sauce", group: other, desc: "Soy sauce made from soy and wheat (shoyu)"}
+  - {fdc: 172237, name: "Vinegar", group: other, desc: "Vinegar, distilled"}
+  - {fdc: 172241, name: "Balsamic vinegar", group: other, desc: "Vinegar, balsamic"}
+  - {fdc: 171579, name: "Pesto", group: other, desc: "Sauce, pesto, ready-to-serve, refrigerated"}
+  - {fdc: 171192, name: "Tomato-based pasta sauce", group: other, desc: "Sauce, pasta, spaghetti/marinara, ready-to-serve"}
+  - {fdc: 173468, name: "Salt", group: other, desc: "Salt, table"}
+  - {fdc: 170923, name: "Cumin, ground", group: other, desc: "Spices, cumin seed"}
+  - {fdc: 171329, name: "Paprika", group: other, desc: "Spices, paprika"}
+  - {fdc: 170931, name: "Black pepper", group: other, desc: "Spices, pepper, black"}
+  - {fdc: 171320, name: "Cinnamon", group: other, desc: "Spices, cinnamon, ground"}
+  - {fdc: 172231, name: "Turmeric", group: other, desc: "Spices, turmeric, ground"}
+  - {fdc: 170918, name: "Caraway seeds", group: other, desc: "Spices, caraway seed"}
+  - {fdc: 170922, name: "Coriander seed", group: other, desc: "Spices, coriander seed"}
+  - {fdc: 171890, name: "Coffee, brewed", group: other, desc: "Beverages, coffee, brewed, prepared with tap water"}
+  - {fdc: 171891, name: "Espresso", group: other, desc: "Beverages, coffee, brewed, espresso, restaurant-prepared"}
+  - {fdc: 173227, name: "Tea, black, brewed", group: other, desc: "Beverages, tea, black, brewed, prepared with tap water"}
+  - {fdc: 171917, name: "Green tea, brewed", group: other, desc: "Beverages, tea, green, brewed, regular"}
+  - {fdc: 174852, name: "Cola", group: other, desc: "Beverages, carbonated, cola, regular"}
+  - {fdc: 174851, name: "Cola, diet", group: other, desc: "Beverages, carbonated, cola, without caffeine"}
+  - {fdc: 173205, name: "Lemon-lime soda", group: other, desc: "Beverages, carbonated, lemon-lime soda, no caffeine"}
+  - {fdc: 169098, name: "Orange juice", group: other, desc: "Orange juice, raw (Includes foods for USDA's Food Distribution Program)"}
+  - {fdc: 173933, name: "Apple juice", group: other, desc: "Apple juice, canned or bottled, unsweetened, without added ascorbic acid"}
+  - {fdc: 173042, name: "Grape juice", group: other, desc: "Grape juice, canned or bottled, unsweetened, without added ascorbic acid"}
+  - {fdc: 167787, name: "Pomegranate juice", group: other, desc: "Pomegranate juice, bottled"}
+  - {fdc: 168746, name: "Beer", group: other, desc: "Alcoholic beverage, beer, regular, all"}
+  - {fdc: 173190, name: "Red wine", group: other, desc: "Alcoholic beverage, wine, table, red"}
+  - {fdc: 174837, name: "White wine", group: other, desc: "Alcoholic beverage, wine, table, white"}
+  - {fdc: 173647, name: "Water", group: other, desc: "Beverages, water, tap, drinking"}
+  - {fdc: 174832, name: "Almond milk, unsweetened", group: other, desc: "Beverages, almond milk, unsweetened, shelf stable"}
+  - {fdc: 172446, name: "Soy milk", group: other, desc: "Soymilk, original and vanilla, unfortified"}
+  - {fdc: 173660, name: "Sports drink", group: other, desc: "Beverages, PEPSICO QUAKER, Gatorade, G performance O 2, ready-to-drink."}
+  - {fdc: 173210, name: "Energy drink", group: other, desc: "Beverages, Energy drink, RED BULL"}
+  - {fdc: 167954, name: "Protein bar", group: other, desc: "Snacks, granola bars, soft, uncoated, plain"}
+  - {fdc: 169677, name: "Potato chips", group: other, desc: "Snacks, potato chips, plain, salted"}
+  - {fdc: 170274, name: "Dark chocolate", group: other, desc: "Candies, chocolate, dark, NFS (45-59% cacao solids 90%; 60-69% cacao solids 5%; 70-85% cacao solids 5%)"}
+  - {fdc: 167587, name: "Milk chocolate", group: other, desc: "Candies, milk chocolate"}
+  - {fdc: 167575, name: "Ice cream, vanilla", group: other, desc: "Ice creams, vanilla"}
+  - {fdc: 170317, name: "Pizza, cheese", group: other, desc: "Pizza, cheese topping, regular crust, frozen, cooked"}
+  - {fdc: 170693, name: "Hamburger, fast food", group: other, desc: "Fast foods, hamburger; single, regular patty; plain"}
+  - {fdc: 170295, name: "Shawarma-style chicken wrap proxy (chicken sandwich)", group: other, desc: "Fast foods, chicken fillet sandwich, plain with pickles"}
+  - {fdc: 172790, name: "Baklava proxy (pastry, puff)", group: other, desc: "Puff pastry, frozen, ready-to-bake"}
+  - {fdc: 167996, name: "Halva", group: other, desc: "Candies, halavah, plain"}
+  - {fdc: 174950, name: "Cookies, butter", group: other, desc: "Cookies, butter, commercially prepared, enriched"}
+  - {fdc: 174990, name: "Doughnut", group: other, desc: "Doughnuts, cake-type, plain (includes unsugared, old-fashioned)"}
+  - {fdc: 174944, name: "Cake, yellow", group: other, desc: "Cake, yellow, commercially prepared, with chocolate frosting, in-store bakery"}
+  - {fdc: 173630, name: "Chicken wings, roasted", group: protein, desc: "Chicken, broilers or fryers, wing, meat and skin, cooked, roasted"}
+  - {fdc: 171518, name: "Rotisserie chicken, breast", group: protein, desc: "Chicken, broilers or fryers, rotisserie, original seasoning, breast, meat only, cooked"}
+  - {fdc: 171478, name: "Chicken breast, grilled (stewed proxy)", group: protein, desc: "Chicken, broilers or fryers, breast, meat only, cooked, stewed"}
+  - {fdc: 174580, name: "Turkey sausage", group: protein, desc: "Sausage, turkey, reduced fat, brown and serve, cooked"}
+  - {fdc: 172936, name: "Salami", group: protein, desc: "Salami, cooked, beef and pork"}
+  - {fdc: 168322, name: "Bacon, cooked", group: protein, desc: "Pork, cured, bacon, pre-sliced, cooked, pan-fried"}
+  - {fdc: 173864, name: "Ham, sliced", group: protein, desc: "Ham, sliced, regular (approximately 11% fat)"}
+  - {fdc: 173718, name: "Trout, cooked", group: protein, desc: "Fish, trout, rainbow, farmed, cooked, dry heat"}
+  - {fdc: 175118, name: "Herring, pickled", group: protein, desc: "Fish, herring, Atlantic, pickled"}
+  - {fdc: 174205, name: "Crab, cooked", group: protein, desc: "Crustaceans, crab, blue, cooked, moist heat"}
+  - {fdc: 175200, name: "Pinto beans, cooked", group: protein, desc: "Beans, pinto, mature seeds, cooked, boiled, without salt"}
+  - {fdc: 174253, name: "Lima beans, cooked", group: protein, desc: "Lima beans, large, mature seeds, cooked, boiled, without salt"}
+  - {fdc: 173759, name: "Peas, black-eyed, cooked", group: protein, desc: "Cowpeas, common (blackeyes, crowder, southern), mature seeds, cooked, boiled, without salt"}
+  - {fdc: 174257, name: "Mung beans, cooked", group: protein, desc: "Mung beans, mature seeds, cooked, boiled, without salt"}
+  - {fdc: 168897, name: "Wild rice, cooked", group: carbs, desc: "Wild rice, cooked"}
+  - {fdc: 168871, name: "Millet, cooked", group: carbs, desc: "Millet, cooked"}
+  - {fdc: 170686, name: "Buckwheat groats, cooked", group: carbs, desc: "Buckwheat groats, roasted, cooked"}
+  - {fdc: 174899, name: "Bagel", group: carbs, desc: "Bagels, plain, enriched, with calcium propionate (includes onion, poppy, sesame)"}
+  - {fdc: 175009, name: "Pancakes", group: carbs, desc: "Pancakes, plain, prepared from recipe"}
+  - {fdc: 168873, name: "Oat bran, cooked", group: carbs, desc: "Oat bran, cooked"}
+  - {fdc: 169985, name: "Cassava, raw", group: carbs, desc: "Cassava, raw"}
+  - {fdc: 169131, name: "Plantain, cooked", group: carbs, desc: "Plantains, yellow, baked"}
+  - {fdc: 173946, name: "Blackberries", group: fruit, desc: "Blackberries, raw"}
+  - {fdc: 169914, name: "Nectarine", group: fruit, desc: "Nectarines, raw"}
+  - {fdc: 169926, name: "Papaya", group: fruit, desc: "Papayas, raw"}
+  - {fdc: 173044, name: "Guava", group: fruit, desc: "Guavas, common, raw"}
+  - {fdc: 171723, name: "Cranberries, dried", group: fruit, desc: "Cranberries, dried, sweetened (Includes foods for USDA's Food Distribution Program)"}
+  - {fdc: 169214, name: "Sweet corn, canned", group: veg, desc: "Corn, sweet, yellow, canned, whole kernel, drained solids"}
+  - {fdc: 170419, name: "Green peas, raw", group: veg, desc: "Peas, green, raw"}
+  - {fdc: 169957, name: "Bean sprouts", group: veg, desc: "Mung beans, mature seeds, sprouted, raw"}
+  - {fdc: 170068, name: "Watercress", group: veg, desc: "Watercress, raw"}
+  - {fdc: 170390, name: "Bok choy", group: veg, desc: "Cabbage, chinese (pak-choi), raw"}
+  - {fdc: 170407, name: "Collard greens, cooked", group: veg, desc: "Collards, cooked, boiled, drained, without salt"}
+  - {fdc: 168458, name: "Seaweed, nori", group: veg, desc: "Seaweed, laver, raw"}
+  - {fdc: 168576, name: "Jalapeño", group: veg, desc: "Peppers, jalapeno, raw"}
+  - {fdc: 168546, name: "Roasted red peppers", group: veg, desc: "Peppers, sweet, red, canned, solids and liquids"}
+  - {fdc: 168575, name: "Grape leaves", group: veg, desc: "Grape leaves, raw"}
+  - {fdc: 172233, name: "Dill, fresh", group: veg, desc: "Dill weed, fresh"}
+  - {fdc: 169231, name: "Ginger root", group: veg, desc: "Ginger root, raw"}
+  - {fdc: 169593, name: "Cocoa powder", group: other, desc: "Cocoa, dry powder, unsweetened"}
+  - {fdc: 171328, name: "Oregano, dried", group: other, desc: "Spices, oregano, dried"}
+  - {fdc: 172232, name: "Basil, fresh", group: other, desc: "Basil, fresh"}
+  - {fdc: 172454, name: "Hummus, homemade", group: other, desc: "Hummus, home prepared"}
+  - {fdc: 169102, name: "Orange juice, from concentrate", group: other, desc: "Orange juice, frozen concentrate, unsweetened, diluted with 3 volume water"}
+  - {fdc: 173217, name: "Lemonade", group: other, desc: "Lemonade, frozen concentrate, white, prepared with water"}
+  - {fdc: 174842, name: "Sparkling water", group: other, desc: "Beverages, carbonated, club soda"}
+  - {fdc: 170172, name: "Coconut milk", group: other, desc: "Nuts, coconut milk, raw (liquid expressed from grated meat and water)"}
+  - {fdc: 168782, name: "Rice pudding", group: other, desc: "Puddings, rice, ready-to-eat"}
+  - {fdc: 167952, name: "Granola bar, chocolate chip", group: other, desc: "Snacks, granola bars, hard, chocolate chip"}
+  - {fdc: 167555, name: "Pretzels", group: other, desc: "Snacks, pretzels, hard, plain, salted"}
+  - {fdc: 167558, name: "Tortilla chips", group: other, desc: "Snacks, tortilla chips, plain, white corn, salted"}
+  - {fdc: 172755, name: "Pastry, Danish", group: other, desc: "Danish pastry, fruit, enriched (includes apple, cinnamon, raisin, lemon, raspberry, strawberry)"}

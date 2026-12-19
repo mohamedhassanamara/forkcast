@@ -13,7 +13,7 @@ import 'package:forkcast/domain/engine/walk_planner.dart';
 import 'package:forkcast/domain/entities/enums.dart';
 
 void main() {
-  final d0 = DateTime(2026, 9, 1);
+  final d0 = DateTime(2026, 9);
 
   group('trend', () {
     test('first point equals the reading; EMA moves 10% per day', () {
@@ -84,7 +84,7 @@ void main() {
         today: addDays(d0, 59),
         sex: Sex.male,
         heightCm: 180,
-        birthDate: DateTime(1996, 1, 1),
+        birthDate: DateTime(1996),
         activity: ActivityLevel.sedentary,
         intakes: intakes,
         trend: trend,
@@ -110,7 +110,7 @@ void main() {
         today: addDays(d0, 5),
         sex: Sex.female,
         heightCm: 165,
-        birthDate: DateTime(1990, 1, 1),
+        birthDate: DateTime(1990),
         activity: ActivityLevel.moderate,
         intakes: const [],
         trend: TrendEngine.compute([WeighIn(d0, 60)]),
@@ -156,7 +156,7 @@ void main() {
       final m = TargetEngine.compute(inp(tdee: 1900, rate: 0.8));
       expect(m.kcal, greaterThanOrEqualTo(1958));
       expect(m.notes.any((n) => n.contains('floor')), isTrue);
-      final f = TargetEngine.compute(inp(sex: Sex.female, bmr: 1000, tdee: 1500, weight: 55, rate: 0.5));
+      final f = TargetEngine.compute(inp(sex: Sex.female, bmr: 1000, tdee: 1500, weight: 55));
       expect(f.kcal, 1200);
       expect(TargetEngine.floorKcal(Sex.male, 1200), 1500);
     });
@@ -317,7 +317,7 @@ void main() {
     });
 
     test('never in quiet hours, max 3', () {
-      final quiet = WalkPlanner.plan(input(DriftState.driftingWrongWay, quietStart: 19 * 60, quietEnd: 7 * 60));
+      final quiet = WalkPlanner.plan(input(DriftState.driftingWrongWay, quietStart: 19 * 60));
       for (final w in quiet) {
         expect(minuteOfDay(w.start) < 19 * 60, isTrue);
       }

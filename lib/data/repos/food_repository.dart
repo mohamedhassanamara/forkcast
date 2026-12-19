@@ -1,0 +1,459 @@
+import 'dart:convert';
+
+import 'package:drift/drift.dart';
+import 'package:forkcast/data/db/database.dart';
+import 'package:forkcast/domain/engine/dates.dart';
+import 'package:forkcast/domain/entities/enums.dart';
+import 'package:forkcast/domain/nutrients/catalog.dart';
+import 'package:forkcast/domain/nutrients/nutrient_math.dart';
+import 'package:forkcast/domain/recipes/recipe_math.dart';
+
+enum FoodFilter { all, verified, mine, ai, recipes }
+
+class FoodHit {
+  const FoodHit({
+    required this.id,
+    required this.name,
+    required this.source,
+    required this.verified,
+    required this.kcalPer100,
+    required this.proteinPer100,
+    this.isRecipe = false,
+    this.brand,
+    this.uses = 0,
+  });
+
+  final int id;
+  final String name;
+  final String source;
+  final bool verified;
+  final double? kcalPer100;
+  final double? proteinPer100;
+  final bool isRecipe;
+  final String? brand;
+  final int uses;
+}
+
+class PortionOption {
+  const PortionOption(this.label, this.grams);
+  final String label;
+  final double grams;
+}
+
+class FoodDetail {
+  const FoodDetail({required this.food, required this.per100, required this.portions});
+  final Food food;
+  final NutrientMap per100;
+  final List<PortionOption> portions;
+}
+
+class RecipeDetail {
+  const RecipeDetail({required this.recipe, required this.ingredients, required this.spec});
+  final Recipe recipe;
+  final List<({RecipeIngredientRow row, String name, NutrientMap per100})> ingredients;
+  final RecipeSpec spec;
+
+  NutrientMap get per100 => RecipeMath.per100(spec);
+  NutrientMap get total => RecipeMath.total(spec);
+  NutrientMap get perServing => RecipeMath.perServing(spec);
+}
+
+class FoodRepository {
+  FoodRepository(this.db);
+  final AppDatabase db;
+
+  List<({int id, String name, NutrientMap per100})>? _verifiedCache;
+
+  void invalidate() => _verifiedCache = null;
+
+  static String sourceName(FoodSource s) => switch (s) {
+        FoodSource.usda => 'usda',
+        FoodSource.ciqual => 'ciqual',
+        FoodSource.custom => 'custom',
+        FoodSource.aiCapture => 'ai_capture',
+        FoodSource.external => 'external',
+      };
+
+  Future<int> countVerified() async {
+    final c = db.foods.id.count();
+    final q = db.selectOnly(db.foods)
+      ..addColumns([c])
+      ..where(db.foods.verified.equals(true));
+    return (await q.getSingle()).read(c) ?? 0;
+  }
+
+  /// Seed verified foods from `assets/db/foods.json` content.
+  Future<int> seedFromJson(String json) async {
+    final doc = jsonDecode(json) as Map<String, dynamic>;
+    final foods = (doc['foods'] as List<dynamic>).cast<Map<String, dynamic>>();
+    final now = DateTime.now();
+    await db.transaction(() async {
+      for (final f in foods) {
+        final id = await db.into(db.foods).insert(FoodsCompanion.insert(
+              name: f['name'] as String,
+              source: f['source'] as String,
+              sourceRef: Value(f['source_ref'] as String?),
+              foodGroup: Value(f['group'] as String?),
+              description: Value(f['description'] as String?),
+              verified: const Value(true),
+              createdAt: now,
+            ));
+        final per100 = f['nutrients_per_100g'] as Map<String, dynamic>;
+        await db.batch((b) {
+          b.insertAll(db.foodNutrients, [
+            for (final e in per100.entries)
+              if (NutrientCatalog.byKey.containsKey(e.key))
+                FoodNutrientsCompanion.insert(foodId: id, nutrientKey: e.key, amount: Value((e.value as num?)?.toDouble())),
+          ]);
+          b.insertAll(db.foodPortions, [
+            for (final p in (f['portions'] as List<dynamic>).cast<Map<String, dynamic>>())
+              FoodPortionsCompanion.insert(foodId: id, label: p['label'] as String, grams: (p['grams'] as num).toDouble()),
+          ]);
+        });
+      }
+    });
+    invalidate();
+    return foods.length;
+  }
+
+  Future<int> createFood({
+    required String name,
+    required FoodSource source,
+    required NutrientMap per100,
+    String? brand,
+    String? sourceRef,
+    bool verified = false,
+    double? defaultServingG,
+    List<PortionOption> portions = const [],
+  }) async {
+    final id = await db.transaction(() async {
+      final id = await db.into(db.foods).insert(FoodsCompanion.insert(
+            name: name,
+            brand: Value(brand),
+            source: sourceName(source),
+            sourceRef: Value(sourceRef),
+            verified: Value(verified),
+            defaultServingG: Value(defaultServingG),
+            createdAt: DateTime.now(),
+          ));
+      await _writeNutrients(id, per100);
+      await db.batch((b) => b.insertAll(db.foodPortions, [
+            for (final p in portions) FoodPortionsCompanion.insert(foodId: id, label: p.label, grams: p.grams),
+          ]));
+      return id;
+    });
+    invalidate();
+    return id;
+  }
+
+  Future<void> updateFood(int id, {required String name, String? brand, required NutrientMap per100, double? defaultServingG}) async {
+    await db.transaction(() async {
+      await (db.update(db.foods)..where((f) => f.id.equals(id))).write(FoodsCompanion(
+            name: Value(name),
+            brand: Value(brand),
+            defaultServingG: Value(defaultServingG),
+          ));
+      await (db.delete(db.foodNutrients)..where((n) => n.foodId.equals(id))).go();
+      await _writeNutrients(id, per100);
+    });
+    invalidate();
+  }
+
+  Future<void> archiveFood(int id) async {
+    await (db.update(db.foods)..where((f) => f.id.equals(id))).write(const FoodsCompanion(archived: Value(true)));
+    invalidate();
+  }
+
+  Future<void> _writeNutrients(int id, NutrientMap per100) => db.batch((b) => b.insertAll(
+        db.foodNutrients,
+        [
+          for (final e in per100.entries)
+            if (NutrientCatalog.byKey.containsKey(e.key))
+              FoodNutrientsCompanion.insert(foodId: id, nutrientKey: e.key, amount: Value(e.value)),
+        ],
+        mode: InsertMode.insertOrReplace,
+      ));
+
+  Future<NutrientMap> per100(int foodId) async {
+    final rows = await (db.select(db.foodNutrients)..where((n) => n.foodId.equals(foodId))).get();
+    return {for (final r in rows) r.nutrientKey: r.amount};
+  }
+
+  Future<FoodDetail?> detail(int id) async {
+    final food = await (db.select(db.foods)..where((f) => f.id.equals(id))).getSingleOrNull();
+    if (food == null) return null;
+    final portions = await (db.select(db.foodPortions)..where((p) => p.foodId.equals(id))).get();
+    return FoodDetail(
+      food: food,
+      per100: await per100(id),
+      portions: [
+        if (food.defaultServingG != null) PortionOption('1 serving', food.defaultServingG!),
+        for (final p in portions) PortionOption(p.label, p.grams),
+      ],
+    );
+  }
+
+  /// All verified foods with per-100 g values (cached), for matching and the
+  /// gap fixer.
+  Future<List<({int id, String name, NutrientMap per100})>> verifiedFoods() async {
+    if (_verifiedCache != null) return _verifiedCache!;
+    final foods = await (db.select(db.foods)..where((f) => f.verified.equals(true) & f.archived.equals(false))).get();
+    final rows = await db.select(db.foodNutrients).get();
+    final byFood = <int, Map<String, double?>>{};
+    for (final r in rows) {
+      byFood.putIfAbsent(r.foodId, () => {})[r.nutrientKey] = r.amount;
+    }
+    return _verifiedCache = [for (final f in foods) (id: f.id, name: f.name, per100: byFood[f.id] ?? {})];
+  }
+
+  /// Use counts of foods over the last 90 days.
+  Future<Map<int, int>> foodUseCounts({DateTime? today}) async {
+    final from = dateKey(addDays(today ?? DateTime.now(), -90));
+    final c = db.logEntries.id.count();
+    final q = db.selectOnly(db.logEntries)
+      ..addColumns([db.logEntries.foodId, c])
+      ..where(db.logEntries.foodId.isNotNull() & db.logEntries.date.isBiggerOrEqualValue(from))
+      ..groupBy([db.logEntries.foodId]);
+    final rows = await q.get();
+    return {for (final r in rows) r.read(db.logEntries.foodId)!: r.read(c) ?? 0};
+  }
+
+  static String ftsQuery(String q) {
+    final toks = q
+        .toLowerCase()
+        .replaceAll(RegExp(r'[^\p{L}\p{N}]+', unicode: true), ' ')
+        .split(' ')
+        .where((t) => t.isNotEmpty)
+        .map((t) => '"$t"*');
+    return toks.join(' ');
+  }
+
+  /// Ranked search: verified first, then frequently/recently used, then FTS
+  /// relevance (bm25).
+  Future<List<FoodHit>> search(String query, {FoodFilter filter = FoodFilter.all, int limit = 50}) async {
+    final uses = await foodUseCounts();
+    final hits = <FoodHit>[];
+    if (filter != FoodFilter.recipes) {
+      final fts = ftsQuery(query);
+      final where = switch (filter) {
+        FoodFilter.verified => 'AND f.verified = 1',
+        FoodFilter.mine => "AND f.source = 'custom'",
+        FoodFilter.ai => "AND f.source = 'ai_capture'",
+        _ => '',
+      };
+      final List<QueryRow> rows;
+      if (fts.isEmpty) {
+        rows = await db.customSelect(
+          'SELECT f.*, 0.0 AS rank, '
+          "(SELECT amount FROM food_nutrients n WHERE n.food_id = f.id AND n.nutrient_key = 'energy_kcal') AS kcal, "
+          "(SELECT amount FROM food_nutrients n WHERE n.food_id = f.id AND n.nutrient_key = 'protein_g') AS protein "
+          'FROM foods f WHERE f.archived = 0 $where ORDER BY f.verified DESC, f.name LIMIT 400',
+          readsFrom: {db.foods, db.foodNutrients},
+        ).get();
+      } else {
+        rows = await db.customSelect(
+          'SELECT f.*, bm25(food_fts, 10.0, 1.0) AS rank, '
+          "(SELECT amount FROM food_nutrients n WHERE n.food_id = f.id AND n.nutrient_key = 'energy_kcal') AS kcal, "
+          "(SELECT amount FROM food_nutrients n WHERE n.food_id = f.id AND n.nutrient_key = 'protein_g') AS protein "
+          'FROM food_fts JOIN foods f ON f.id = food_fts.rowid '
+          'WHERE food_fts MATCH ? AND f.archived = 0 $where ORDER BY rank LIMIT 200',
+          variables: [Variable.withString(fts)],
+          readsFrom: {db.foods, db.foodNutrients},
+        ).get();
+      }
+      final scored = <(double, FoodHit)>[];
+      for (final r in rows) {
+        final id = r.read<int>('id');
+        final verified = r.read<bool>('verified');
+        final u = uses[id] ?? 0;
+        final bm = r.read<double>('rank'); // negative: lower is better
+        final name = r.read<String>('name');
+        final starts = query.isNotEmpty && name.toLowerCase().startsWith(query.toLowerCase()) ? 2.0 : 0.0;
+        final score = (verified ? 3.0 : 0.0) + (u > 0 ? 2.0 + u.clamp(0, 20) / 10 : 0) + starts - bm;
+        scored.add((
+          score,
+          FoodHit(
+            id: id,
+            name: name,
+            source: r.read<String>('source'),
+            verified: verified,
+            kcalPer100: r.readNullable<double>('kcal'),
+            proteinPer100: r.readNullable<double>('protein'),
+            brand: r.readNullable<String>('brand'),
+            uses: u,
+          ),
+        ));
+      }
+      scored.sort((a, b) => b.$1.compareTo(a.$1));
+      hits.addAll(scored.map((e) => e.$2));
+    }
+    if (filter == FoodFilter.all || filter == FoodFilter.recipes) {
+      final recipes = await listRecipes();
+      final q = query.toLowerCase();
+      for (final r in recipes) {
+        if (q.isNotEmpty && !r.recipe.name.toLowerCase().contains(q)) continue;
+        final p = r.per100;
+        hits.insert(
+          filter == FoodFilter.recipes ? hits.length : 0,
+          FoodHit(id: r.recipe.id, name: r.recipe.name, source: 'recipe', verified: false, kcalPer100: p[NutrientKeys.energy], proteinPer100: p[NutrientKeys.protein], isRecipe: true),
+        );
+      }
+    }
+    return hits.take(limit).toList();
+  }
+
+  Future<List<FoodHit>> recentFoods({int limit = 12}) async {
+    final rows = await db.customSelect(
+      'SELECT f.id, f.name, f.source, f.verified, f.brand, MAX(l.logged_at) AS last, '
+      "(SELECT amount FROM food_nutrients n WHERE n.food_id = f.id AND n.nutrient_key = 'energy_kcal') AS kcal, "
+      "(SELECT amount FROM food_nutrients n WHERE n.food_id = f.id AND n.nutrient_key = 'protein_g') AS protein "
+      'FROM log_entries l JOIN foods f ON f.id = l.food_id WHERE f.archived = 0 GROUP BY f.id ORDER BY last DESC LIMIT ?',
+      variables: [Variable.withInt(limit)],
+      readsFrom: {db.foods, db.logEntries, db.foodNutrients},
+    ).get();
+    return rows.map(_hit).toList();
+  }
+
+  Future<List<FoodHit>> frequentFoods({int limit = 12}) async {
+    final rows = await db.customSelect(
+      'SELECT f.id, f.name, f.source, f.verified, f.brand, COUNT(*) AS c, '
+      "(SELECT amount FROM food_nutrients n WHERE n.food_id = f.id AND n.nutrient_key = 'energy_kcal') AS kcal, "
+      "(SELECT amount FROM food_nutrients n WHERE n.food_id = f.id AND n.nutrient_key = 'protein_g') AS protein "
+      'FROM log_entries l JOIN foods f ON f.id = l.food_id WHERE f.archived = 0 GROUP BY f.id ORDER BY c DESC LIMIT ?',
+      variables: [Variable.withInt(limit)],
+      readsFrom: {db.foods, db.logEntries, db.foodNutrients},
+    ).get();
+    return rows.map(_hit).toList();
+  }
+
+  FoodHit _hit(QueryRow r) => FoodHit(
+        id: r.read<int>('id'),
+        name: r.read<String>('name'),
+        source: r.read<String>('source'),
+        verified: r.read<bool>('verified'),
+        brand: r.readNullable<String>('brand'),
+        kcalPer100: r.readNullable<double>('kcal'),
+        proteinPer100: r.readNullable<double>('protein'),
+      );
+
+  // -------------------------------------------------------------------------
+  // Recipes
+  // -------------------------------------------------------------------------
+
+  Future<int> saveRecipe({
+    int? id,
+    required String name,
+    double? cookedWeightG,
+    double? servings,
+    String? notes,
+    required List<({int? foodId, int? subRecipeId, double grams, String? portionLabel})> ingredients,
+  }) async {
+    return db.transaction(() async {
+      var rid = id;
+      if (rid == null) {
+        rid = await db.into(db.recipes).insert(RecipesCompanion.insert(
+              name: name,
+              cookedWeightG: Value(cookedWeightG),
+              servings: Value(servings),
+              notes: Value(notes),
+              createdAt: DateTime.now(),
+            ));
+      } else {
+        await (db.update(db.recipes)..where((r) => r.id.equals(rid!))).write(RecipesCompanion(
+              name: Value(name),
+              cookedWeightG: Value(cookedWeightG),
+              servings: Value(servings),
+              notes: Value(notes),
+            ));
+        await (db.delete(db.recipeIngredients)..where((i) => i.recipeId.equals(rid!))).go();
+      }
+      var order = 0;
+      for (final i in ingredients) {
+        if (i.subRecipeId == rid) throw ArgumentError('A recipe cannot include itself');
+        await db.into(db.recipeIngredients).insert(RecipeIngredientsCompanion.insert(
+              recipeId: rid,
+              foodId: Value(i.foodId),
+              subRecipeId: Value(i.subRecipeId),
+              grams: i.grams,
+              portionLabel: Value(i.portionLabel),
+              sortOrder: Value(order++),
+            ));
+      }
+      return rid;
+    });
+  }
+
+  Future<void> archiveRecipe(int id) =>
+      (db.update(db.recipes)..where((r) => r.id.equals(id))).write(const RecipesCompanion(archived: Value(true)));
+
+  Future<RecipeDetail?> recipe(int id, {int depth = 0}) async {
+    if (depth > RecipeMath.maxDepth) return null;
+    final r = await (db.select(db.recipes)..where((x) => x.id.equals(id))).getSingleOrNull();
+    if (r == null) return null;
+    final rows = await (db.select(db.recipeIngredients)
+          ..where((i) => i.recipeId.equals(id))
+          ..orderBy([(i) => OrderingTerm(expression: i.sortOrder)]))
+        .get();
+    final items = <({RecipeIngredientRow row, String name, NutrientMap per100})>[];
+    final specs = <RecipeIngredient>[];
+    for (final row in rows) {
+      if (row.foodId != null) {
+        final f = await (db.select(db.foods)..where((x) => x.id.equals(row.foodId!))).getSingleOrNull();
+        final p = await per100(row.foodId!);
+        items.add((row: row, name: f?.name ?? 'Food', per100: p));
+        specs.add(RecipeIngredient.food(grams: row.grams, per100: p));
+      } else if (row.subRecipeId != null) {
+        final sub = await recipe(row.subRecipeId!, depth: depth + 1);
+        if (sub == null) continue;
+        items.add((row: row, name: sub.recipe.name, per100: sub.per100));
+        specs.add(RecipeIngredient.recipe(grams: row.grams, recipe: sub.spec));
+      }
+    }
+    return RecipeDetail(
+      recipe: r,
+      ingredients: items,
+      spec: RecipeSpec(ingredients: specs, cookedWeightG: r.cookedWeightG, servings: r.servings),
+    );
+  }
+
+  Future<List<RecipeDetail>> listRecipes() async {
+    final rs = await (db.select(db.recipes)..where((r) => r.archived.equals(false))..orderBy([(r) => OrderingTerm(expression: r.name)])).get();
+    final out = <RecipeDetail>[];
+    for (final r in rs) {
+      final d = await recipe(r.id);
+      if (d != null) out.add(d);
+    }
+    return out;
+  }
+
+  // -------------------------------------------------------------------------
+  // Meal templates
+  // -------------------------------------------------------------------------
+
+  Future<int> saveTemplate(String name, MealSlot? slot, List<LogEntry> entries) => db.transaction(() async {
+        final id = await db.into(db.mealTemplates).insert(MealTemplatesCompanion.insert(name: name, slot: Value(slot?.name), createdAt: DateTime.now()));
+        for (final e in entries) {
+          await db.into(db.mealTemplateItems).insert(MealTemplateItemsCompanion.insert(
+                templateId: id,
+                foodId: Value(e.foodId),
+                recipeId: Value(e.recipeId),
+                name: e.name,
+                grams: e.grams,
+                nutrientsJson: Value(e.nutrientsJson),
+              ));
+        }
+        return id;
+      });
+
+  Future<List<({MealTemplate template, List<MealTemplateItem> items})>> templates() async {
+    final ts = await (db.select(db.mealTemplates)..orderBy([(t) => OrderingTerm(expression: t.name)])).get();
+    final out = <({MealTemplate template, List<MealTemplateItem> items})>[];
+    for (final t in ts) {
+      final items = await (db.select(db.mealTemplateItems)..where((i) => i.templateId.equals(t.id))).get();
+      out.add((template: t, items: items));
+    }
+    return out;
+  }
+
+  Future<void> deleteTemplate(int id) => (db.delete(db.mealTemplates)..where((t) => t.id.equals(id))).go();
+}
