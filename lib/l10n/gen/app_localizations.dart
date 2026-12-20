@@ -626,7 +626,7 @@ abstract class AppLocalizations {
   /// No description provided for @tCapSaveFoodBody.
   ///
   /// In en, this message translates to:
-  /// **'Turn this on to reuse the item later from search.'**
+  /// **'Tap this to keep the item, so you can find it in search later.'**
   String get tCapSaveFoodBody;
 
   /// No description provided for @tCapSaveTitle.

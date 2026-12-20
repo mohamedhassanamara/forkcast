@@ -129,7 +129,7 @@
   "tCapVerifiedTitle": "Use verified values?",
   "tCapVerifiedBody": "When a verified food matches, you can swap in its measured values with one tap.",
   "tCapSaveFoodTitle": "Save as a food",
-  "tCapSaveFoodBody": "Turn this on to reuse the item later from search.",
+  "tCapSaveFoodBody": "Tap this to keep the item, so you can find it in search later.",
   "tCapSaveTitle": "Save the meal",
   "tCapSaveBody": "Tap the button to log everything you kept.",
   "tCapDoneTitle": "That's the whole loop",

@@ -175,7 +175,11 @@ class _SandboxApp extends ConsumerWidget {
         builder: (context, child) => TourScope(
           registry: session.registry,
           child: FcBuildAhead(
-            child: Column(children: [
+            // The overlay and banner sit outside any page, so they need their own
+            // Material for text styles and ink.
+            child: Material(
+              type: MaterialType.transparency,
+              child: Column(children: [
               TourBanner(label: AppLocalizations.of(context).tourBanner),
               Expanded(
                 child: MediaQuery.removePadding(
@@ -198,7 +202,8 @@ class _SandboxApp extends ConsumerWidget {
                   ]),
                 ),
               ),
-            ]),
+              ]),
+            ),
           ),
         ),
         home: ValueListenableBuilder<double?>(

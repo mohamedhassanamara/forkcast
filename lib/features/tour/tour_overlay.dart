@@ -118,7 +118,12 @@ class _TourOverlayState extends ConsumerState<TourOverlay> with TickerProviderSt
       _navigating = false;
       _stepStart = _now; // the 2 s budget starts once the screen is there
     }
-    if (token == _stepToken) _announce();
+    if (token != _stepToken) return;
+    // A toast from the last action ("Added … to Lunch") would cover targets near
+    // the bottom; the card already says what happened.
+    final nav = widget.session.navigatorKey.currentContext;
+    if (nav != null && nav.mounted) ScaffoldMessenger.maybeOf(nav)?.hideCurrentSnackBar();
+    _announce();
   }
 
   void _announce() {
@@ -224,9 +229,14 @@ class _TourOverlayState extends ConsumerState<TourOverlay> with TickerProviderSt
     if (box is! RenderBox || !box.attached || !box.hasSize || me is! RenderBox || !me.hasSize) return null;
     final topLeft = me.globalToLocal(box.localToGlobal(Offset.zero));
     final r = topLeft & box.size;
-    // Clip to the overlay (a target scrolled half off-screen).
-    final clipped = r.intersect(Offset.zero & me.size);
-    return clipped.isEmpty ? null : clipped;
+    // Clip to the overlay, inset so the ring stays on screen (a target scrolled
+    // half off-screen).
+    final clipped = r.intersect((Offset.zero & me.size).deflate(TourMetrics.holePadding));
+    if (clipped.isEmpty) return null;
+    // A target taller than half the screen (a long list) keeps only its top, so
+    // the card has room and the rest of the screen still dims.
+    final maxH = me.size.height * TourMetrics.maxHoleFraction;
+    return clipped.height > maxH ? Rect.fromLTWH(clipped.left, clipped.top, clipped.width, maxH) : clipped;
   }
 
   void _onTick(Duration elapsed) {

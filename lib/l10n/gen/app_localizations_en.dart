@@ -308,7 +308,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tCapSaveFoodBody =>
-      'Turn this on to reuse the item later from search.';
+      'Tap this to keep the item, so you can find it in search later.';
 
   @override
   String get tCapSaveTitle => 'Save the meal';

@@ -14,6 +14,9 @@ abstract final class TourMetrics {
   /// that the screen behind stays recognisable.
   static const scrimStrength = 0.66;
 
+  /// The tallest spotlight, as a share of the screen.
+  static const maxHoleFraction = 0.42;
+
   /// Space between the highlighted widget and the cutout's edge.
   static const double holePadding = Space.x2;
   static const double holeRadius = Radii.card;
@@ -264,7 +267,10 @@ class TourBanner extends StatelessWidget {
     return Semantics(
       container: true,
       liveRegion: true,
+      // The soft tint is translucent: lay it on the page colour, not on black.
       child: ColoredBox(
+        color: c.bg,
+        child: ColoredBox(
         color: c.soft(c.verified),
         child: SafeArea(
           bottom: false,
@@ -276,6 +282,7 @@ class TourBanner extends StatelessWidget {
               Flexible(child: Text(label, style: FcType.footnote.semibold.tint(c.textPrimary), textAlign: TextAlign.center)),
             ]),
           ),
+        ),
         ),
       ),
     );

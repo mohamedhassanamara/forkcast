@@ -312,7 +312,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get tCapSaveFoodBody =>
-      'Activez cette option pour retrouver l\'aliment plus tard dans la recherche.';
+      'Touchez ici pour garder l\'aliment et le retrouver plus tard dans la recherche.';
 
   @override
   String get tCapSaveTitle => 'Enregistrez le repas';
