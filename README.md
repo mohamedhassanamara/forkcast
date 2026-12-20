@@ -26,5 +26,6 @@ Docs:
 - [Decisions](docs/DECISIONS.md)
 - [Progress checklist](docs/PROGRESS.md)
 - [Screenshots](docs/screenshots/)
+- [Design revamp report](docs/REPORT_DESIGN.md)
 
 Forkcast is not medical advice.
