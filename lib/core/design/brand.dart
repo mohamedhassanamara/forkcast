@@ -6,38 +6,41 @@ abstract final class LaunchColors {
   static const background = Color(0xFFEC5F30);
 }
 
-/// The Forkcast mark: a fork whose three tines rise like a trend line.
-/// Geometry is shared with assets/icon/icon.svg (1024 grid).
+/// The Forkcast mark: a fork whose four tines step up like a rising trend.
+/// Geometry mirrors tool/icon_glyph.py (1024 grid, glyph shifted up 24).
 class ForkcastMarkPainter extends CustomPainter {
   const ForkcastMarkPainter({this.color = RankGradients.glyph});
   final Color color;
 
-  /// Mark path on a 1024 × 1024 grid (stroked, round caps, width [stroke]).
-  static Path path() => Path()
-    ..moveTo(392, 420)
-    ..lineTo(392, 540)
-    ..quadraticBezierTo(392, 624, 512, 624)
-    ..quadraticBezierTo(632, 624, 632, 540)
-    ..lineTo(632, 268)
-    ..moveTo(512, 352)
-    ..lineTo(512, 624)
-    ..lineTo(512, 792);
+  static const tines = [(362.0, 500.0), (462.0, 420.0), (562.0, 340.0), (662.0, 260.0)];
+  static const double tineWidth = 52;
 
-  static const double stroke = 76;
+  /// Filled head, neck and handle on the 1024 grid.
+  static Path body() => Path()
+    ..addRRect(RRect.fromLTRBR(336, 572, 688, 644, const Radius.circular(36)))
+    ..moveTo(380, 620)
+    ..lineTo(644, 620)
+    ..cubicTo(620, 692, 568, 706, 548, 720)
+    ..lineTo(476, 720)
+    ..cubicTo(456, 706, 404, 692, 380, 620)
+    ..close()
+    ..addRRect(RRect.fromLTRBR(476, 680, 548, 848, const Radius.circular(36)));
 
   @override
   void paint(Canvas canvas, Size size) {
-    final s = size.width / 1024;
-    canvas.scale(s);
-    canvas.drawPath(
-      path(),
-      Paint()
-        ..color = color
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = stroke
-        ..strokeCap = StrokeCap.round
-        ..strokeJoin = StrokeJoin.round,
-    );
+    canvas
+      ..scale(size.width / 1024)
+      ..translate(0, -24);
+    final fill = Paint()..color = color;
+    final stroke = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = tineWidth
+      ..strokeCap = StrokeCap.round;
+    for (final (x, top) in tines) {
+      canvas.drawLine(Offset(x, top), Offset(x, 600), stroke);
+    }
+    canvas.drawPath(body(), fill);
   }
 
   @override
