@@ -60,7 +60,7 @@ void main() {
             FcIconButton(icon: FcIcons.back, label: 'Back', onPressed: () {}),
           ]),
         );
-        expect(tester.getSemantics(find.byType(FcRow)), containsSemantics(isButton: true));
+        expect(tester.getSemantics(find.byType(FcRow)), isSemantics(isButton: true));
         expect(find.bySemanticsLabel('Back'), findsOneWidget);
         expect(find.bySemanticsLabel(RegExp(r'Back\s*Back')), findsNothing);
         handle.dispose();
