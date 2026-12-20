@@ -4,7 +4,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forkcast/app/providers.dart';
 import 'package:forkcast/core/design/design.dart';
-import 'package:forkcast/core/format.dart';
 import 'package:forkcast/domain/capture/food_json.dart';
 import 'package:forkcast/domain/entities/enums.dart';
 import 'package:forkcast/domain/nutrients/catalog.dart';
@@ -165,17 +164,9 @@ class _CustomFoodScreenState extends ConsumerState<CustomFoodScreen> {
   @override
   Widget build(BuildContext context) {
     final c = context.fc;
-    final kcal = _num(NutrientKeys.energy);
     return FcDetailPage(
       title: widget.foodId == null ? 'Create food' : 'Edit food',
       actions: [TextButton(onPressed: _save, child: Text('Save', style: FcType.headline.tint(c.accent)))],
-      bottomBar: StickyActionBar(
-        child: FcButton(
-          key: const Key('save-food'),
-          label: kcal == null ? 'Save food' : 'Save food · ${Fmt.kcal(kcal)} ${_perServing ? 'per serving' : 'per 100 g'}',
-          onPressed: _save,
-        ),
-      ),
       body: ListView(
         padding: Insets.screenList,
         children: [
