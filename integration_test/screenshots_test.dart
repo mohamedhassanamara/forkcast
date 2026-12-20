@@ -25,8 +25,11 @@ import 'package:material_ui/material_ui.dart';
 import '../test/tour/tour_test_helpers.dart';
 import '../test/widget/widget_helpers.dart' show settle;
 
-/// Mid-day on a fixed date, so every run shows the same day.
-final shotNow = DateTime(2026, 12, 16, 13, 10);
+/// A fixed day, so every run looks the same. Evening for most screens (the day
+/// is mostly eaten, so closing it shows a typical result); mid-day for Today
+/// and the tour, where a half-full ring reads better.
+final shotNow = DateTime(2026, 12, 16, 20, 40);
+final middayNow = DateTime(2026, 12, 16, 13, 10);
 
 /// Tour steps are captured in light mode only (one set is enough for review).
 const tourShotsMode = ThemeMode.light;
@@ -41,6 +44,18 @@ void main() {
 
   for (final mode in [ThemeMode.light, ThemeMode.dark]) {
     final m = mode.name;
+    testWidgets('website today and tour $m', (t) async {
+      _tester = t;
+      await _pumpDemo(t, mode, now: middayNow);
+      await shot('$m/today');
+      TourLauncher.of(t.element(find.byType(HomeShell))).start(TourId.essentials, atStep: 'ess.ring');
+      await waitForSandbox(t);
+      await waitStep(t, 'ess.ring', rounds: 120);
+      await shot('$m/tour_spotlight');
+      await t.tap(find.text('Skip tour'));
+      await settle(t, rounds: 10);
+    });
+
     testWidgets('website screens $m', (t) async {
       _tester = t;
       final sandbox = await _pumpDemo(t, mode);
@@ -55,12 +70,13 @@ void main() {
 
       Future<void> reveal(TourTarget target, {double alignment = 0.2}) async {
         final f = find.byWidgetPredicate((w) => w is TourAnchor && w.target == target);
+        // Lazy lists build only what's near the screen: scroll until it exists.
+        if (f.evaluate().isEmpty) {
+          await t.scrollUntilVisible(f, 300, scrollable: find.byType(Scrollable).first);
+        }
         await Scrollable.ensureVisible(t.element(f.first), alignment: alignment);
         await settle(t);
       }
-
-      await tab(AppTab.today);
-      await shot('$m/today');
 
       await tab(AppTab.log);
       await t.enterText(find.byKey(const Key('food-search')), 'chicken');
@@ -91,28 +107,31 @@ void main() {
       await t.tap(find.byWidgetPredicate((w) => w is TourAnchor && w.target == TourTarget.todayPaste));
       await settle(t, rounds: 12);
       await shot('$m/capture_review');
+      _clearClipboard(t);
 
+      // Finish the day with a dessert yogurt, then close it for the reveal.
+      await tab(AppTab.today);
+      await t.tap(find.byKey(const Key('today-add-food')));
+      await settle(t, rounds: 8);
+      await t.enterText(find.byKey(const Key('food-search')), 'greek yogurt');
+      await settle(t, rounds: 10);
+      await t.tap(find.textContaining('Greek yogurt').first);
+      await settle(t, rounds: 8);
+      await t.enterText(find.byKey(const Key('grams-field')), '170');
+      await settle(t);
+      await t.tap(find.byKey(const Key('add-food')));
+      await settle(t, rounds: 10);
       await tab(AppTab.today);
       await reveal(TourTarget.todayCloseDay, alignment: 0.6);
       await t.tap(find.byKey(const Key('close-day')));
       await settle(t, rounds: 30);
       await shot('$m/match_result');
-
-      // The guided tour itself, on the ring step.
-      nav().popUntil((r) => r.isFirst);
-      await settle(t);
-      TourLauncher.of(t.element(find.byType(HomeShell))).start(TourId.essentials, atStep: 'ess.ring');
-      await waitForSandbox(t);
-      await waitStep(t, 'ess.ring', rounds: 120);
-      await shot('$m/tour_spotlight');
-      await t.tap(find.text('Skip tour'));
-      await settle(t, rounds: 10);
     });
   }
 
   testWidgets('every tour step', (t) async {
     _tester = t;
-    await _pumpDemo(t, tourShotsMode);
+    await _pumpDemo(t, tourShotsMode, now: middayNow);
     for (final tour in Tours.all) {
       TourLauncher.of(t.element(find.byType(HomeShell))).start(tour.id);
       await waitForSandbox(t);
@@ -156,6 +175,8 @@ Future<void> _advance(WidgetTester t, TourStep s) async {
   await spin(t, rounds: 4);
 }
 
+void _clearClipboard(WidgetTester t) => t.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null);
+
 void _mockClipboard(WidgetTester t, String text) {
   t.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
     if (call.method == 'Clipboard.getData') return {'text': text};
@@ -171,11 +192,13 @@ class _Demo {
 
 /// The real app on an in-memory database seeded with the same demo history
 /// the tour uses (60 days, a plateau, a recipe).
-Future<_Demo> _pumpDemo(WidgetTester t, ThemeMode mode) async {
+Future<_Demo> _pumpDemo(WidgetTester t, ThemeMode mode, {DateTime? now}) async {
   final dri = DriTable.fromJson(jsonDecode(await rootBundle.loadString('assets/db/dri.json')) as Map<String, dynamic>);
-  final sandbox = TourSandbox(db: AppDatabase(NativeDatabase.memory()), dri: dri, clock: () => shotNow, themeMode: mode);
+  final sandbox = TourSandbox(db: AppDatabase(NativeDatabase.memory()), dri: dri, clock: () => now ?? shotNow, themeMode: mode);
   await sandbox.seed();
   final recipeId = await sandbox.demoRecipeId();
+  // The demo history ranks up; mark it seen so Game opens without the celebration.
+  await sandbox.db.customStatement('UPDATE rank_states SET last_seen_division = 999');
   addTearDown(sandbox.dispose);
   await t.pumpWidget(UncontrolledProviderScope(container: sandbox.container, child: const ForkcastApp()));
   await settle(t, rounds: 20);

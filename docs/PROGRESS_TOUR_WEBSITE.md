@@ -1,13 +1,19 @@
 # Progress — guided tour + landing website
 
 ## Part A — In-app tour
-- [x] A.2 Sandbox: in-memory Drift DB seeded with the demo seeder, fake Health, no-op notifications, own ProviderContainer
-- [x] A.3 Engine: declarative steps, controller (next/back/skip/resume/fallback), spotlight overlay, anchors
-- [x] A.4 Content: 7 tours, EN + FR ARB
-- [x] A.1 Entry points: Settings → Help → Take a tour, post-onboarding offer, Today hint, "?" on 4 screens
-- [x] Data-isolation test (essentials end to end)
-- [ ] Remaining tests (unit, capture tour, golden)
-- [ ] Simulator screenshots + critique passes
+- [x] Sandbox (in-memory DB + demo seed, fake Health, no-op notifications, own container)
+- [x] Engine: declarative steps, controller, spotlight overlay, anchors, a11y, Reduce Motion
+- [x] Content: 7 tours, 52 steps, EN + FR
+- [x] Entry points: Settings → Help, post-onboarding offer, Today hint, "?" on 4 screens
+- [x] Tests: unit, flows (all 7 tours), isolation, entry points, goldens
+- [x] Simulator run: every step captured (docs/screenshots/tour/), two critique-and-fix passes
 
 ## Part B — Website
-- [ ] Astro site, token export, screenshots, workflow
+- [x] Astro site, token export, CTA config, privacy page, SEO/OG/favicons/sitemap
+- [x] Real screenshots from the simulator (tool/capture_screenshots.sh)
+- [x] Workflow (build on PR, deploy on main), Lighthouse 100/100/100/100
+- [x] Site screenshots at 360/768/1024/1440, two critique-and-fix passes
+
+## Left for the owner
+- [ ] Settings → Pages → Source: GitHub Actions
+- [ ] Real `githubUrl` in website/src/config.ts
