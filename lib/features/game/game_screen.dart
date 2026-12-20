@@ -1,14 +1,11 @@
 import 'dart:async';
-import 'dart:math' as math;
 
 import 'package:drift/drift.dart' show Value;
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forkcast/app/navigation.dart';
 import 'package:forkcast/app/providers.dart';
+import 'package:forkcast/core/design/design.dart';
 import 'package:forkcast/core/format.dart';
-import 'package:forkcast/core/theme.dart';
-import 'package:forkcast/core/widgets/common.dart';
 import 'package:forkcast/data/db/database.dart';
 import 'package:forkcast/data/services/engine_service.dart';
 import 'package:forkcast/domain/game/game_engine.dart';
@@ -37,219 +34,132 @@ class _GameScreenState extends ConsumerState<GameScreen> {
       return;
     }
     _celebrating = true;
-    unawaited(HapticFeedback.heavyImpact());
-    await showDialog<void>(context: context, builder: (_) => _RankUpDialog(rank: d.game.rank));
+    await showRankUp(context, d.game.rank);
     await (db.update(db.rankStates)..where((r) => r.id.equals(1))).write(RankStatesCompanion(lastSeenDivision: Value(idx)));
     _celebrating = false;
   }
 
   @override
   Widget build(BuildContext context) {
-    final t = Theme.of(context);
+    final c = context.fc;
     final dash = ref.watch(dashboardProvider).value;
-    if (dash == null) return const Scaffold(body: SafeArea(child: Padding(padding: EdgeInsets.all(16), child: LoadingBlock(height: 300))));
+    if (dash == null) {
+      return const LargeTitlePage(title: 'Game', slivers: [SliverToBoxAdapter(child: _GameSkeleton())]);
+    }
     final g = dash.game;
     if (ref.watch(tabProvider) == AppTab.game && !_celebrating) {
       WidgetsBinding.instance.addPostFrameCallback((_) => unawaited(_checkRankUp(dash)));
     }
     final season = g.seasonRecords[g.seasonIndex(dash.today)];
     final boss = g.activeBoss ?? (g.bosses.isNotEmpty ? g.bosses.last : null);
-    return Scaffold(
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
-          children: [
-            Text('Game', style: t.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700)),
-            const SizedBox(height: 12),
-            _RankCard(game: g),
-            const SizedBox(height: 12),
-            Row(children: [
-              Expanded(child: _StatCard(icon: Icons.local_fire_department, color: FcColors.ember, label: 'Logging streak', value: '${g.loggingStreak}', sub: 'best ${g.bestLoggingStreak}')),
-              const SizedBox(width: 8),
-              Expanded(child: _StatCard(icon: Icons.emoji_events, color: FcColors.win, label: 'Win streak', value: '${g.winStreak}', sub: 'best ${g.bestWinStreak}')),
-              const SizedBox(width: 8),
-              Expanded(child: _StatCard(icon: Icons.shield, color: FcColors.info, label: 'Shields', value: '${g.shields}/${GameEngine.maxShields}', sub: '${g.shieldsUsed} used')),
-            ]),
-            const SizedBox(height: 12),
-            SectionCard(
-              title: 'Season ${g.seasonIndex(dash.today) + 1}',
-              icon: Icons.calendar_month,
-              trailing: Text('4-week season', style: t.textTheme.labelSmall),
-              child: season == null
-                  ? Text('Close a day to start the season record.', style: t.textTheme.bodySmall)
-                  : Row(children: [
-                      Expanded(child: StatTile(label: 'Wins', value: '${season.w}', color: FcColors.win)),
-                      Expanded(child: StatTile(label: 'Draws', value: '${season.d}', color: FcColors.draw)),
-                      Expanded(child: StatTile(label: 'Losses', value: '${season.l}', color: FcColors.loss)),
-                    ]),
-            ),
-            if (boss != null) ...[
-              const SizedBox(height: 12),
-              _BossCard(boss: boss),
-            ],
-            if (dash.quests.isNotEmpty) ...[
-              const SizedBox(height: 12),
-              SectionCard(title: 'Today’s quests', icon: Icons.flag_outlined, child: Column(children: [for (final q in dash.quests) QuestTile(quest: q)])),
-            ],
-            const SizedBox(height: 12),
-            _Codex(game: g),
-            const SizedBox(height: 12),
-            _Achievements(game: g),
-            const SizedBox(height: 12),
-            Text(
-              'Forkcast scores days, not your body. Wins come from fuelling well, moving, and logging honestly — never from eating as little as possible.',
-              style: t.textTheme.bodySmall?.copyWith(color: t.colorScheme.onSurfaceVariant),
-              textAlign: TextAlign.center,
-            ),
-          ],
+    Widget section(Widget child, {double top = Space.x8}) => SliverPadding(padding: Insets.fromLTRB(Space.screen, top, Space.screen, 0), sliver: SliverToBoxAdapter(child: child));
+    return LargeTitlePage(
+      title: 'Game',
+      slivers: [
+        section(_RankHero(game: g), top: Space.x2),
+        section(_Streaks(game: g), top: Space.x6),
+        section(Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          SectionHeader('Season ${g.seasonIndex(dash.today) + 1}', trailing: '4-week season'),
+          if (season == null)
+            Text('Close a day to start the season record.', style: FcType.subhead.tint(c.textSecondary))
+          else
+            RecordPills(w: season.w, d: season.d, l: season.l),
+        ])),
+        if (boss != null) section(_BossCard(boss: boss)),
+        if (dash.quests.isNotEmpty)
+          section(Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            SectionHeader('Today’s quests', trailing: '${dash.quests.where((q) => q.status.name == 'done').length} of ${dash.quests.length}'),
+            FcCard(padding: Insets.hv(Space.x4, Space.x1), child: Column(children: [for (final q in dash.quests) QuestTile(quest: q)])),
+          ])),
+        section(_Codex(game: g)),
+        section(_Achievements(game: g)),
+        section(
+          Text(
+            'Forkcast scores days, not your body. Wins come from fuelling well, moving, and logging honestly — never from eating as little as possible.',
+            style: FcType.footnote.tint(c.textTertiary),
+            textAlign: TextAlign.center,
+          ),
         ),
-      ),
+      ],
     );
   }
 }
 
-class _RankCard extends StatelessWidget {
-  const _RankCard({required this.game});
+class _GameSkeleton extends StatelessWidget {
+  const _GameSkeleton();
+  @override
+  Widget build(BuildContext context) => const Padding(
+        padding: Insets.screen,
+        child: Column(children: [
+          Skeleton(height: Sizes.badge, width: Sizes.badge, radius: Radii.pill),
+          Gap.v24,
+          Skeleton(height: Space.x10),
+          Gap.v16,
+          Skeleton(height: Space.x10 * 2),
+        ]),
+      );
+}
+
+/// Shared tag so the badge can fly between screens.
+const rankHeroTag = 'rank-badge';
+
+class _RankHero extends StatelessWidget {
+  const _RankHero({required this.game});
   final GameState game;
 
   @override
   Widget build(BuildContext context) {
-    final t = Theme.of(context);
+    final c = context.fc;
     final r = game.rank;
-    final lp = Levels.progress(game.xp);
-    return Container(
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(24),
-        gradient: LinearGradient(colors: [FcColors.violet.withValues(alpha: 0.35), FcColors.ember.withValues(alpha: 0.18)], begin: Alignment.topLeft, end: Alignment.bottomRight),
+    final last = r.divisionIndex >= Rank.divisions - 1;
+    final next = last ? null : Rank(r.divisionFloor + r.divisionCost);
+    return Column(children: [
+      Hero(
+        tag: rankHeroTag,
+        child: RankBadge(tier: r.tier.index, division: r.division, label: r.label, size: Sizes.badge + Space.x6),
       ),
-      child: Row(children: [
-        RankBadge(rank: r, size: 84),
-        const SizedBox(width: 16),
-        Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(r.label, style: t.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w800)),
-            Text('${r.points - r.divisionFloor}/${r.divisionCost} rank points', style: t.textTheme.bodySmall),
-            const SizedBox(height: 6),
-            ThinBar(value: r.progress, color: FcColors.violet),
-            const SizedBox(height: 12),
-            Row(children: [
-              Text('Level ${game.level}', style: t.textTheme.titleSmall),
-              const Spacer(),
-              Text('${Fmt.number(game.xp)} XP', style: t.textTheme.labelMedium?.copyWith(color: FcColors.gold)),
-            ]),
-            const SizedBox(height: 6),
-            ThinBar(value: lp, color: FcColors.gold),
+      Gap.v16,
+      Text(r.label, style: FcType.title1.tint(c.textPrimary)),
+      Gap.v4,
+      Text('Level ${game.level} · ${Fmt.number(game.xp)} XP', style: FcType.subhead.tabular.tint(c.textSecondary)),
+      Gap.v20,
+      Semantics(
+        label: next == null ? 'Top rank reached' : '${r.points - r.divisionFloor} of ${r.divisionCost} points to ${next.label}',
+        excludeSemantics: true,
+        child: Column(children: [
+          FcProgressBar(value: r.progress, height: Sizes.barThick - 2),
+          Gap.v8,
+          Row(children: [
+            Text('${r.points - r.divisionFloor} / ${r.divisionCost} rank points', style: FcType.footnote.tabular.tint(c.textSecondary)),
+            const Spacer(),
+            if (next != null) Text('Next: ${next.label}', style: FcType.footnote.tint(c.textTertiary)),
           ]),
-        ),
-      ]),
-    );
-  }
-}
-
-/// Hexagonal rank badge, colored by tier with division pips.
-class RankBadge extends StatelessWidget {
-  const RankBadge({required this.rank, super.key, this.size = 64});
-  final Rank rank;
-  final double size;
-
-  static const tierColors = [Color(0xFF7BC67E), Color(0xFFB5895A), Color(0xFFC0C7D1), Color(0xFFF2B84B), Color(0xFF9B8CFF), Color(0xFFFF7A45)];
-
-  @override
-  Widget build(BuildContext context) {
-    final c = tierColors[rank.tier.index];
-    return Semantics(
-      label: 'Rank ${rank.label}',
-      excludeSemantics: true,
-      child: SizedBox.square(
-        dimension: size,
-        child: CustomPaint(
-          painter: _HexPainter(c),
-          child: Center(
-            child: Column(mainAxisSize: MainAxisSize.min, children: [
-              Text(rank.tier.label[0], style: TextStyle(fontSize: size * 0.34, fontWeight: FontWeight.w900, color: Colors.black.withValues(alpha: 0.8))),
-              Text(rank.divisionLabel, style: TextStyle(fontSize: size * 0.16, fontWeight: FontWeight.w800, color: Colors.black.withValues(alpha: 0.7))),
-            ]),
-          ),
-        ),
+        ]),
       ),
-    );
+    ]);
   }
 }
 
-class _HexPainter extends CustomPainter {
-  _HexPainter(this.color);
-  final Color color;
-  @override
-  void paint(Canvas canvas, Size size) {
-    final c = size.center(Offset.zero);
-    final r = size.width / 2;
-    final path = Path();
-    for (var i = 0; i < 6; i++) {
-      final a = math.pi / 6 + i * math.pi / 3;
-      final p = c + Offset(math.cos(a) * r, math.sin(a) * r);
-      i == 0 ? path.moveTo(p.dx, p.dy) : path.lineTo(p.dx, p.dy);
-    }
-    path.close();
-    canvas.drawPath(path, Paint()..shader = LinearGradient(colors: [Color.lerp(color, Colors.white, 0.35)!, color], begin: Alignment.topLeft, end: Alignment.bottomRight).createShader(Offset.zero & size));
-    canvas.drawPath(path, Paint()..color = Colors.white.withValues(alpha: 0.4)..style = PaintingStyle.stroke..strokeWidth = 2);
-  }
+class _Streaks extends StatelessWidget {
+  const _Streaks({required this.game});
+  final GameState game;
 
-  @override
-  bool shouldRepaint(covariant _HexPainter old) => old.color != color;
-}
-
-class _RankUpDialog extends StatelessWidget {
-  const _RankUpDialog({required this.rank});
-  final Rank rank;
   @override
   Widget build(BuildContext context) {
-    final t = Theme.of(context);
-    return Dialog(
-      child: Padding(
-        padding: const EdgeInsets.all(28),
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          TweenAnimationBuilder<double>(
-            tween: Tween(begin: 0, end: 1),
-            duration: const Duration(milliseconds: 1100),
-            curve: Curves.elasticOut,
-            builder: (_, v, child) => Transform.rotate(angle: (1 - v) * math.pi, child: Transform.scale(scale: v, child: child)),
-            child: RankBadge(rank: rank, size: 120),
-          ),
-          const SizedBox(height: 16),
-          Text('Rank up!', style: t.textTheme.headlineMedium?.copyWith(color: FcColors.violet)),
-          const SizedBox(height: 4),
-          Text('You reached ${rank.label}', style: t.textTheme.titleMedium),
-          const SizedBox(height: 20),
-          FilledButton(onPressed: () => Navigator.pop(context), child: const Text('Let’s go')),
+    final c = context.fc;
+    final g = game;
+    return FcCard(
+      child: IntrinsicHeight(
+        child: Row(children: [
+          Expanded(child: StatTile(icon: FcIcons.streak, color: g.loggingStreak > 0 ? c.accent : null, label: 'Logging', value: '${g.loggingStreak}', sub: 'best ${g.bestLoggingStreak}')),
+          VerticalDivider(color: c.border, width: Space.x6),
+          Expanded(child: StatTile(icon: FcIcons.win, label: 'Wins', value: '${g.winStreak}', sub: 'best ${g.bestWinStreak}')),
+          VerticalDivider(color: c.border, width: Space.x6),
+          Expanded(child: StatTile(icon: FcIcons.shield, label: 'Shields', value: '${g.shields}/${GameEngine.maxShields}', sub: '${g.shieldsUsed} used')),
         ]),
       ),
     );
   }
-}
-
-class _StatCard extends StatelessWidget {
-  const _StatCard({required this.icon, required this.color, required this.label, required this.value, required this.sub});
-  final IconData icon;
-  final Color color;
-  final String label;
-  final String value;
-  final String sub;
-  @override
-  Widget build(BuildContext context) => SectionCard(
-        padding: const EdgeInsets.all(12),
-        child: Semantics(
-          label: '$label $value, $sub',
-          excludeSemantics: true,
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Icon(icon, color: color, size: 20),
-            const SizedBox(height: 6),
-            Text(value, style: Theme.of(context).textTheme.titleLarge),
-            Text(label, style: Theme.of(context).textTheme.labelSmall, maxLines: 1, overflow: TextOverflow.ellipsis),
-            Text(sub, style: Theme.of(context).textTheme.labelSmall?.copyWith(color: Theme.of(context).colorScheme.onSurfaceVariant)),
-          ]),
-        ),
-      );
 }
 
 class _BossCard extends StatelessWidget {
@@ -257,34 +167,42 @@ class _BossCard extends StatelessWidget {
   final BossState boss;
   @override
   Widget build(BuildContext context) {
-    final t = Theme.of(context);
-    final frac = boss.hp / BossState.maxHp;
-    return SectionCard(
-      title: boss.defeated ? 'Plateau Boss defeated' : 'Plateau Boss',
-      icon: Icons.whatshot,
-      trailing: Text('since ${Fmt.shortDay(boss.startedOn)}', style: t.textTheme.labelSmall),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [
-          Text(boss.defeated ? '🏆' : '🐉', style: const TextStyle(fontSize: 34)),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(boss.defeated ? 'Defeated ${Fmt.shortDay(boss.defeatedOn!)} · +${BossState.defeatXp} XP' : '${boss.hp} / ${BossState.maxHp} HP', style: t.textTheme.titleMedium),
-              const SizedBox(height: 6),
-              ThinBar(value: frac, color: FcColors.loss, height: 10),
-            ]),
-          ),
+    final c = context.fc;
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      SectionHeader(boss.defeated ? 'Plateau Boss defeated' : 'Plateau Boss', trailing: 'since ${Fmt.shortDay(boss.startedOn)}'),
+      FcCard(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [
+            Container(
+              width: Space.touch,
+              height: Space.touch,
+              decoration: BoxDecoration(color: c.surface2, borderRadius: Radii.chipR),
+              alignment: Alignment.center,
+              child: Icon(boss.defeated ? FcIcons.crown : FcIcons.boss, color: c.textPrimary, size: Sizes.icon),
+            ),
+            Gap.h12,
+            Expanded(
+              child: boss.defeated
+                  ? Text('Defeated ${Fmt.shortDay(boss.defeatedOn!)} · +${BossState.defeatXp} XP', style: FcType.headline.tint(c.textPrimary))
+                  : Text.rich(TextSpan(children: [
+                      TextSpan(text: '${boss.hp}', style: FcType.title2.tabular.tint(c.textPrimary)),
+                      TextSpan(text: ' / ${BossState.maxHp} HP', style: FcType.subhead.tabular.tint(c.textTertiary)),
+                    ])),
+            ),
+          ]),
+          if (!boss.defeated) ...[
+            Gap.v12,
+            HpBar(hp: boss.hp, max: BossState.maxHp),
+            Gap.v12,
+            Text(
+              'Your trend stalled despite good logging. Walks hit for ${BossState.walkDamage}, complete days for ${BossState.completeDayDamage}, '
+              'and each week the trend moves again for ${BossState.trendMovingDamage}. It falls when the trend moves at half your planned rate.',
+              style: FcType.footnote.tint(c.textSecondary),
+            ),
+          ],
         ]),
-        if (!boss.defeated) ...[
-          const SizedBox(height: 10),
-          Text(
-            'Your trend stalled despite good logging. Hit it with walks (−${BossState.walkDamage}), complete days (−${BossState.completeDayDamage}) and every week the trend moves again (−${BossState.trendMovingDamage}). '
-            'It falls when the trend moves at half your planned rate.',
-            style: t.textTheme.bodySmall?.copyWith(color: t.colorScheme.onSurfaceVariant),
-          ),
-        ],
-      ]),
-    );
+      ),
+    ]);
   }
 }
 
@@ -293,82 +211,155 @@ class _Codex extends StatelessWidget {
   final GameState game;
   @override
   Widget build(BuildContext context) {
-    final t = Theme.of(context);
-    Color tierColor(CodexTier tier) => switch (tier) {
-          CodexTier.none => t.colorScheme.surfaceContainerHighest,
-          CodexTier.bronze => const Color(0xFFB5895A),
-          CodexTier.silver => const Color(0xFFC0C7D1),
-          CodexTier.gold => FcColors.gold,
-        };
-    return SectionCard(
-      title: 'Nutrient Codex',
-      icon: Icons.auto_stories_outlined,
-      trailing: Text('${NutrientCatalog.codex.where((n) => game.codexTier(n.key) != CodexTier.none).length}/${NutrientCatalog.codex.length}', style: t.textTheme.labelLarge),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text('Hit a nutrient’s target on ${Codex.bronzeDays} / ${Codex.silverDays} / ${Codex.goldDays} days for bronze, silver and gold.', style: t.textTheme.bodySmall?.copyWith(color: t.colorScheme.onSurfaceVariant)),
-        const SizedBox(height: 12),
-        GridView.count(
-          crossAxisCount: 4,
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          mainAxisSpacing: 8,
-          crossAxisSpacing: 8,
-          childAspectRatio: 0.95,
-          children: [
-            for (final n in NutrientCatalog.codex)
-              Builder(builder: (context) {
+    final c = context.fc;
+    final cards = NutrientCatalog.codex.toList();
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      SectionHeader('Nutrient Codex', trailing: '${cards.where((n) => game.codexTier(n.key) != CodexTier.none).length}/${cards.length}', padding: Insets.none),
+      Gap.v4,
+      Text('Hit a nutrient’s target on ${Codex.bronzeDays}, ${Codex.silverDays} and ${Codex.goldDays} days for bronze, silver and gold.', style: FcType.footnote.tint(c.textTertiary)),
+      Gap.v12,
+      LayoutBuilder(builder: (context, box) {
+        final cols = MediaQuery.textScalerOf(context).scale(1) > 1.4 ? 3 : 4;
+        final w = (box.maxWidth - Space.x2 * (cols - 1)) / cols;
+        return Wrap(spacing: Space.x2, runSpacing: Space.x2, children: [
+          for (final n in cards)
+            SizedBox(
+              width: w,
+              child: Builder(builder: (context) {
                 final tier = game.codexTier(n.key);
                 final days = game.codexDays[n.key] ?? 0;
-                final next = switch (tier) { CodexTier.none => Codex.bronzeDays, CodexTier.bronze => Codex.silverDays, CodexTier.silver => Codex.goldDays, CodexTier.gold => Codex.goldDays };
-                return Semantics(
-                  label: '${n.name}: ${tier.name}, $days days',
-                  excludeSemantics: true,
-                  child: Container(
-                    padding: const EdgeInsets.all(6),
-                    decoration: BoxDecoration(
-                      color: tierColor(tier).withValues(alpha: tier == CodexTier.none ? 0.5 : 0.2),
-                      borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: tierColor(tier).withValues(alpha: 0.7)),
-                    ),
-                    child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                      Icon(tier == CodexTier.none ? Icons.lock_outline : Icons.workspace_premium, size: 18, color: tier == CodexTier.none ? t.colorScheme.onSurfaceVariant : tierColor(tier)),
-                      const SizedBox(height: 4),
-                      Text(n.shortName, style: t.textTheme.labelSmall, maxLines: 1, overflow: TextOverflow.ellipsis),
-                      Text(tier == CodexTier.gold ? '$days d' : '$days/$next', style: t.textTheme.labelSmall?.copyWith(color: t.colorScheme.onSurfaceVariant, fontSize: 10)),
-                    ]),
-                  ),
-                );
+                final next = switch (tier) { CodexTier.none => Codex.bronzeDays, CodexTier.bronze => Codex.silverDays, CodexTier.silver || CodexTier.gold => Codex.goldDays };
+                return CodexCard(label: n.shortName, tier: tier.index, days: days, nextAt: next);
               }),
-          ],
-        ),
-      ]),
-    );
+            ),
+        ]);
+      }),
+    ]);
   }
 }
+
+IconData _achievementIcon(String id) => switch (id) {
+      'first_log' => FcIcons.meal,
+      'first_capture' => FcIcons.paste,
+      'first_win' || 'win_streak_3' || 'week_of_wins' || 'season_winner' => FcIcons.game,
+      'first_recipe' || 'recipes_10' => FcIcons.recipe,
+      'custom_food' => FcIcons.edit,
+      'template' => FcIcons.template,
+      'streak_7' || 'streak_30' || 'streak_100' => FcIcons.flame,
+      'comeback' => FcIcons.undo,
+      'iron_gold' || 'codex_5_silver' || 'codex_all_gold' => FcIcons.medal,
+      'boss' => FcIcons.boss,
+      'walks_10' || 'walks_100' => FcIcons.walk,
+      'weighins_30' => FcIcons.scale,
+      'level_10' => FcIcons.up,
+      'rank_chef' => FcIcons.crown,
+      'protein_week' => FcIcons.protein,
+      'fiber_10' => FcIcons.fiber,
+      'closer' => FcIcons.check,
+      _ => FcIcons.star,
+    };
 
 class _Achievements extends StatelessWidget {
   const _Achievements({required this.game});
   final GameState game;
   @override
   Widget build(BuildContext context) {
-    final t = Theme.of(context);
+    final c = context.fc;
     final unlocked = achievements.where((a) => game.unlocked.containsKey(a.id)).toList();
     final locked = achievements.where((a) => !game.unlocked.containsKey(a.id)).toList();
-    return SectionCard(
-      title: 'Achievements',
-      icon: Icons.military_tech_outlined,
-      trailing: Text('${unlocked.length}/${achievements.length}', style: t.textTheme.labelLarge),
-      child: Column(children: [
-        if (unlocked.isEmpty) const EmptyState(art: EmptyArt.trophy, title: 'None yet', message: 'Close your first day to unlock the first one.', compact: true),
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      SectionHeader('Achievements', trailing: '${unlocked.length}/${achievements.length}'),
+      if (unlocked.isEmpty) const FcCard(child: EmptyState(art: EmptyArt.trophy, title: 'None yet', message: 'Close your first day to unlock the first one.', compact: true)) else const SizedBox.shrink(),
+      if (unlocked.isEmpty) Gap.v12,
+      FcGroup(children: [
         for (final a in [...unlocked, ...locked])
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            leading: Opacity(opacity: game.unlocked.containsKey(a.id) ? 1 : 0.3, child: Text(a.icon, style: const TextStyle(fontSize: 26))),
-            title: Text(a.title, style: TextStyle(color: game.unlocked.containsKey(a.id) ? null : t.colorScheme.onSurfaceVariant)),
-            subtitle: Text(a.description),
-            trailing: game.unlocked.containsKey(a.id) ? Text(Fmt.shortDay(game.unlocked[a.id]!), style: t.textTheme.labelSmall) : const Icon(Icons.lock_outline, size: 16),
+          FcRow(
+            icon: game.unlocked.containsKey(a.id) ? _achievementIcon(a.id) : FcIcons.lock,
+            iconColor: game.unlocked.containsKey(a.id) ? c.accent : c.textTertiary,
+            title: a.title,
+            subtitle: a.description,
+            value: game.unlocked.containsKey(a.id) ? Fmt.shortDay(game.unlocked[a.id]!) : null,
           ),
       ]),
+    ]);
+  }
+}
+
+/// Full-screen rank-up: badge glow + particle burst, heavy haptic.
+Future<void> showRankUp(BuildContext context, Rank rank) {
+  Haptics.heavy();
+  return Navigator.of(context).push(PageRouteBuilder<void>(
+    opaque: false,
+    barrierColor: context.fc.bg,
+    transitionDuration: Motion.base,
+    pageBuilder: (_, _, _) => RankUpScreen(rank: rank),
+    transitionsBuilder: (_, a, _, child) => FadeTransition(opacity: a, child: child),
+  ));
+}
+
+class RankUpScreen extends StatefulWidget {
+  const RankUpScreen({required this.rank, super.key});
+  final Rank rank;
+  @override
+  State<RankUpScreen> createState() => _RankUpScreenState();
+}
+
+class _RankUpScreenState extends State<RankUpScreen> with SingleTickerProviderStateMixin {
+  late final AnimationController _t = AnimationController(vsync: this, duration: Motion.celebrate * 1.6);
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      Motion.reduced(context) ? _t.value = 1 : _t.forward();
+    });
+  }
+
+  @override
+  void dispose() {
+    _t.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.fc;
+    final r = widget.rank;
+    final colors = RankGradients.of(r.tier.index);
+    return Scaffold(
+      backgroundColor: c.bg,
+      body: SafeArea(
+        child: Padding(
+          padding: Insets.all(Space.x6),
+          child: Column(children: [
+            const Spacer(),
+            Semantics(
+              liveRegion: true,
+              label: 'Rank up. You reached ${r.label}',
+              child: AnimatedBuilder(
+                animation: _t,
+                builder: (_, _) {
+                  final s = Motion.spring.transform((_t.value / 0.5).clamp(0, 1));
+                  final glow = (1 - ((_t.value - 0.35).abs() / 0.65)).clamp(0.0, 1.0);
+                  return Stack(alignment: Alignment.center, children: [
+                    ParticleBurst(color: colors.first, size: Sizes.ring + Space.x10 * 2),
+                    Transform.scale(scale: 0.5 + 0.5 * s, child: RankBadge(tier: r.tier.index, division: r.division, label: r.label, size: Sizes.ring * 0.7, glow: glow)),
+                  ]);
+                },
+              ),
+            ),
+            Gap.v24,
+            Text('Rank up', style: FcType.subhead.semibold.tint(c.textSecondary)),
+            Gap.v4,
+            Text(r.label, style: FcType.title1.copyWith(height: 1.1).tint(c.textPrimary), textAlign: TextAlign.center),
+            Gap.v8,
+            Text('Consistency pays. Keep fuelling well and the next division follows.', style: FcType.subhead.tint(c.textSecondary), textAlign: TextAlign.center),
+            const Spacer(),
+            FcButton(label: 'Let’s go', onPressed: () => Navigator.pop(context)),
+          ]),
+        ),
+      ),
     );
   }
 }

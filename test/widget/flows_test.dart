@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forkcast/app/providers.dart';
+import 'package:forkcast/core/design/design.dart';
 import 'package:forkcast/data/repos/food_repository.dart';
 import 'package:forkcast/data/repos/log_repository.dart';
 import 'package:forkcast/domain/capture/food_json.dart';
@@ -22,19 +23,20 @@ void main() {
     await tapAndSettle(tester, find.byKey(const Key('onb-next')));
     // Body page: Continue is disabled until birth date, height and weight are valid.
     final next = find.byKey(const Key('onb-next'));
-    expect(tester.widget<FilledButton>(next).onPressed, isNull);
+    expect(tester.widget<FcButton>(next).onPressed, isNull);
 
     await tester.enterText(find.byKey(const Key('onb-height')), '175');
     await tester.enterText(find.byKey(const Key('onb-weight')), '80');
     await tapAndSettle(tester, find.byKey(const Key('onb-birth')));
     await tapAndSettle(tester, find.text('OK'));
     await tester.pump();
-    expect(tester.widget<FilledButton>(next).onPressed, isNotNull);
+    expect(tester.widget<FcButton>(next).onPressed, isNotNull);
 
     await tapAndSettle(tester, next); // → activity
     await tapAndSettle(tester, next); // → goal
     expect(find.text('Starting target'), findsOneWidget);
-    await tapAndSettle(tester, next); // → connect
+    await tapAndSettle(tester, next); // → Apple Health
+    await tapAndSettle(tester, next); // → reminders
     await tapAndSettle(tester, next); // → summary
     expect(find.text('Start tracking'), findsOneWidget);
     await tapAndSettle(tester, next);

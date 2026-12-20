@@ -21,6 +21,7 @@ class LargeTitlePage extends StatelessWidget {
     this.controller,
     this.subtitle,
     this.showBack,
+    this.bottomBar,
   });
 
   final String title;
@@ -33,9 +34,11 @@ class LargeTitlePage extends StatelessWidget {
   /// Pinned under the title (search field, segmented control…).
   final PreferredSizeWidget? bottom;
 
-  /// Sticky bar at the bottom of the screen (primary action).
   final ScrollController? controller;
   final bool? showBack;
+
+  /// Pinned action bar under the content (e.g. Today's Paste / Add food).
+  final Widget? bottomBar;
 
   @override
   Widget build(BuildContext context) {
@@ -68,7 +71,11 @@ class LargeTitlePage extends StatelessWidget {
     if (onRefresh != null) {
       scroll = RefreshIndicator.adaptive(onRefresh: onRefresh!, edgeOffset: top + Space.touch, color: c.accent, child: scroll);
     }
-    return Scaffold(backgroundColor: c.bg, body: MediaQuery.removePadding(context: context, removeBottom: true, child: scroll));
+    return Scaffold(
+      backgroundColor: c.bg,
+      body: MediaQuery.removePadding(context: context, removeBottom: true, child: scroll),
+      bottomNavigationBar: bottomBar,
+    );
   }
 }
 
@@ -127,16 +134,17 @@ class _LargeTitleDelegate extends SliverPersistentHeaderDelegate {
           left: Space.x1,
           right: Space.x1,
           height: bar,
-          child: Row(children: [
-            SizedBox(width: Space.touch * 2, child: Align(alignment: Alignment.centerLeft, child: leading)),
-            Expanded(
+          child: Stack(alignment: Alignment.center, children: [
+            Padding(
+              padding: Insets.h(Space.touch * 2 + Space.x2),
               child: AnimatedOpacity(
                 duration: Motion.fast,
                 opacity: collapsed ? 1 : 0,
                 child: Semantics(excludeSemantics: !collapsed, child: Text(title, textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis, style: FcType.headline.tint(c.textPrimary))),
               ),
             ),
-            SizedBox(width: Space.touch * 2, child: Row(mainAxisAlignment: MainAxisAlignment.end, children: actions)),
+            if (leading case final l?) Align(alignment: Alignment.centerLeft, child: l),
+            Align(alignment: Alignment.centerRight, child: Row(mainAxisSize: MainAxisSize.min, children: actions)),
           ]),
         ),
         Positioned(

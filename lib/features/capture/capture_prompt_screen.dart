@@ -1,8 +1,8 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forkcast/app/providers.dart';
+import 'package:forkcast/core/design/design.dart';
 import 'package:forkcast/core/format.dart';
-import 'package:forkcast/core/widgets/common.dart';
 import 'package:forkcast/domain/capture/capture_prompt.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -12,36 +12,37 @@ class CapturePromptScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final t = Theme.of(context);
-    return Scaffold(
-      appBar: AppBar(title: const Text('AI capture prompt')),
+    final c = context.fc;
+    return FcDetailPage(
+      title: 'AI capture prompt',
+      bottomBar: StickyActionBar(
+        child: FcButton(
+          label: 'Copy prompt',
+          icon: FcIcons.copy,
+          onPressed: () async {
+            await Clipboard.setData(const ClipboardData(text: capturePrompt));
+            Haptics.success();
+            if (context.mounted) showToast(context, 'Prompt copied', icon: FcIcons.check);
+          },
+        ),
+      ),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: Insets.screenList,
         children: [
-          const SectionCard(
-            title: 'How it works',
-            icon: Icons.auto_awesome,
-            child: Column(children: [
-              _Step(n: 1, text: 'Copy the prompt below and paste it into any AI assistant (once per chat).'),
-              _Step(n: 2, text: 'Send a photo or description of what you ate. It replies with JSON only.'),
-              _Step(n: 3, text: 'Copy the reply, open Forkcast and tap Paste. Review, then save.'),
-            ]),
+          Gap.v8,
+          Text('Log a meal from a photo in three steps.', style: FcType.title2.tint(c.textPrimary)),
+          Gap.v20,
+          const _Step(n: 1, text: 'Copy the prompt and paste it into any AI assistant (once per chat).'),
+          const _Step(n: 2, text: 'Send a photo or description of what you ate. It replies with JSON only.'),
+          const _Step(n: 3, text: 'Copy the reply, open Forkcast and tap Paste. Review, then save.'),
+          Gap.v24,
+          const SectionHeader('Prompt'),
+          Container(
+            padding: Insets.card,
+            decoration: BoxDecoration(color: c.surface2, borderRadius: Radii.cardR),
+            child: SelectableText(capturePrompt, style: FcType.footnote.copyWith(fontFamily: 'Menlo').tint(c.textSecondary)),
           ),
-          const SizedBox(height: 12),
-          FilledButton.icon(
-            onPressed: () async {
-              await Clipboard.setData(const ClipboardData(text: capturePrompt));
-              if (context.mounted) showSnack(context, 'Prompt copied');
-            },
-            icon: const Icon(Icons.copy),
-            label: const Text('Copy prompt'),
-          ),
-          const SizedBox(height: 12),
-          SectionCard(
-            title: 'Prompt',
-            child: SelectableText(capturePrompt, style: t.textTheme.bodySmall?.copyWith(fontFamily: 'Menlo', height: 1.4)),
-          ),
-          const SizedBox(height: 12),
+          Gap.v32,
           const _History(),
         ],
       ),
@@ -55,13 +56,19 @@ class _Step extends StatelessWidget {
   final String text;
   @override
   Widget build(BuildContext context) {
-    final t = Theme.of(context);
+    final c = context.fc;
     return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
+      padding: Insets.only(b: Space.x4),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        CircleAvatar(radius: 12, backgroundColor: t.colorScheme.primary, child: Text('$n', style: TextStyle(color: t.colorScheme.onPrimary, fontWeight: FontWeight.w800, fontSize: 12))),
-        const SizedBox(width: 12),
-        Expanded(child: Text(text)),
+        Container(
+          width: Space.x8 - Space.x1,
+          height: Space.x8 - Space.x1,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(color: c.surface2, shape: BoxShape.circle),
+          child: Text('$n', style: FcType.subhead.semibold.tabular.tint(c.textPrimary)),
+        ),
+        Gap.h12,
+        Expanded(child: Padding(padding: Insets.only(t: Space.x1), child: Text(text, style: FcType.body.tint(c.textPrimary)))),
       ]),
     );
   }
@@ -72,29 +79,32 @@ class _History extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     ref.watch(dataVersionProvider);
+    final c = context.fc;
     return FutureBuilder(
       future: ref.read(captureServiceProvider).batches(),
       builder: (context, snap) {
         final rows = snap.data ?? const [];
         if (rows.isEmpty) return const SizedBox.shrink();
-        return SectionCard(
-          title: 'Paste history',
-          padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
-          child: Column(children: [
+        return FcGroup(
+          header: 'Paste history',
+          children: [
             for (final b in rows.take(15))
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                dense: true,
-                leading: Icon(switch (b.result) { 'saved' => Icons.check_circle, 'failed' => Icons.error_outline, _ => Icons.pending_outlined }),
-                title: Text('${Fmt.day(b.createdAt)} · ${Fmt.time(b.createdAt)}'),
-                subtitle: Text('${b.result} · ${b.itemCount} item(s)'),
-                trailing: IconButton(
-                  tooltip: 'Copy raw text',
-                  icon: const Icon(Icons.copy, size: 18),
-                  onPressed: () => Clipboard.setData(ClipboardData(text: b.rawText)),
+              FcRow(
+                icon: switch (b.result) { 'saved' => FcIcons.check, 'failed' => FcIcons.warning, _ => FcIcons.clipboard },
+                iconColor: switch (b.result) { 'saved' => c.win, 'failed' => c.warning, _ => c.textSecondary },
+                title: '${Fmt.day(b.createdAt)} · ${Fmt.time(b.createdAt)}',
+                subtitle: '${b.result} · ${b.itemCount} item${b.itemCount == 1 ? '' : 's'}',
+                trailing: FcIconButton(
+                  icon: FcIcons.copy,
+                  label: 'Copy raw text',
+                  color: c.textSecondary,
+                  onPressed: () async {
+                    await Clipboard.setData(ClipboardData(text: b.rawText));
+                    if (context.mounted) showToast(context, 'Raw text copied');
+                  },
                 ),
               ),
-          ]),
+          ],
         );
       },
     );

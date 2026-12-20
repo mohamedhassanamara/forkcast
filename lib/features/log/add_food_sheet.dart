@@ -1,11 +1,9 @@
 import 'dart:async';
 
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forkcast/app/providers.dart';
+import 'package:forkcast/core/design/design.dart' hide SourceBadge;
 import 'package:forkcast/core/format.dart';
-import 'package:forkcast/core/theme.dart';
-import 'package:forkcast/core/widgets/common.dart';
 import 'package:forkcast/data/repos/food_repository.dart';
 import 'package:forkcast/data/repos/log_repository.dart';
 import 'package:forkcast/domain/entities/enums.dart';
@@ -18,7 +16,7 @@ import 'package:material_ui/material_ui.dart';
 
 /// Pick an amount of a food or recipe and log it.
 Future<bool?> showAddFoodSheet(BuildContext context, {required FoodHit hit, required DateTime day, required MealSlot slot}) =>
-    showModalBottomSheet<bool>(context: context, isScrollControlled: true, builder: (_) => AddFoodSheet(hit: hit, day: day, slot: slot));
+    showFcSheet<bool>(context, builder: (_) => AddFoodSheet(hit: hit, day: day, slot: slot));
 
 class AddFoodSheet extends ConsumerStatefulWidget {
   const AddFoodSheet({required this.hit, required this.day, required this.slot, super.key});
@@ -36,6 +34,7 @@ class _AddFoodSheetState extends ConsumerState<AddFoodSheet> {
   final _grams = TextEditingController();
   late MealSlot _slot = widget.slot;
   PortionOption? _portion;
+  bool _done = false;
 
   @override
   void initState() {
@@ -100,84 +99,124 @@ class _AddFoodSheetState extends ConsumerState<AddFoodSheet> {
           recipeId: widget.hit.isRecipe ? widget.hit.id : null,
         ));
     ref.read(appActionsProvider).changed();
-    await HapticFeedback.lightImpact();
+    Haptics.success();
+    if (!mounted) return;
+    // Morph the button into a checkmark, then close.
+    setState(() => _done = true);
+    await Future<void>.delayed(Motion.of(context, Motion.slow));
     if (mounted) Navigator.pop(context, true);
+  }
+
+  void _step(double delta) {
+    Haptics.tap();
+    setState(() {
+      _portion = null;
+      _grams.text = (_g + delta).clamp(0, 9999).round().toString();
+    });
   }
 
   @override
   Widget build(BuildContext context) {
-    final t = Theme.of(context);
+    final c = context.fc;
     final per100 = _per100;
     final n = per100 == null ? const <String, double?>{} : NutrientMath.scalePer100(per100, _g);
-    return Padding(
-      padding: EdgeInsets.fromLTRB(20, 0, 20, 20 + MediaQuery.viewInsetsOf(context).bottom),
-      child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+    final unknownKcal = _g > 0 && per100 != null && per100[NutrientKeys.energy] == null;
+    return SheetScaffold(
+      title: widget.hit.name,
+      trailing: SourceBadge(source: widget.hit.source, verified: widget.hit.verified, recipe: widget.hit.isRecipe),
+      footer: FcButton(
+        key: const Key('add-food'),
+        label: 'Add to ${_slot.label}',
+        done: _done,
+        onPressed: per100 == null || _g <= 0 ? null : _add,
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        // Hero: calories for the chosen amount.
+        if (per100 == null)
+          const Skeleton(height: Space.x10 * 2)
+        else
+          Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+            Flexible(child: CountUp(n[NutrientKeys.energy] ?? 0, style: FcType.display.tint(unknownKcal ? c.textTertiary : c.textPrimary))),
+            Gap.h8,
+            Padding(padding: Insets.only(b: Space.x1 + 2), child: Text('kcal', style: FcType.body.tint(c.textSecondary))),
+            const Spacer(),
+            if (!widget.hit.isRecipe)
+              FcIconButton(
+                icon: FcIcons.info,
+                label: 'Full nutrients',
+                color: c.textSecondary,
+                onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => FoodDetailScreen(foodId: widget.hit.id))),
+              ),
+          ]),
+        if (unknownKcal) Text('Calories unknown for this food.', style: FcType.footnote.tint(c.warning)),
+        Gap.v12,
         Row(children: [
-          Expanded(child: Text(widget.hit.name, style: t.textTheme.titleLarge, maxLines: 2, overflow: TextOverflow.ellipsis)),
-          SourceBadge(source: widget.hit.source, verified: widget.hit.verified, recipe: widget.hit.isRecipe),
+          _Macro('Protein', n[NutrientKeys.protein], c.protein),
+          _Macro('Carbs', n[NutrientKeys.carbs], c.carbs),
+          _Macro('Fat', n[NutrientKeys.fat], c.fat),
+          _Macro('Fiber', n[NutrientKeys.fiber], c.fiber),
         ]),
-        if (!widget.hit.isRecipe)
-          TextButton.icon(
-            style: TextButton.styleFrom(padding: EdgeInsets.zero),
-            onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => FoodDetailScreen(foodId: widget.hit.id))),
-            icon: const Icon(Icons.info_outline, size: 16),
-            label: const Text('Full nutrients'),
-          ),
-        const SizedBox(height: 8),
-        if (_portions.isNotEmpty)
+        Gap.v20,
+        if (_portions.isNotEmpty) ...[
           SizedBox(
-            height: 40,
+            height: Space.touch * MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 1.6),
             child: ListView(scrollDirection: Axis.horizontal, children: [
               for (final p in _portions)
                 Padding(
-                  padding: const EdgeInsets.only(right: 8),
-                  child: ChoiceChip(label: Text('${p.label} · ${p.grams.round()} g'), selected: identical(_portion, p), onSelected: (_) => _choose(p)),
+                  padding: Insets.only(r: Space.x2),
+                  child: FcChoiceChip(label: '${p.label} · ${p.grams.round()} g', selected: identical(_portion, p), onTap: () => _choose(p)),
                 ),
             ]),
           ),
-        const SizedBox(height: 12),
+          Gap.v8,
+        ],
         Row(children: [
-          IconButton.filledTonal(tooltip: 'Less', onPressed: () => setState(() => _grams.text = (_g - 10).clamp(0, 9999).round().toString()), icon: const Icon(Icons.remove)),
-          const SizedBox(width: 8),
+          FcIconButton(icon: FcIcons.remove, label: 'Less', filled: true, onPressed: () => _step(-10)),
+          Gap.h12,
           Expanded(
             child: TextField(
               key: const Key('grams-field'),
               controller: _grams,
               textAlign: TextAlign.center,
+              style: FcType.title2.tabular.tint(c.textPrimary),
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              decoration: const InputDecoration(suffixText: 'g', labelText: 'Amount'),
+              decoration: const InputDecoration(suffixText: 'g', hintText: '0'),
               onChanged: (_) => setState(() => _portion = null),
             ),
           ),
-          const SizedBox(width: 8),
-          IconButton.filledTonal(tooltip: 'More', onPressed: () => setState(() => _grams.text = (_g + 10).round().toString()), icon: const Icon(Icons.add)),
+          Gap.h12,
+          FcIconButton(icon: FcIcons.add, label: 'More', filled: true, onPressed: () => _step(10)),
         ]),
-        const SizedBox(height: 12),
-        Wrap(spacing: 8, runSpacing: 6, children: [
-          Pill(Fmt.kcal(n[NutrientKeys.energy] ?? 0), icon: Icons.local_fire_department),
-          Pill('P ${Fmt.nutrient(NutrientKeys.protein, n[NutrientKeys.protein])}', color: FcColors.protein),
-          Pill('C ${Fmt.nutrient(NutrientKeys.carbs, n[NutrientKeys.carbs])}', color: FcColors.carbs),
-          Pill('F ${Fmt.nutrient(NutrientKeys.fat, n[NutrientKeys.fat])}', color: FcColors.fat),
-          Pill('Fiber ${Fmt.nutrient(NutrientKeys.fiber, n[NutrientKeys.fiber])}', color: FcColors.fiber),
-        ]),
-        const SizedBox(height: 12),
-        Wrap(spacing: 8, children: [
-          for (final s in MealSlot.values) ChoiceChip(label: Text(s.label), selected: _slot == s, onSelected: (_) => setState(() => _slot = s)),
-        ]),
-        const SizedBox(height: 16),
-        SizedBox(
-          width: double.infinity,
-          child: FilledButton(
-            key: const Key('add-food'),
-            onPressed: per100 == null || _g <= 0 ? null : _add,
-            child: Text('Add to ${_slot.label}'),
-          ),
-        ),
-        if (per100 == null) const Padding(padding: EdgeInsets.only(top: 8), child: LinearProgressIndicator()),
-        const SizedBox(height: 4),
-        if (_g > 0 && per100 != null && per100[NutrientKeys.energy] == null)
-          Text('Calories unknown for this food.', style: t.textTheme.bodySmall?.copyWith(color: FcColors.gold)),
+        Gap.v20,
+        FcSegmented<MealSlot>(values: MealSlot.values, selected: _slot, label: (s) => s.label, onChanged: (s) => setState(() => _slot = s)),
       ]),
+    );
+  }
+}
+
+class _Macro extends StatelessWidget {
+  const _Macro(this.label, this.grams, this.color);
+  final String label;
+  final double? grams;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.fc;
+    return Expanded(
+      child: Semantics(
+        label: '$label ${grams == null ? 'unknown' : '${grams!.round()} grams'}',
+        excludeSemantics: true,
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Row(children: [
+            Container(width: Space.x2, height: Space.x2, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
+            Gap.h4,
+            Flexible(child: Text(label, style: FcType.footnote.tint(c.textSecondary), maxLines: 1, overflow: TextOverflow.ellipsis)),
+          ]),
+          const SizedBox(height: 2),
+          Text(Fmt.nutrient(NutrientKeys.protein, grams), style: FcType.headline.tabular.tint(c.textPrimary)),
+        ]),
+      ),
     );
   }
 }

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forkcast/app/providers.dart';
+import 'package:forkcast/core/design/design.dart';
 import 'package:forkcast/domain/capture/capture_models.dart';
 import 'package:forkcast/features/capture/capture_prompt_screen.dart';
 import 'package:forkcast/features/capture/capture_review_screen.dart';
@@ -29,9 +30,8 @@ abstract final class PasteFlow {
     if (!context.mounted) return null;
     var text = data?.text?.trim() ?? '';
     if (text.isEmpty) {
-      text = (await showModalBottomSheet<String>(
-            context: context,
-            isScrollControlled: true,
+      text = (await showFcSheet<String>(
+            context,
             builder: (_) => _ManualPaste(title: title, hint: hint, action: action),
           ))
               ?.trim() ??
@@ -48,7 +48,7 @@ abstract final class PasteFlow {
     if (!result.ok && result.itemCount == 0) {
       await capture.setBatchResult(batchId, 'failed');
       if (!context.mounted) return;
-      await showModalBottomSheet<void>(context: context, isScrollControlled: true, builder: (_) => _ParseError(result: result));
+      await showFcSheet<void>(context, builder: (_) => _ParseError(result: result));
       return;
     }
     final items = await capture.reviewItems(result, now: ref.read(clockProvider)());
@@ -66,48 +66,31 @@ class _ParseError extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = Theme.of(context);
-    return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text("Couldn't read that capture", style: t.textTheme.titleLarge),
-            const SizedBox(height: 8),
-            for (final i in result.errors.take(4))
-              Padding(
-                padding: const EdgeInsets.only(bottom: 6),
-                child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Icon(Icons.error_outline, size: 18, color: t.colorScheme.error),
-                  const SizedBox(width: 8),
-                  Expanded(child: Text(i.message)),
-                ]),
-              ),
-            const SizedBox(height: 8),
-            Text(
-              'Nothing was logged. The paste is kept in Settings → AI capture → History. '
-              'Ask your assistant to answer with the Forkcast capture prompt and JSON only.',
-              style: t.textTheme.bodyMedium?.copyWith(color: t.colorScheme.onSurfaceVariant),
-            ),
-            const SizedBox(height: 16),
-            Row(children: [
-              Expanded(
-                child: OutlinedButton(
-                  onPressed: () {
-                    Navigator.pop(context);
-                    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const CapturePromptScreen()));
-                  },
-                  child: const Text('See the prompt'),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(child: FilledButton(onPressed: () => Navigator.pop(context), child: const Text('OK'))),
-            ]),
-          ],
+    final c = context.fc;
+    return SheetScaffold(
+      title: "Couldn't read that capture",
+      footer: Row(children: [
+        Expanded(
+          child: FcButton.secondary(
+            label: 'See the prompt',
+            onPressed: () {
+              Navigator.pop(context);
+              Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const CapturePromptScreen()));
+            },
+          ),
         ),
-      ),
+        Gap.h12,
+        Expanded(child: FcButton(label: 'OK', onPressed: () => Navigator.pop(context))),
+      ]),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        for (final i in result.errors.take(4)) Padding(padding: Insets.only(b: Space.x2), child: WarningChip(i.message)),
+        Gap.v8,
+        Text(
+          'Nothing was logged. The paste is kept in Settings → AI capture prompt → Paste history. '
+          'Ask your assistant to answer with the Forkcast capture prompt and JSON only.',
+          style: FcType.subhead.tint(c.textSecondary),
+        ),
+      ]),
     );
   }
 }
@@ -132,43 +115,29 @@ class _ManualPasteState extends State<_ManualPaste> {
 
   @override
   Widget build(BuildContext context) {
-    final t = Theme.of(context);
-    return Padding(
-      padding: EdgeInsets.fromLTRB(24, 0, 24, 24 + MediaQuery.viewInsetsOf(context).bottom),
-      child: SafeArea(
-        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(widget.title, style: t.textTheme.titleLarge),
-          const SizedBox(height: 8),
-          Text(
-            "Forkcast couldn't read the clipboard — it's empty, or paste access is off "
-            '(iOS Settings › Forkcast › Paste from Other Apps). Long-press below and choose Paste.',
-            style: t.textTheme.bodyMedium?.copyWith(color: t.colorScheme.onSurfaceVariant),
-          ),
-          const SizedBox(height: 12),
-          TextField(
-            key: const Key('manual-paste'),
-            controller: _text,
-            autofocus: true,
-            minLines: 4,
-            maxLines: 8,
-            autocorrect: false,
-            enableSuggestions: false,
-            smartQuotesType: SmartQuotesType.disabled,
-            smartDashesType: SmartDashesType.disabled,
-            style: const TextStyle(fontFamily: 'Menlo', fontSize: 12),
-            decoration: InputDecoration(hintText: widget.hint),
-            onChanged: (_) => setState(() {}),
-          ),
-          const SizedBox(height: 12),
-          SizedBox(
-            width: double.infinity,
-            child: FilledButton(
-              key: const Key('manual-paste-review'),
-              onPressed: _text.text.trim().isEmpty ? null : () => Navigator.pop(context, _text.text),
-              child: Text(widget.action),
-            ),
-          ),
-        ]),
+    final c = context.fc;
+    return SheetScaffold(
+      title: widget.title,
+      subtitle: "Forkcast couldn't read the clipboard — it's empty, or paste access is off "
+          '(iOS Settings › Forkcast › Paste from Other Apps). Long-press below and choose Paste.',
+      footer: FcButton(
+        key: const Key('manual-paste-review'),
+        label: widget.action,
+        onPressed: _text.text.trim().isEmpty ? null : () => Navigator.pop(context, _text.text),
+      ),
+      child: TextField(
+        key: const Key('manual-paste'),
+        controller: _text,
+        autofocus: true,
+        minLines: 4,
+        maxLines: 8,
+        autocorrect: false,
+        enableSuggestions: false,
+        smartQuotesType: SmartQuotesType.disabled,
+        smartDashesType: SmartDashesType.disabled,
+        style: FcType.footnote.copyWith(fontFamily: 'Menlo').tint(c.textPrimary),
+        decoration: InputDecoration(hintText: widget.hint),
+        onChanged: (_) => setState(() {}),
       ),
     );
   }

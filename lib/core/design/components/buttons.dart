@@ -80,7 +80,8 @@ class FcButton extends StatelessWidget {
     final box = AnimatedContainer(
       duration: Motion.base,
       curve: Motion.standard,
-      constraints: BoxConstraints(minHeight: height < Space.touch ? Space.touch : height, minWidth: Space.touch),
+      height: kind == FcButtonKind.tertiary && height < Space.touch ? Space.touch : height,
+      constraints: const BoxConstraints(minWidth: Space.touch),
       padding: Insets.h(kind == FcButtonKind.tertiary ? Space.x2 : Space.x5),
       decoration: BoxDecoration(color: bgEff, borderRadius: size == FcButtonSize.large ? Radii.cardR : Radii.pillR),
       alignment: Alignment.center,

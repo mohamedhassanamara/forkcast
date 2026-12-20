@@ -23,6 +23,7 @@ class SectionHeader extends StatelessWidget {
       child: Row(children: [
         Expanded(child: Semantics(header: true, child: Text(title, style: FcType.title2.tint(c.textPrimary)))),
         if (trailing != null) Text(trailing!, style: FcType.subhead.tabular.tint(c.textSecondary)),
+        if (trailing != null && action != null) Gap.h12,
         if (action != null)
           Semantics(
             button: true,
@@ -269,6 +270,7 @@ class FcChoiceChip extends StatelessWidget {
         child: SizedBox(
           height: Space.touch,
           child: Center(
+            widthFactor: 1,
             child: AnimatedContainer(
               duration: Motion.fast,
               padding: Insets.hv(Space.x3 + 2, Space.x2 - 1),

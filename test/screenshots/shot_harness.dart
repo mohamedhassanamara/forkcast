@@ -21,9 +21,9 @@ import 'package:forkcast/app/navigation.dart';
 import 'package:forkcast/app/providers.dart';
 import 'package:forkcast/data/db/database.dart';
 import 'package:forkcast/data/health/health_gateway.dart';
-import 'package:forkcast/data/services/notification_service.dart';
 import 'package:forkcast/data/repos/food_repository.dart';
 import 'package:forkcast/data/seed/demo_seeder.dart';
+import 'package:forkcast/data/services/notification_service.dart';
 import 'package:forkcast/domain/engine/dates.dart';
 import 'package:forkcast/domain/entities/enums.dart';
 import 'package:material_ui/material_ui.dart';
@@ -42,7 +42,7 @@ Future<void> loadShotFonts() async {
     final loader = FontLoader(family);
     for (final p in paths) {
       final f = File(p);
-      if (f.existsSync()) loader.addFont(Future.value(ByteData.sublistView(f.readAsBytesSync())));
+      if (f.existsSync()) loader.addFont(Future.syncValue(ByteData.sublistView(f.readAsBytesSync())));
     }
     await loader.load();
   }
@@ -86,7 +86,7 @@ class Shooter {
   }
 
   Future<void> push(Widget screen, {bool fullscreen = false}) async {
-    unawaited(nav.push(MaterialPageRoute<void>(builder: (_) => screen, fullscreenDialog: fullscreen)));
+    nav.push(MaterialPageRoute<void>(builder: (_) => screen, fullscreenDialog: fullscreen));
     await settle(tester, rounds: 10);
   }
 

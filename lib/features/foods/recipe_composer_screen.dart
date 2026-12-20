@@ -2,9 +2,8 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forkcast/app/providers.dart';
+import 'package:forkcast/core/design/design.dart';
 import 'package:forkcast/core/format.dart';
-import 'package:forkcast/core/theme.dart';
-import 'package:forkcast/core/widgets/common.dart';
 import 'package:forkcast/data/repos/food_repository.dart';
 import 'package:forkcast/domain/nutrients/catalog.dart';
 import 'package:forkcast/domain/nutrients/nutrient_math.dart';
@@ -74,11 +73,7 @@ class _RecipeComposerScreenState extends ConsumerState<RecipeComposerScreen> {
   RecipeSpec get _spec => RecipeSpec(ingredients: [for (final i in _items) i.ingredient], cookedWeightG: double.tryParse(_cooked.text), servings: double.tryParse(_servings.text));
 
   Future<void> _addIngredient() async {
-    final hit = await showModalBottomSheet<FoodHit>(
-      context: context,
-      isScrollControlled: true,
-      builder: (_) => _IngredientPicker(excludeRecipe: widget.recipeId),
-    );
+    final hit = await showFcSheet<FoodHit>(context, builder: (_) => _IngredientPicker(excludeRecipe: widget.recipeId));
     if (hit == null) return;
     final foods = ref.read(foodRepoProvider);
     if (hit.isRecipe) {
@@ -94,7 +89,7 @@ class _RecipeComposerScreenState extends ConsumerState<RecipeComposerScreen> {
 
   Future<void> _save() async {
     if (_name.text.trim().isEmpty || _items.isEmpty) {
-      showSnack(context, 'Add a name and at least one ingredient.');
+      showToast(context, 'Add a name and at least one ingredient.');
       return;
     }
     await ref
@@ -113,108 +108,146 @@ class _RecipeComposerScreenState extends ConsumerState<RecipeComposerScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final t = Theme.of(context);
+    final c = context.fc;
     final spec = _spec;
     final total = RecipeMath.total(spec);
     final per100 = RecipeMath.per100(spec);
     final perServing = RecipeMath.perServing(spec);
     final raw = spec.ingredients.fold<double>(0, (a, i) => a + i.grams);
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(widget.recipeId == null ? 'New recipe' : 'Edit recipe'),
-        actions: [
-          if (widget.recipeId != null)
-            IconButton(
-              tooltip: 'Archive recipe',
-              icon: const Icon(Icons.archive_outlined),
-              onPressed: () async {
-                await ref.read(foodRepoProvider).archiveRecipe(widget.recipeId!);
-                ref.read(appActionsProvider).changed();
-                if (context.mounted) Navigator.pop(context);
-              },
+    final hasServing = spec.servings != null && spec.servings! > 0;
+    final hero = hasServing ? perServing : per100;
+    return FcDetailPage(
+      title: widget.recipeId == null ? 'New recipe' : 'Edit recipe',
+      actions: [
+        if (widget.recipeId != null)
+          FcIconButton(
+            icon: FcIcons.delete,
+            label: 'Archive recipe',
+            onPressed: () async {
+              await ref.read(foodRepoProvider).archiveRecipe(widget.recipeId!);
+              ref.read(appActionsProvider).changed();
+              if (context.mounted) Navigator.pop(context);
+            },
+          ),
+      ],
+      bottomBar: StickyActionBar(child: FcButton(label: 'Save recipe', onPressed: _save)),
+      body: Column(children: [
+        // Live totals stay visible while composing.
+        Container(
+          width: double.infinity,
+          color: c.bg,
+          padding: Insets.fromLTRB(Space.screen, Space.x3, Space.screen, Space.x3),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                Text(
+                  hasServing ? 'Per serving · ${RecipeMath.servingGrams(spec)?.round() ?? 0} g' : 'Per 100 g ${spec.cookedWeightG != null ? '(cooked)' : '(raw)'}',
+                  style: FcType.footnote.tint(c.textSecondary),
+                ),
+                Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                  CountUp(hero[NutrientKeys.energy] ?? 0, style: FcType.displaySmall.tint(c.textPrimary)),
+                  Gap.h4,
+                  Padding(padding: Insets.only(b: Space.x1), child: Text('kcal', style: FcType.subhead.tint(c.textSecondary))),
+                ]),
+              ]),
             ),
-          TextButton(onPressed: _save, child: const Text('Save')),
-        ],
-      ),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          TextField(
-            controller: _name,
-            decoration: const InputDecoration(labelText: 'Recipe name'),
-          ),
-          const SizedBox(height: 10),
-          Row(
+            _MacroCol('P', hero[NutrientKeys.protein], c.protein),
+            _MacroCol('C', hero[NutrientKeys.carbs], c.carbs),
+            _MacroCol('F', hero[NutrientKeys.fat], c.fat),
+          ]),
+        ),
+        Divider(height: Elevation.hairline, color: c.border),
+        Expanded(
+          child: ListView(
+            padding: Insets.screenList,
             children: [
-              Expanded(
-                child: TextField(
-                  controller: _servings,
-                  keyboardType: TextInputType.number,
-                  decoration: const InputDecoration(labelText: 'Servings'),
-                  onChanged: (_) => setState(() {}),
+              Gap.v8,
+              TextField(controller: _name, style: FcType.body.tint(c.textPrimary), decoration: const InputDecoration(hintText: 'Recipe name')),
+              Gap.v12,
+              Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Expanded(
+                  child: TextField(
+                    controller: _servings,
+                    keyboardType: TextInputType.number,
+                    decoration: const InputDecoration(labelText: 'Servings'),
+                    onChanged: (_) => setState(() {}),
+                  ),
                 ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: TextField(
-                  controller: _cooked,
-                  keyboardType: TextInputType.number,
-                  decoration: InputDecoration(labelText: 'Cooked weight', suffixText: 'g', helperText: 'Raw total ${raw.round()} g'),
-                  onChanged: (_) => setState(() {}),
+                Gap.h12,
+                Expanded(
+                  child: TextField(
+                    controller: _cooked,
+                    keyboardType: TextInputType.number,
+                    decoration: InputDecoration(labelText: 'Cooked weight', suffixText: 'g', helperText: 'Raw total ${raw.round()} g'),
+                    onChanged: (_) => setState(() {}),
+                  ),
                 ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          Row(
-            children: [
-              Text('Ingredients', style: t.textTheme.titleMedium),
-              const Spacer(),
-              TextButton.icon(onPressed: _addIngredient, icon: const Icon(Icons.add), label: const Text('Add')),
-            ],
-          ),
-          if (_items.isEmpty)
-            const EmptyState(art: EmptyArt.plate, title: 'No ingredients yet', message: 'Add foods or other recipes. Weigh the pot after cooking for accurate per-portion numbers.', compact: true),
-          for (var i = 0; i < _items.length; i++) _IngredientRow(key: ObjectKey(_items[i]), item: _items[i], onChanged: () => setState(() {}), onRemove: () => setState(() => _items.removeAt(i))),
-          const SizedBox(height: 16),
-          if (_items.isNotEmpty)
-            SectionCard(
-              title: 'Nutrition',
-              child: Column(
-                children: [
+              ]),
+              Gap.v24,
+              SectionHeader('Ingredients', action: 'Add', onAction: _addIngredient, padding: Insets.only(b: Space.x1)),
+              if (_items.isEmpty)
+                EmptyState(
+                  art: EmptyArt.pot,
+                  title: 'No ingredients yet',
+                  message: 'Weigh the pot after cooking for accurate portions.',
+                  compact: true,
+                  action: FcButton.secondary(label: 'Add ingredient', icon: FcIcons.add, expand: false, onPressed: _addIngredient),
+                )
+              else
+                DecoratedBox(
+                  decoration: BoxDecoration(color: c.surface1, borderRadius: Radii.cardR, boxShadow: Elevation.soft(c.shadow)),
+                  child: Column(children: [
+                    for (var i = 0; i < _items.length; i++) ...[
+                      if (i > 0) Padding(padding: Insets.only(l: Space.x4), child: Divider(height: Elevation.hairline, color: c.border)),
+                      _IngredientRow(key: ObjectKey(_items[i]), item: _items[i], onChanged: () => setState(() {}), onRemove: () => setState(() => _items.removeAt(i))),
+                    ],
+                  ]),
+                ),
+              if (_items.isNotEmpty) ...[
+                Gap.v24,
+                FcGroup(header: 'Nutrition', children: [
                   _row(context, 'Whole recipe', total),
                   _row(context, 'Per 100 g ${spec.cookedWeightG != null ? '(cooked)' : '(raw)'}', per100),
-                  if (spec.servings != null && spec.servings! > 0) _row(context, 'Per serving (${RecipeMath.servingGrams(spec)?.round()} g)', perServing),
-                ],
-              ),
-            ),
-          const SizedBox(height: 12),
-          TextField(
-            controller: _notes,
-            maxLines: 3,
-            decoration: const InputDecoration(labelText: 'Notes'),
+                  if (hasServing) _row(context, 'Per serving (${RecipeMath.servingGrams(spec)?.round()} g)', perServing),
+                ]),
+              ],
+              Gap.v24,
+              TextField(controller: _notes, maxLines: 3, decoration: const InputDecoration(hintText: 'Notes')),
+            ],
           ),
-        ],
-      ),
+        ),
+      ]),
     );
   }
 
   Widget _row(BuildContext context, String label, NutrientMap n) {
-    final t = Theme.of(context);
+    final c = context.fc;
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
-      child: Row(
-        children: [
-          Expanded(child: Text(label, style: t.textTheme.bodyMedium)),
-          Text(Fmt.kcal(n[NutrientKeys.energy] ?? 0), style: t.textTheme.titleSmall),
-          const SizedBox(width: 10),
-          Text('P ${(n[NutrientKeys.protein] ?? 0).round()}', style: const TextStyle(color: FcColors.protein)),
-          const SizedBox(width: 6),
-          Text('C ${(n[NutrientKeys.carbs] ?? 0).round()}', style: const TextStyle(color: FcColors.carbs)),
-          const SizedBox(width: 6),
-          Text('F ${(n[NutrientKeys.fat] ?? 0).round()}', style: const TextStyle(color: FcColors.fat)),
-        ],
-      ),
+      padding: Insets.hv(Space.x4, Space.x3),
+      child: Row(children: [
+        Expanded(child: Text(label, style: FcType.subhead.tint(c.textPrimary))),
+        Text(Fmt.kcal(n[NutrientKeys.energy] ?? 0), style: FcType.subhead.semibold.tabular.tint(c.textPrimary)),
+        Gap.h12,
+        Text('P ${(n[NutrientKeys.protein] ?? 0).round()} · C ${(n[NutrientKeys.carbs] ?? 0).round()} · F ${(n[NutrientKeys.fat] ?? 0).round()}', style: FcType.footnote.tabular.tint(c.textSecondary)),
+      ]),
+    );
+  }
+}
+
+class _MacroCol extends StatelessWidget {
+  const _MacroCol(this.label, this.g, this.color);
+  final String label;
+  final double? g;
+  final Color color;
+  @override
+  Widget build(BuildContext context) {
+    final c = context.fc;
+    return Padding(
+      padding: Insets.only(l: Space.x4),
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        Text(label, style: FcType.footnote.semibold.tint(color)),
+        Text('${(g ?? 0).round()} g', style: FcType.subhead.semibold.tabular.tint(c.textPrimary)),
+      ]),
     );
   }
 }
@@ -238,41 +271,35 @@ class _IngredientRowState extends State<_IngredientRow> {
 
   @override
   Widget build(BuildContext context) {
-    final t = Theme.of(context);
+    final c = context.fc;
     final kcal = (widget.item.per100[NutrientKeys.energy] ?? 0) * widget.item.grams / 100;
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
-      child: Row(
-        children: [
-          if (widget.item.spec != null)
-            const Padding(
-              padding: EdgeInsets.only(right: 6),
-              child: Icon(Icons.menu_book, size: 16, color: FcColors.violet),
-            ),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(widget.item.name, maxLines: 1, overflow: TextOverflow.ellipsis),
-                Text(Fmt.kcal(kcal), style: t.textTheme.bodySmall?.copyWith(color: t.colorScheme.onSurfaceVariant)),
-              ],
-            ),
+      padding: Insets.fromLTRB(Space.x4, Space.x2, Space.x1, Space.x2),
+      child: Row(children: [
+        if (widget.item.spec != null) ...[Icon(FcIcons.recipe, size: Sizes.iconSmall, color: c.textSecondary, semanticLabel: 'Recipe'), Gap.h8],
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(widget.item.name, style: FcType.body.tint(c.textPrimary), maxLines: 1, overflow: TextOverflow.ellipsis),
+            Text(Fmt.kcal(kcal), style: FcType.footnote.tabular.tint(c.textSecondary)),
+          ]),
+        ),
+        Gap.h8,
+        SizedBox(
+          width: Space.x10 * 2 + Space.x1,
+          child: TextField(
+            controller: _g,
+            textAlign: TextAlign.end,
+            style: FcType.body.tabular.tint(c.textPrimary),
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            decoration: const InputDecoration(suffixText: 'g'),
+            onChanged: (v) {
+              widget.item.grams = double.tryParse(v.replaceAll(',', '.')) ?? 0;
+              widget.onChanged();
+            },
           ),
-          SizedBox(
-            width: 84,
-            child: TextField(
-              controller: _g,
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              decoration: const InputDecoration(suffixText: 'g', isDense: true),
-              onChanged: (v) {
-                widget.item.grams = double.tryParse(v.replaceAll(',', '.')) ?? 0;
-                widget.onChanged();
-              },
-            ),
-          ),
-          IconButton(tooltip: 'Remove', onPressed: widget.onRemove, icon: const Icon(Icons.remove_circle_outline)),
-        ],
-      ),
+        ),
+        FcIconButton(icon: FcIcons.close, label: 'Remove ${widget.item.name}', color: c.textTertiary, onPressed: widget.onRemove),
+      ]),
     );
   }
 }
@@ -296,17 +323,17 @@ class _IngredientPickerState extends ConsumerState<_IngredientPicker> {
 
   @override
   Widget build(BuildContext context) {
-    return DraggableScrollableSheet(
-      expand: false,
-      initialChildSize: 0.85,
-      builder: (_, controller) => Column(
+    final c = context.fc;
+    return SizedBox(
+      height: MediaQuery.sizeOf(context).height * 0.8,
+      child: Column(
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+            padding: Insets.fromLTRB(Space.screen, 0, Space.screen, Space.x2),
             child: TextField(
               controller: _q,
               autofocus: true,
-              decoration: const InputDecoration(hintText: 'Search ingredient or recipe', prefixIcon: Icon(Icons.search)),
+              decoration: InputDecoration(hintText: 'Search ingredient or recipe', prefixIcon: Icon(FcIcons.search, size: Sizes.icon - 2, color: c.textTertiary)),
               onChanged: (v) {
                 final next = ref.read(foodRepoProvider).search(v.trim());
                 setState(() {
@@ -320,19 +347,22 @@ class _IngredientPickerState extends ConsumerState<_IngredientPicker> {
               future: _hits,
               builder: (context, snap) {
                 final hits = (snap.data ?? const <FoodHit>[]).where((h) => !(h.isRecipe && h.id == widget.excludeRecipe)).toList();
+                if (_hits == null) {
+                  return const EmptyState(art: EmptyArt.search, title: 'Find an ingredient', message: 'Foods and your recipes.', compact: true);
+                }
                 return ListView.builder(
-                  controller: controller,
+                  padding: Insets.h(Space.x1),
                   itemCount: hits.length,
-                  itemBuilder: (_, i) => ListTile(
-                    title: Text(hits[i].name),
-                    subtitle: Text(hits[i].kcalPer100 == null ? '' : '${hits[i].kcalPer100!.round()} kcal/100 g'),
-                    leading: Icon(
-                      hits[i].isRecipe
-                          ? Icons.menu_book
-                          : hits[i].verified
-                          ? Icons.verified
-                          : Icons.restaurant,
-                    ),
+                  itemBuilder: (_, i) => FcRow(
+                    icon: hits[i].isRecipe
+                        ? FcIcons.recipe
+                        : hits[i].verified
+                            ? FcIcons.verified
+                            : FcIcons.meal,
+                    iconColor: hits[i].verified ? c.verified : null,
+                    title: hits[i].name,
+                    subtitle: hits[i].kcalPer100 == null ? null : '${hits[i].kcalPer100!.round()} kcal/100 g',
+                    chevron: false,
                     onTap: () => Navigator.pop(context, hits[i]),
                   ),
                 );

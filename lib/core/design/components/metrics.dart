@@ -210,6 +210,7 @@ class FcProgressBar extends StatelessWidget {
       duration: Motion.reduced(context) ? Duration.zero : Motion.slow + Motion.base,
       curve: Motion.emphasized,
       builder: (context, x, _) => SizedBox(
+        width: double.infinity,
         height: height,
         child: CustomPaint(painter: _BarPainter(x, col, overColor ?? c.over(col), track ?? c.track)),
       ),

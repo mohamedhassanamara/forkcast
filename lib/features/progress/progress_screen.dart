@@ -1,18 +1,19 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forkcast/app/providers.dart';
+import 'package:forkcast/core/design/design.dart';
 import 'package:forkcast/core/format.dart';
-import 'package:forkcast/core/theme.dart';
-import 'package:forkcast/core/widgets/common.dart';
 import 'package:forkcast/data/repos/log_repository.dart';
-import 'package:forkcast/data/repos/profile_repository.dart';
 import 'package:forkcast/data/services/engine_service.dart';
 import 'package:forkcast/domain/engine/dates.dart';
-import 'package:forkcast/domain/entities/enums.dart';
+import 'package:forkcast/domain/engine/drift_detector.dart';
+import 'package:forkcast/domain/engine/tdee.dart';
 import 'package:forkcast/domain/nutrients/catalog.dart';
 import 'package:forkcast/features/progress/weekly_review_screen.dart';
+import 'package:forkcast/features/today/weight_sheet.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Daily intake summaries for the charts (last 90 days).
@@ -33,6 +34,14 @@ enum _Range {
   final int days;
 }
 
+/// Display band around the TDEE estimate, from the engine's confidence.
+/// Presentation only: the engine itself works with the point estimate.
+double _tdeeBand(Confidence c) => switch (c) {
+      Confidence.high => 100,
+      Confidence.medium => 200,
+      Confidence.low => 350,
+    };
+
 class ProgressScreen extends ConsumerStatefulWidget {
   const ProgressScreen({super.key});
   @override
@@ -44,140 +53,153 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final t = Theme.of(context);
     final dash = ref.watch(dashboardProvider).value;
     final history = ref.watch(historyProvider).value ?? const {};
-    if (dash == null) return const Scaffold(body: SafeArea(child: Padding(padding: EdgeInsets.all(16), child: LoadingBlock(height: 300))));
+    if (dash == null) {
+      return LargeTitlePage(
+        title: 'Progress',
+        slivers: [
+          SliverPadding(
+            padding: Insets.screenList,
+            sliver: SliverList.list(children: const [Skeleton(height: Space.x10 * 7), Gap.v16, Skeleton(height: Space.x10 * 5)]),
+          ),
+        ],
+      );
+    }
+    final c = context.fc;
     final imperial = dash.profile.units == 'imperial';
     final hide = dash.profile.hideWeight;
-    return Scaffold(
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
-          children: [
-            Text('Progress', style: t.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700)),
-            const SizedBox(height: 12),
-            SectionCard(
-              title: 'Weight trend',
-              icon: Icons.show_chart,
-              child: dash.trend.isEmpty
-                  ? const EmptyState(art: EmptyArt.scale, title: 'No weigh-ins yet', message: 'Weigh in a few mornings a week. The trend line smooths out water swings.', compact: true)
-                  : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      SizedBox(
-                        width: double.infinity,
-                        child: SegmentedButton<_Range>(
-                style: const ButtonStyle(visualDensity: VisualDensity.compact, tapTargetSize: MaterialTapTargetSize.shrinkWrap),
-                showSelectedIcon: false,
-                segments: [for (final r in _Range.values) ButtonSegment(value: r, label: Text(r.label, style: const TextStyle(fontSize: 11)))],
-                selected: {_range},
-                onSelectionChanged: (s) => setState(() => _range = s.first),
-              ),
-                      ),
-                      const SizedBox(height: 12),
-                      _WeightStats(dash: dash, imperial: imperial, hide: hide),
-                      const SizedBox(height: 12),
-                      SizedBox(height: 200, child: _WeightChart(dash: dash, days: _range.days, imperial: imperial, hide: hide)),
-                    ]),
-            ),
-            const SizedBox(height: 12),
-            SectionCard(
-              title: 'Energy',
-              icon: Icons.local_fire_department_outlined,
+    return LargeTitlePage(
+      title: 'Progress',
+      onRefresh: () => ref.read(appActionsProvider).foreground(),
+      slivers: [
+        SliverPadding(
+          padding: Insets.screenList,
+          sliver: SliverList.list(children: [
+            if (dash.trend.isEmpty)
+              FcCard(
+                child: EmptyState(
+                  art: EmptyArt.scale,
+                  title: 'No weigh-ins yet',
+                  message: 'Weigh in a few mornings a week. The trend smooths out water swings.',
+                  action: FcButton(label: 'Weigh in', expand: false, icon: FcIcons.scale, onPressed: () => unawaited(showWeightSheet(context, ref))),
+                ),
+              )
+            else ...[
+              _WeightHeader(dash: dash, imperial: imperial, hide: hide),
+              Gap.v16,
+              FcSegmented<_Range>(values: _Range.values, selected: _range, label: (r) => r.label, onChanged: (r) => setState(() => _range = r)),
+              Gap.v16,
+              SizedBox(height: Space.x10 * 5 + Space.x5, child: _WeightChart(dash: dash, days: _range.days, imperial: imperial, hide: hide)),
+              Gap.v24,
+              _WeightStats(dash: dash, imperial: imperial),
+            ],
+            Gap.v32,
+            const SectionHeader('Energy'),
+            FcCard(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                const Wrap(spacing: 12, children: [
-                  _Legend(color: FcColors.ember, label: 'Intake'),
-                  _Legend(color: FcColors.win, label: 'Target'),
-                  _Legend(color: FcColors.violet, label: 'Estimated TDEE'),
+                Wrap(spacing: Space.x4, runSpacing: Space.x1, children: [
+                  _Legend(color: c.accent.withValues(alpha: 0.35), label: 'Intake'),
+                  _Legend(color: c.textPrimary, label: 'Target', line: true),
+                  _Legend(color: c.textSecondary, label: 'Estimated TDEE', line: true, dashed: true),
                 ]),
-                const SizedBox(height: 10),
-                SizedBox(height: 180, child: _EnergyChart(dash: dash, history: history)),
+                Gap.v16,
+                SizedBox(height: Space.x10 * 4 + Space.x5, child: _EnergyChart(dash: dash, history: history)),
               ]),
             ),
-            const SizedBox(height: 12),
-            ListTile(
-              tileColor: t.colorScheme.surfaceContainerLow,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-              leading: const Icon(Icons.summarize_outlined),
-              title: const Text('Weekly review'),
-              subtitle: const Text('Verdict, intake vs target, top sources, next week’s plan'),
-              trailing: const Icon(Icons.chevron_right),
-              onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const WeeklyReviewScreen())),
-            ),
-            const SizedBox(height: 12),
-            SectionCard(title: 'Micronutrients · last 14 days', icon: Icons.grid_on, child: _Heatmap(dash: dash, history: history)),
-            const SizedBox(height: 12),
-            SectionCard(
-              title: 'Insights',
-              icon: Icons.insights,
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                _Insight('Estimated TDEE', '${Fmt.number(dash.tdee.tdee)} kcal (${dash.tdee.confidence.name} confidence)', dash.tdee.reason),
-                if (dash.tdeeExplanation != null) _Insight('Why it changed', '', dash.tdeeExplanation!),
-                _Insight('Engine state', dash.drift.state.label, dash.drift.reason),
-                if (dash.healthInputs.isEmpty)
-                  Text('Connect Apple Health to see sleep, resting heart rate and activity inputs here.', style: t.textTheme.bodySmall?.copyWith(color: t.colorScheme.onSurfaceVariant))
-                else ...[
-                  const SizedBox(height: 8),
-                  Text('Health inputs', style: t.textTheme.titleSmall),
-                  for (final h in dash.healthInputs)
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 4),
-                      child: Row(children: [
-                        Expanded(child: Text(h.label)),
-                        Flexible(child: Text(h.value, textAlign: TextAlign.right, style: t.textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600))),
-                      ]),
-                    ),
-                ],
-              ]),
-            ),
-          ],
+            Gap.v16,
+            FcGroup(children: [
+              FcRow(
+                icon: FcIcons.calendar,
+                title: 'Weekly review',
+                subtitle: 'Verdict, intake vs target, top sources, next week',
+                onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const WeeklyReviewScreen())),
+              ),
+            ]),
+            Gap.v32,
+            const SectionHeader('Micronutrients', trailing: 'Last 14 days'),
+            FcCard(child: _Heatmap(dash: dash, history: history)),
+            Gap.v32,
+            const SectionHeader('Insights'),
+            _Insights(dash: dash),
+          ]),
         ),
-      ),
+      ],
     );
   }
 }
 
-class _Insight extends StatelessWidget {
-  const _Insight(this.title, this.value, this.detail);
-  final String title;
-  final String value;
-  final String detail;
-  @override
-  Widget build(BuildContext context) {
-    final t = Theme.of(context);
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [
-          Expanded(child: Text(title, style: t.textTheme.titleSmall)),
-          if (value.isNotEmpty) Text(value, style: t.textTheme.bodyMedium?.copyWith(color: t.colorScheme.primary)),
-        ]),
-        Text(detail, style: t.textTheme.bodySmall?.copyWith(color: t.colorScheme.onSurfaceVariant)),
-      ]),
-    );
-  }
-}
-
-class _Legend extends StatelessWidget {
-  const _Legend({required this.color, required this.label});
-  final Color color;
-  final String label;
-  @override
-  Widget build(BuildContext context) => Row(mainAxisSize: MainAxisSize.min, children: [
-        Container(width: 10, height: 10, decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(3))),
-        const SizedBox(width: 4),
-        Text(label, style: Theme.of(context).textTheme.labelSmall),
-      ]);
-}
-
-class _WeightStats extends StatelessWidget {
-  const _WeightStats({required this.dash, required this.imperial, required this.hide});
+class _WeightHeader extends StatelessWidget {
+  const _WeightHeader({required this.dash, required this.imperial, required this.hide});
   final Dashboard dash;
   final bool imperial;
   final bool hide;
 
   @override
   Widget build(BuildContext context) {
+    final c = context.fc;
+    final latest = dash.trend.latest!;
+    final unit = imperial ? 'lb' : 'kg';
+    final v = imperial ? latest / kgPerLb : latest;
+    final goal = dash.profile.goalWeightKg;
+    return Semantics(
+      label: hide ? 'Weight trend hidden' : 'Trend weight ${v.toStringAsFixed(1)} $unit',
+      excludeSemantics: true,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text('Trend weight', style: FcType.footnote.tint(c.textSecondary)),
+        Gap.v4,
+        Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
+          if (hide)
+            Text('Hidden', style: FcType.display.tint(c.textPrimary))
+          else ...[
+            CountUp(v, decimals: 1, style: FcType.display.tint(c.textPrimary)),
+            Gap.h4,
+            Text(unit, style: FcType.body.tint(c.textSecondary)),
+          ],
+          const Spacer(),
+          if (goal != null && !hide) Text('Goal ${Fmt.weight(goal, imperial: imperial)}', style: FcType.subhead.tabular.tint(c.textSecondary)),
+        ]),
+      ]),
+    );
+  }
+}
+
+class _Legend extends StatelessWidget {
+  const _Legend({required this.color, required this.label, this.line = false, this.dashed = false});
+  final Color color;
+  final String label;
+  final bool line;
+  final bool dashed;
+
+  @override
+  Widget build(BuildContext context) => Row(mainAxisSize: MainAxisSize.min, children: [
+        if (line)
+          SizedBox(
+            width: Space.x4,
+            height: Space.x2,
+            child: Row(children: [
+              for (var i = 0; i < (dashed ? 2 : 1); i++) ...[
+                if (i > 0) const SizedBox(width: 2),
+                Expanded(child: Container(height: 2, color: color)),
+              ],
+            ]),
+          )
+        else
+          Container(width: Space.x2 + 2, height: Space.x2 + 2, decoration: BoxDecoration(color: color, borderRadius: Radii.circular(3))),
+        Gap.h4,
+        Text(label, style: FcType.caption.tint(context.fc.textSecondary)),
+      ]);
+}
+
+class _WeightStats extends StatelessWidget {
+  const _WeightStats({required this.dash, required this.imperial});
+  final Dashboard dash;
+  final bool imperial;
+
+  @override
+  Widget build(BuildContext context) {
     final p = dash.profile;
+    final hide = p.hideWeight;
     final rate = dash.trend.rate(14, dash.today);
     final latest = dash.trend.latest!;
     final goal = p.goalWeightKg;
@@ -197,18 +219,19 @@ class _WeightStats extends StatelessWidget {
       }
     }
     final pct = rate?.pctPerWeek;
-    return Row(children: [
-      Expanded(child: StatTile(label: 'Trend', value: hide ? '••' : Fmt.weight(latest, imperial: imperial))),
-      const SizedBox(width: 12),
+    final band = _tdeeBand(dash.tdee.confidence);
+    return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Expanded(
         child: StatTile(
-          label: 'Rate (14 d)',
-          value: rate == null ? '—' : hide ? '${pct! >= 0 ? '+' : ''}${pct.toStringAsFixed(2)}%/wk' : Fmt.rate(rate.kgPerWeek, imperial: imperial),
-          color: rate == null ? null : (p.goal == GoalType.gain ? rate.kgPerWeek >= 0 : rate.kgPerWeek <= 0) ? FcColors.win : FcColors.gold,
+          label: 'Rate · 14 d',
+          value: rate == null ? '—' : hide ? '${pct! >= 0 ? '+' : ''}${pct.toStringAsFixed(2)}%' : Fmt.rate(rate.kgPerWeek, imperial: imperial).replaceAll('/wk', ''),
+          sub: rate == null ? null : 'per week',
         ),
       ),
-      const SizedBox(width: 12),
-      Expanded(child: StatTile(label: 'Goal ETA', value: eta)),
+      Gap.h12,
+      Expanded(child: StatTile(label: 'Goal ETA', value: eta, sub: goal == null ? 'Set a goal weight' : 'range')),
+      Gap.h12,
+      Expanded(child: StatTile(label: 'TDEE', value: Fmt.number(dash.tdee.tdee), sub: '± ${band.round()} kcal · ${dash.tdee.confidence.name}')),
     ]);
   }
 }
@@ -222,10 +245,10 @@ class _WeightChart extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = Theme.of(context);
+    final c = context.fc;
     final from = addDays(dash.today, -days);
     final pts = dash.trend.points.where((p) => !p.day.isBefore(from)).toList();
-    if (pts.isEmpty) return const Center(child: Text('No weigh-ins in this range'));
+    if (pts.isEmpty) return Center(child: Text('No weigh-ins in this range', style: FcType.subhead.tint(c.textSecondary)));
     final origin = pts.first.day;
     double conv(double kg) => imperial ? kg / kgPerLb : kg;
     final ys = [for (final p in pts) ...[conv(p.raw), conv(p.trend)]];
@@ -237,62 +260,79 @@ class _WeightChart extends StatelessWidget {
     final maxY = hi + pad;
     final yStep = _niceStep((maxY - minY) / 4);
     final xStep = math.max(1, (span / 4).ceil()).toDouble();
+    final goal = dash.profile.goalWeightKg == null ? null : conv(dash.profile.goalWeightKg!);
+    final bandHalf = imperial ? 0.5 / kgPerLb : 0.5;
+    final showGoal = goal != null && goal + bandHalf >= minY && goal - bandHalf <= maxY;
+    final label = FcType.caption.tabular.tint(c.textTertiary);
     return Semantics(
-      label: 'Weight trend chart, ${pts.length} weigh-ins',
+      label: 'Weight trend chart, ${pts.length} weigh-ins${showGoal ? ', goal band visible' : ''}',
       child: LineChart(
         LineChartData(
           minY: minY,
           maxY: maxY,
-          gridData: FlGridData(drawVerticalLine: false, horizontalInterval: yStep, getDrawingHorizontalLine: (_) => FlLine(color: t.colorScheme.outlineVariant.withValues(alpha: 0.4), strokeWidth: 1)),
+          gridData: FlGridData(drawVerticalLine: false, horizontalInterval: yStep, getDrawingHorizontalLine: (_) => FlLine(color: c.border, strokeWidth: Elevation.hairline)),
           borderData: FlBorderData(show: false),
+          rangeAnnotations: RangeAnnotations(horizontalRangeAnnotations: [
+            if (showGoal) HorizontalRangeAnnotation(y1: math.max(minY, goal - bandHalf), y2: math.min(maxY, goal + bandHalf), color: c.soft(c.win)),
+          ]),
           titlesData: FlTitlesData(
             topTitles: const AxisTitles(),
-            rightTitles: const AxisTitles(),
-            leftTitles: AxisTitles(
+            leftTitles: const AxisTitles(),
+            rightTitles: AxisTitles(
               sideTitles: SideTitles(
                 showTitles: !hide,
-                reservedSize: 40,
+                reservedSize: Space.x8 + Space.x1,
                 interval: yStep,
                 getTitlesWidget: (v, m) {
-                  // fl_chart also labels the axis ends; skip them when off-grid.
                   final onGrid = ((v / yStep) - (v / yStep).round()).abs() < 1e-6;
                   if (!onGrid) return const SizedBox.shrink();
-                  return SideTitleWidget(meta: m, child: Text(v.toStringAsFixed(yStep < 1 ? 1 : 0), style: t.textTheme.labelSmall));
+                  return SideTitleWidget(meta: m, child: Text(v.toStringAsFixed(yStep < 1 ? 1 : 0), style: label));
                 },
               ),
             ),
             bottomTitles: AxisTitles(
               sideTitles: SideTitles(
                 showTitles: true,
-                reservedSize: 24,
+                reservedSize: Space.x6,
                 interval: xStep,
                 getTitlesWidget: (v, m) {
-                  // Skip the forced end label when it would crowd the last tick.
                   if (v % xStep != 0) return const SizedBox.shrink();
-                  return SideTitleWidget(meta: m, fitInside: SideTitleFitInsideData.fromTitleMeta(m), child: Text(Fmt.shortDay(addDays(origin, v.round())), style: t.textTheme.labelSmall));
+                  return SideTitleWidget(meta: m, fitInside: SideTitleFitInsideData.fromTitleMeta(m), child: Text(Fmt.shortDay(addDays(origin, v.round())), style: label));
                 },
               ),
             ),
           ),
-          lineTouchData: LineTouchData(enabled: !hide),
+          lineTouchData: LineTouchData(
+            enabled: !hide,
+            touchTooltipData: LineTouchTooltipData(
+              getTooltipColor: (_) => c.textPrimary,
+              // One item per spot (null hides the raw-dot tooltip), so no if-element.
+              getTooltipItems: (spots) => [
+                // ignore: prefer_if_elements_to_conditional_expressions
+                for (final s in spots) s.barIndex == 1 ? LineTooltipItem('${s.y.toStringAsFixed(1)} ${imperial ? 'lb' : 'kg'}', FcType.footnote.semibold.tabular.tint(c.bg)) : null,
+              ],
+            ),
+          ),
           lineBarsData: [
             LineChartBarData(
               spots: [for (final p in pts) FlSpot(daysBetween(origin, p.day).toDouble(), conv(p.raw))],
               barWidth: 0,
               color: Colors.transparent,
-              dotData: FlDotData(getDotPainter: (s, _, _, _) => FlDotCirclePainter(radius: 2.5, color: t.colorScheme.onSurfaceVariant.withValues(alpha: 0.6), strokeWidth: 0)),
+              dotData: FlDotData(getDotPainter: (s, _, _, _) => FlDotCirclePainter(radius: 2.5, color: c.textTertiary.withValues(alpha: 0.55), strokeWidth: 0)),
             ),
             LineChartBarData(
               spots: [for (final p in pts) FlSpot(daysBetween(origin, p.day).toDouble(), conv(p.trend))],
               isCurved: true,
+              curveSmoothness: 0.3,
               barWidth: 3,
-              color: t.colorScheme.primary,
+              isStrokeCapRound: true,
+              color: c.accent,
               dotData: const FlDotData(show: false),
-              belowBarData: BarAreaData(show: true, gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [t.colorScheme.primary.withValues(alpha: 0.25), Colors.transparent])),
             ),
           ],
         ),
-        duration: const Duration(milliseconds: 400),
+        duration: Motion.slow,
+        curve: Motion.emphasized,
       ),
     );
   }
@@ -305,7 +345,7 @@ class _EnergyChart extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = Theme.of(context);
+    final c = context.fc;
     const n = 28;
     final from = addDays(dash.today, -(n - 1));
     final snaps = {for (final s in dash.snapshots) s.date: s};
@@ -320,12 +360,16 @@ class _EnergyChart extends StatelessWidget {
     final target = <FlSpot>[];
     final tdee = <FlSpot>[];
     var maxY = 0.0;
+    var anyIntake = false;
     for (var i = 0; i < n; i++) {
       final d = addDays(from, i);
       final k = dateKey(d);
       final kcal = history[k]?.kcal ?? 0;
       maxY = math.max(maxY, kcal);
-      groups.add(BarChartGroupData(x: i, barRods: [BarChartRodData(toY: kcal, color: FcColors.ember.withValues(alpha: sameDay(d, dash.today) ? 0.5 : 0.9), width: 6, borderRadius: BorderRadius.circular(2))]));
+      if (kcal > 0) anyIntake = true;
+      groups.add(BarChartGroupData(x: i, barRods: [
+        BarChartRodData(toY: kcal, color: c.accent.withValues(alpha: sameDay(d, dash.today) ? 0.2 : 0.35), width: Space.x1 + 2, borderRadius: Radii.circular(Space.x1 / 2)),
+      ]));
       final tg = targetOn(k);
       if (tg != null) {
         target.add(FlSpot(i.toDouble(), tg));
@@ -336,19 +380,21 @@ class _EnergyChart extends StatelessWidget {
         maxY = math.max(maxY, tdeeBy[k]!);
       }
     }
-    if (maxY == 0) return const Center(child: Text('Log a few days to see intake vs target.'));
+    if (!anyIntake) return Center(child: Text('Log a few days to see intake vs target.', style: FcType.subhead.tint(c.textSecondary)));
+    final label = FcType.caption.tabular.tint(c.textTertiary);
     final titles = FlTitlesData(
       topTitles: const AxisTitles(),
-      rightTitles: const AxisTitles(),
-      leftTitles: AxisTitles(sideTitles: SideTitles(showTitles: true, reservedSize: 40, interval: 1000, getTitlesWidget: (v, m) => SideTitleWidget(meta: m, child: Text('${(v / 1000).toStringAsFixed(0)}k', style: t.textTheme.labelSmall)))),
+      leftTitles: const AxisTitles(),
+      rightTitles: AxisTitles(
+        sideTitles: SideTitles(showTitles: true, reservedSize: Space.x8, interval: 1000, getTitlesWidget: (v, m) => v % 1000 != 0 ? const SizedBox.shrink() : SideTitleWidget(meta: m, child: Text('${(v / 1000).toStringAsFixed(0)}k', style: label))),
+      ),
       bottomTitles: AxisTitles(
         sideTitles: SideTitles(
           showTitles: true,
-          reservedSize: 22,
-          // Bar charts label every group; keep one label a week.
+          reservedSize: Space.x6,
           getTitlesWidget: (v, m) => v.round() % 7 != 0
               ? const SizedBox.shrink()
-              : SideTitleWidget(meta: m, fitInside: SideTitleFitInsideData.fromTitleMeta(m), child: Text(Fmt.shortDay(addDays(from, v.round())), style: t.textTheme.labelSmall)),
+              : SideTitleWidget(meta: m, fitInside: SideTitleFitInsideData.fromTitleMeta(m), child: Text(Fmt.shortDay(addDays(from, v.round())), style: label)),
         ),
       ),
     );
@@ -362,7 +408,7 @@ class _EnergyChart extends StatelessWidget {
           barGroups: groups,
           titlesData: titles,
           borderData: FlBorderData(show: false),
-          gridData: FlGridData(drawVerticalLine: false, horizontalInterval: 1000, getDrawingHorizontalLine: (_) => FlLine(color: t.colorScheme.outlineVariant.withValues(alpha: 0.4), strokeWidth: 1)),
+          gridData: FlGridData(drawVerticalLine: false, horizontalInterval: 1000, getDrawingHorizontalLine: (_) => FlLine(color: c.border, strokeWidth: Elevation.hairline)),
           barTouchData: const BarTouchData(enabled: false),
         )),
         IgnorePointer(
@@ -373,16 +419,16 @@ class _EnergyChart extends StatelessWidget {
             maxY: top,
             titlesData: FlTitlesData(
               topTitles: const AxisTitles(),
-              rightTitles: const AxisTitles(),
-              leftTitles: AxisTitles(sideTitles: SideTitles(showTitles: true, reservedSize: 40, getTitlesWidget: (_, m) => const SizedBox.shrink())),
-              bottomTitles: AxisTitles(sideTitles: SideTitles(showTitles: true, reservedSize: 22, getTitlesWidget: (_, m) => const SizedBox.shrink())),
+              leftTitles: const AxisTitles(),
+              rightTitles: AxisTitles(sideTitles: SideTitles(showTitles: true, reservedSize: Space.x8, getTitlesWidget: (_, m) => const SizedBox.shrink())),
+              bottomTitles: AxisTitles(sideTitles: SideTitles(showTitles: true, reservedSize: Space.x6, getTitlesWidget: (_, m) => const SizedBox.shrink())),
             ),
             gridData: const FlGridData(show: false),
             borderData: FlBorderData(show: false),
             lineTouchData: const LineTouchData(enabled: false),
             lineBarsData: [
-              LineChartBarData(spots: target, color: FcColors.win, barWidth: 2, dotData: const FlDotData(show: false), isStepLineChart: true),
-              LineChartBarData(spots: tdee, color: FcColors.violet, barWidth: 2, isCurved: true, dotData: const FlDotData(show: false), dashArray: [5, 4]),
+              LineChartBarData(spots: target, color: c.textPrimary, barWidth: 1.5, dotData: const FlDotData(show: false), isStepLineChart: true),
+              LineChartBarData(spots: tdee, color: c.textSecondary, barWidth: 1.5, isCurved: true, dotData: const FlDotData(show: false), dashArray: const [4, 4]),
             ],
           )),
         ),
@@ -398,52 +444,112 @@ class _Heatmap extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = Theme.of(context);
+    final c = context.fc;
     final keys = NutrientCatalog.codex.where((n) => (dash.nutrientTargets[n.key]?.value ?? 0) > 0).toList();
     final days = [for (var i = 13; i >= 0; i--) addDays(dash.today, -i)];
-    Color cell(double? r) {
-      if (r == null) return t.colorScheme.surfaceContainerHighest.withValues(alpha: 0.5);
-      if (r >= 1) return FcColors.win;
-      if (r >= 0.66) return FcColors.win.withValues(alpha: 0.55);
-      if (r >= 0.33) return FcColors.gold.withValues(alpha: 0.6);
-      return FcColors.loss.withValues(alpha: 0.5);
-    }
-
+    Widget cell(double? r) => r == null
+        ? DecoratedBox(decoration: BoxDecoration(borderRadius: Radii.circular(3), border: Border.all(color: c.border)))
+        : DecoratedBox(decoration: BoxDecoration(color: c.heat(r), borderRadius: Radii.circular(3)));
+    final small = FcType.caption.tint(c.textSecondary);
     return Column(children: [
       for (final n in keys)
         Padding(
-          padding: const EdgeInsets.symmetric(vertical: 1.5),
+          padding: Insets.v(1.5),
           child: Row(children: [
-            SizedBox(width: 64, child: Text(n.shortName, style: t.textTheme.labelSmall, overflow: TextOverflow.ellipsis)),
+            SizedBox(width: Space.x10 + Space.x8, child: Text(n.shortName, style: small, overflow: TextOverflow.ellipsis)),
             for (final d in days)
               Expanded(
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 1),
+                  padding: Insets.h(1.5),
                   child: AspectRatio(
                     aspectRatio: 1,
                     child: Builder(builder: (_) {
                       final s = history[dateKey(d)];
                       final known = s != null && s.totals.knownCount(n.key) > 0;
                       final r = known ? s.totals.get(n.key) / dash.nutrientTargets[n.key]!.value : null;
-                      return Tooltip(
-                        message: '${n.name} ${Fmt.shortDay(d)}: ${r == null ? 'no data' : Fmt.pct(r)}',
-                        child: DecoratedBox(decoration: BoxDecoration(color: cell(r), borderRadius: BorderRadius.circular(3))),
-                      );
+                      return Tooltip(message: '${n.name} ${Fmt.shortDay(d)}: ${r == null ? 'no data' : Fmt.pct(r)}', child: cell(r));
                     }),
                   ),
                 ),
               ),
           ]),
         ),
-      const SizedBox(height: 8),
-      Row(mainAxisAlignment: MainAxisAlignment.end, children: [
-        Text('< ⅓', style: t.textTheme.labelSmall),
-        const SizedBox(width: 4),
-        for (final r in [0.1, 0.4, 0.7, 1.0]) Container(width: 12, height: 12, margin: const EdgeInsets.symmetric(horizontal: 1), decoration: BoxDecoration(color: cell(r), borderRadius: BorderRadius.circular(2))),
-        const SizedBox(width: 4),
-        Text('target', style: t.textTheme.labelSmall),
+      Gap.v12,
+      Row(children: [
+        SizedBox.square(dimension: Space.x3, child: cell(null)),
+        Gap.h4,
+        Text('No data', style: small),
+        const Spacer(),
+        Text('0%', style: small),
+        Gap.h4,
+        for (final r in [0.0, 0.33, 0.66, 1.0]) Padding(padding: Insets.h(1), child: SizedBox.square(dimension: Space.x3, child: cell(r))),
+        Gap.h4,
+        Text('Target', style: small),
       ]),
     ]);
+  }
+}
+
+class _Insights extends StatelessWidget {
+  const _Insights({required this.dash});
+  final Dashboard dash;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.fc;
+    final stateColor = switch (dash.drift.state) {
+      DriftState.onTrack => c.win,
+      DriftState.plateau || DriftState.driftingSlow || DriftState.driftingFast => c.warning,
+      DriftState.driftingWrongWay || DriftState.adherenceProblem => c.loss,
+      DriftState.insufficientData => c.textSecondary,
+    };
+    return FcCard(
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        _Insight(title: 'Estimated TDEE', value: '${Fmt.number(dash.tdee.tdee)} kcal', detail: dash.tdee.reason),
+        if (dash.tdeeExplanation != null) _Insight(title: 'Why it changed', detail: dash.tdeeExplanation!),
+        _Insight(title: 'Engine state', tag: FcTag(dash.drift.state.label, color: stateColor), detail: dash.drift.reason),
+        if (dash.healthInputs.isEmpty)
+          Text('Connect Apple Health to see sleep, resting heart rate and activity inputs here.', style: FcType.footnote.tint(c.textTertiary))
+        else ...[
+          Divider(height: Space.x6, color: c.border),
+          Text('Health inputs', style: FcType.footnote.semibold.tint(c.textSecondary)),
+          Gap.v8,
+          for (final h in dash.healthInputs)
+            Padding(
+              padding: Insets.v(Space.x1),
+              child: Row(children: [
+                Expanded(child: Text(h.label, style: FcType.subhead.tint(c.textPrimary))),
+                Flexible(child: Text(h.value, textAlign: TextAlign.right, style: FcType.subhead.semibold.tabular.tint(c.textPrimary))),
+              ]),
+            ),
+        ],
+      ]),
+    );
+  }
+}
+
+class _Insight extends StatelessWidget {
+  const _Insight({required this.title, required this.detail, this.value, this.tag});
+  final String title;
+  final String? value;
+  final Widget? tag;
+  final String detail;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.fc;
+    return Padding(
+      padding: Insets.only(b: Space.x4),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          Expanded(child: Text(title, style: FcType.subhead.semibold.tint(c.textPrimary))),
+          if (value != null) Text(value!, style: FcType.subhead.semibold.tabular.tint(c.textPrimary)),
+          ?tag,
+        ]),
+        Gap.v4,
+        Text(detail, style: FcType.footnote.tint(c.textSecondary)),
+      ]),
+    );
   }
 }
 

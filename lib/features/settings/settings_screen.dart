@@ -4,9 +4,10 @@ import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:forkcast/app/appearance.dart';
 import 'package:forkcast/app/bootstrap.dart';
 import 'package:forkcast/app/providers.dart';
-import 'package:forkcast/core/widgets/common.dart';
+import 'package:forkcast/core/design/design.dart';
 import 'package:forkcast/features/capture/capture_prompt_screen.dart';
 import 'package:forkcast/features/settings/about_screen.dart';
 import 'package:forkcast/features/settings/developer_screen.dart';
@@ -22,50 +23,78 @@ class SettingsScreen extends ConsumerWidget {
 
   void _push(BuildContext context, Widget page) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
 
+  static String _modeLabel(ThemeMode m) => switch (m) {
+        ThemeMode.system => 'System',
+        ThemeMode.light => 'Light',
+        ThemeMode.dark => 'Dark',
+      };
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final t = Theme.of(context);
+    final c = context.fc;
     final dev = ref.watch(developerModeProvider);
-    Widget group(String title, List<Widget> tiles) => Padding(
-          padding: const EdgeInsets.only(bottom: 16),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Padding(padding: const EdgeInsets.fromLTRB(4, 0, 0, 6), child: Text(title.toUpperCase(), style: t.textTheme.labelSmall?.copyWith(letterSpacing: 1.2, color: t.colorScheme.onSurfaceVariant))),
-            Card(child: Column(children: tiles)),
-          ]),
-        );
-    return Scaffold(
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
-          children: [
-            Text('Settings', style: t.textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700)),
-            const SizedBox(height: 16),
-            group('You', [
-              ListTile(leading: const Icon(Icons.person_outline), title: const Text('Profile & goals'), subtitle: const Text('Body, goal rate, protein, check-in day, units'), trailing: const Icon(Icons.chevron_right), onTap: () => _push(context, const ProfileScreen())),
-              ListTile(leading: const Icon(Icons.notifications_none), title: const Text('Reminders'), subtitle: const Text('Adaptive, quiet hours respected'), trailing: const Icon(Icons.chevron_right), onTap: () => _push(context, const RemindersScreen())),
-              ListTile(leading: const Icon(Icons.favorite_outline), title: const Text('Apple Health'), subtitle: const Text('Permissions, sync status, resync'), trailing: const Icon(Icons.chevron_right), onTap: () => _push(context, const HealthSettingsScreen())),
-            ]),
-            group('Capture', [
-              ListTile(leading: const Icon(Icons.auto_awesome), title: const Text('AI capture prompt'), subtitle: const Text('Copy the prompt · 3-step guide · paste history'), trailing: const Icon(Icons.chevron_right), onTap: () => _push(context, const CapturePromptScreen())),
-            ]),
-            group('Data', [
-              ListTile(leading: const Icon(Icons.ios_share), title: const Text('Export backup'), subtitle: const Text('Everything as one JSON file'), onTap: () => unawaited(_export(context, ref))),
-              ListTile(leading: const Icon(Icons.file_download_outlined), title: const Text('Import backup'), subtitle: const Text('Replaces all current data'), onTap: () => unawaited(_import(context, ref))),
-              ListTile(
-                leading: Icon(Icons.delete_forever_outlined, color: t.colorScheme.error),
-                title: Text('Delete all data', style: TextStyle(color: t.colorScheme.error)),
-                subtitle: const Text('Removes everything on this device'),
-                onTap: () => unawaited(_deleteAll(context, ref)),
+    final mode = ref.watch(appearanceProvider);
+    final health = ref.watch(profileProvider).value?.healthEnabled ?? false;
+    return LargeTitlePage(
+      title: 'Settings',
+      slivers: [
+        SliverPadding(
+          padding: Insets.screenList,
+          sliver: SliverList.list(children: [
+            FcGroup(header: 'You', children: [
+              FcRow(icon: FcIcons.person, iconColor: c.protein, title: 'Profile & goals', subtitle: 'Body, goal rate, protein, check-in day, units', onTap: () => _push(context, const ProfileScreen())),
+              FcRow(icon: FcIcons.bell, iconColor: c.warning, title: 'Reminders', subtitle: 'Adaptive, quiet hours respected', onTap: () => _push(context, const RemindersScreen())),
+              FcRow(
+                icon: FcIcons.health,
+                iconColor: c.loss,
+                title: 'Apple Health',
+                subtitle: 'Permissions, sync status, resync',
+                value: health ? 'On' : 'Off',
+                onTap: () => _push(context, const HealthSettingsScreen()),
               ),
             ]),
-            group('About', [
-              ListTile(leading: const Icon(Icons.info_outline), title: const Text('About & sources'), subtitle: const Text('Food data, DRIs, formulas, disclaimers'), trailing: const Icon(Icons.chevron_right), onTap: () => _push(context, const AboutScreen())),
-              if (dev)
-                ListTile(leading: const Icon(Icons.developer_mode), title: const Text('Developer'), subtitle: const Text('Demo seeder · scheduled notifications · outbox'), trailing: const Icon(Icons.chevron_right), onTap: () => _push(context, const DeveloperScreen())),
+            Gap.v24,
+            FcGroup(header: 'Appearance', children: [
+              Padding(
+                padding: Insets.card,
+                child: Row(children: [
+                  Container(
+                    width: Space.x8,
+                    height: Space.x8,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(color: c.soft(c.textSecondary), borderRadius: Radii.chipR),
+                    child: Icon(FcIcons.appearance, size: Sizes.iconSmall + 2, color: c.textSecondary),
+                  ),
+                  Gap.h12,
+                  Expanded(
+                    child: FcSegmented<ThemeMode>(
+                      values: const [ThemeMode.system, ThemeMode.light, ThemeMode.dark],
+                      selected: mode,
+                      label: _modeLabel,
+                      onChanged: (m) => unawaited(ref.read(appearanceProvider.notifier).set(m)),
+                    ),
+                  ),
+                ]),
+              ),
             ]),
-          ],
+            Gap.v24,
+            FcGroup(header: 'Capture', children: [
+              FcRow(icon: FcIcons.ai, iconColor: c.ai, title: 'AI capture prompt', subtitle: 'Copy the prompt · 3-step guide · paste history', onTap: () => _push(context, const CapturePromptScreen())),
+            ]),
+            Gap.v24,
+            FcGroup(header: 'Data', footer: 'Backups are a single JSON file you keep. Nothing leaves this device unless you share it.', children: [
+              FcRow(icon: FcIcons.share, iconColor: c.verified, title: 'Export backup', subtitle: 'Everything as one JSON file', onTap: () => unawaited(_export(context, ref))),
+              FcRow(icon: FcIcons.download, iconColor: c.verified, title: 'Import backup', subtitle: 'Replaces all current data', onTap: () => unawaited(_import(context, ref))),
+              FcRow(icon: FcIcons.delete, title: 'Delete all data', subtitle: 'Removes everything on this device', destructive: true, chevron: false, onTap: () => unawaited(_deleteAll(context, ref))),
+            ]),
+            Gap.v24,
+            FcGroup(header: 'About', children: [
+              FcRow(icon: FcIcons.info, title: 'About & sources', subtitle: 'Food data, DRIs, formulas, disclaimers', onTap: () => _push(context, const AboutScreen())),
+              if (dev) FcRow(icon: FcIcons.code, title: 'Developer', subtitle: 'Demo seeder · notifications · outbox · design gallery', onTap: () => _push(context, const DeveloperScreen())),
+            ]),
+          ]),
         ),
-      ),
+      ],
     );
   }
 
@@ -95,9 +124,9 @@ class SettingsScreen extends ConsumerWidget {
       ref.read(foodRepoProvider).invalidate();
       await ensureFoodDb(ref.read(dbProvider), repo: ref.read(foodRepoProvider));
       ref.read(appActionsProvider).changed();
-      if (context.mounted) showSnack(context, 'Imported ${counts['log_entries'] ?? 0} log entries');
+      if (context.mounted) showToast(context, 'Imported ${counts['log_entries'] ?? 0} log entries');
     } on FormatException catch (e) {
-      if (context.mounted) showSnack(context, e.message);
+      if (context.mounted) showToast(context, e.message);
     }
   }
 
@@ -120,8 +149,8 @@ Future<bool> _confirm(BuildContext context, String title, String body, String ac
         title: Text(title),
         content: Text(body),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
-          FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(action)),
+          TextButton(onPressed: () => Navigator.pop(context, false), child: Text('Cancel', style: FcType.body.tint(context.fc.textSecondary))),
+          TextButton(onPressed: () => Navigator.pop(context, true), child: Text(action, style: FcType.body.semibold.tint(action.startsWith('Delete') ? context.fc.loss : context.fc.accent))),
         ],
       ),
     ) ??

@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forkcast/app/providers.dart';
-import 'package:forkcast/core/format.dart';
+import 'package:forkcast/core/design/design.dart';
 import 'package:forkcast/data/db/database.dart';
 import 'package:forkcast/data/repos/log_repository.dart';
 import 'package:forkcast/domain/entities/enums.dart';
@@ -10,11 +10,7 @@ import 'package:forkcast/domain/nutrients/catalog.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Edit grams / meal / time of a logged entry, or delete it.
-Future<void> showEditEntrySheet(BuildContext context, WidgetRef ref, LogEntry e) => showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      builder: (_) => _EditEntry(entry: e),
-    );
+Future<void> showEditEntrySheet(BuildContext context, WidgetRef ref, LogEntry e) => showFcSheet<void>(context, builder: (_) => _EditEntry(entry: e));
 
 class _EditEntry extends ConsumerStatefulWidget {
   const _EditEntry({required this.entry});
@@ -55,21 +51,35 @@ class _EditEntryState extends ConsumerState<_EditEntry> {
 
   @override
   Widget build(BuildContext context) {
-    final t = Theme.of(context);
+    final c = context.fc;
     final e = widget.entry;
     final g = double.tryParse(_grams.text) ?? e.grams;
     final f = e.grams > 0 ? g / e.grams : 1;
-    return Padding(
-      padding: EdgeInsets.fromLTRB(24, 0, 24, 24 + MediaQuery.viewInsetsOf(context).bottom),
-      child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(e.name, style: t.textTheme.titleLarge, maxLines: 2, overflow: TextOverflow.ellipsis),
-        const SizedBox(height: 4),
-        Text('${Fmt.kcal(e.kcal * f)} · P ${((e.nutrients[NutrientKeys.protein] ?? 0) * f).round()} g', style: t.textTheme.bodyMedium?.copyWith(color: t.colorScheme.onSurfaceVariant)),
+    return SheetScaffold(
+      title: e.name,
+      footer: e.external
+          ? null
+          : Row(children: [
+              Expanded(child: FcButton.destructive(label: 'Delete', icon: FcIcons.delete, onPressed: _delete)),
+              Gap.h12,
+              Expanded(flex: 2, child: FcButton(label: 'Save', onPressed: _save)),
+            ]),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+          CountUp(e.kcal * f, style: FcType.title1.tint(c.textPrimary)),
+          Gap.h4,
+          Padding(padding: Insets.only(b: Space.x1), child: Text('kcal', style: FcType.subhead.tint(c.textSecondary))),
+          Gap.h16,
+          Padding(
+            padding: Insets.only(b: Space.x1),
+            child: Text('P ${((e.nutrients[NutrientKeys.protein] ?? 0) * f).round()} g', style: FcType.subhead.tabular.tint(c.protein)),
+          ),
+        ]),
         if (e.external) ...[
-          const SizedBox(height: 12),
-          const Text('Imported from Apple Health — edit it in the app that created it.'),
+          Gap.v12,
+          Text('Imported from Apple Health — edit it in the app that created it.', style: FcType.subhead.tint(c.textSecondary)),
         ] else ...[
-          const SizedBox(height: 16),
+          Gap.v16,
           Row(children: [
             Expanded(
               child: TextField(
@@ -79,29 +89,19 @@ class _EditEntryState extends ConsumerState<_EditEntry> {
                 onChanged: (_) => setState(() {}),
               ),
             ),
-            const SizedBox(width: 12),
-            OutlinedButton.icon(
+            Gap.h12,
+            FcButton.secondary(
+              expand: false,
+              icon: FcIcons.timer,
+              label: _time.format(context),
               onPressed: () async {
                 final tm = await showTimePicker(context: context, initialTime: _time);
                 if (tm != null) setState(() => _time = tm);
               },
-              icon: const Icon(Icons.schedule),
-              label: Text(_time.format(context)),
             ),
           ]),
-          const SizedBox(height: 12),
-          SegmentedButton<MealSlot>(
-            segments: [for (final s in MealSlot.values) ButtonSegment(value: s, label: Text(s.label, style: const TextStyle(fontSize: 12)))],
-            selected: {_slot},
-            showSelectedIcon: false,
-            onSelectionChanged: (s) => setState(() => _slot = s.first),
-          ),
-          const SizedBox(height: 16),
-          Row(children: [
-            Expanded(child: OutlinedButton.icon(onPressed: _delete, icon: const Icon(Icons.delete_outline), label: const Text('Delete'))),
-            const SizedBox(width: 12),
-            Expanded(child: FilledButton(onPressed: _save, child: const Text('Save'))),
-          ]),
+          Gap.v16,
+          FcSegmented<MealSlot>(values: MealSlot.values, selected: _slot, label: (s) => s.label, onChanged: (s) => setState(() => _slot = s)),
         ],
       ]),
     );
@@ -109,11 +109,7 @@ class _EditEntryState extends ConsumerState<_EditEntry> {
 }
 
 /// Calories (and optional macros) without a food: unknown micros stay null.
-Future<void> showQuickAddSheet(BuildContext context, WidgetRef ref, {MealSlot? slot, DateTime? day}) => showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      builder: (_) => _QuickAdd(slot: slot, day: day),
-    );
+Future<void> showQuickAddSheet(BuildContext context, WidgetRef ref, {MealSlot? slot, DateTime? day}) => showFcSheet<void>(context, builder: (_) => _QuickAdd(slot: slot, day: day));
 
 class _QuickAdd extends ConsumerStatefulWidget {
   const _QuickAdd({this.slot, this.day});
@@ -166,28 +162,21 @@ class _QuickAddState extends ConsumerState<_QuickAdd> {
 
   @override
   Widget build(BuildContext context) {
-    final t = Theme.of(context);
-    Widget field(TextEditingController c, String label, String suffix, {Key? key}) => Expanded(
-          child: TextField(key: key, controller: c, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(labelText: label, suffixText: suffix)),
+    Widget field(TextEditingController ctl, String label, String suffix, {Key? key}) => Expanded(
+          child: TextField(key: key, controller: ctl, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(labelText: label, suffixText: suffix)),
         );
-    return Padding(
-      padding: EdgeInsets.fromLTRB(24, 0, 24, 24 + MediaQuery.viewInsetsOf(context).bottom),
-      child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text('Quick add', style: t.textTheme.titleLarge),
-        const SizedBox(height: 12),
+    return SheetScaffold(
+      title: 'Quick add',
+      subtitle: 'Calories without a food. Micronutrients stay “unknown” (not zero).',
+      footer: FcButton(key: const Key('quick-save'), label: 'Add', onPressed: () => unawaited(_save())),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         TextField(controller: _name, decoration: const InputDecoration(labelText: 'What was it? (optional)')),
-        const SizedBox(height: 12),
+        Gap.v12,
         Row(children: [field(_kcal, 'Calories', 'kcal', key: const Key('quick-kcal'))]),
-        const SizedBox(height: 12),
-        Row(children: [field(_p, 'Protein', 'g'), const SizedBox(width: 8), field(_c, 'Carbs', 'g'), const SizedBox(width: 8), field(_f, 'Fat', 'g')]),
-        const SizedBox(height: 12),
-        Wrap(spacing: 8, children: [
-          for (final s in MealSlot.values) ChoiceChip(label: Text(s.label), selected: _slot == s, onSelected: (_) => setState(() => _slot = s)),
-        ]),
-        const SizedBox(height: 8),
-        Text('Micronutrients stay "unknown" (not zero) for quick adds.', style: t.textTheme.bodySmall?.copyWith(color: t.colorScheme.onSurfaceVariant)),
-        const SizedBox(height: 16),
-        SizedBox(width: double.infinity, child: FilledButton(key: const Key('quick-save'), onPressed: () => unawaited(_save()), child: const Text('Add'))),
+        Gap.v12,
+        Row(children: [field(_p, 'Protein', 'g'), Gap.h8, field(_c, 'Carbs', 'g'), Gap.h8, field(_f, 'Fat', 'g')]),
+        Gap.v16,
+        FcSegmented<MealSlot>(values: MealSlot.values, selected: _slot, label: (s) => s.label, onChanged: (s) => setState(() => _slot = s)),
       ]),
     );
   }

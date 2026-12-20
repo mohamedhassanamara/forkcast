@@ -3,8 +3,8 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forkcast/app/providers.dart';
+import 'package:forkcast/core/design/design.dart';
 import 'package:forkcast/core/format.dart';
-import 'package:forkcast/core/widgets/common.dart';
 import 'package:forkcast/domain/capture/food_json.dart';
 import 'package:forkcast/domain/entities/enums.dart';
 import 'package:forkcast/domain/nutrients/catalog.dart';
@@ -67,11 +67,11 @@ class _CustomFoodScreenState extends ConsumerState<CustomFoodScreen> {
     final name = _name.text.trim();
     final serving = double.tryParse(_serving.text.replaceAll(',', '.'));
     if (name.isEmpty || _num(NutrientKeys.energy) == null) {
-      showSnack(context, 'Name and calories are required.');
+      showToast(context, 'Name and calories are required.');
       return;
     }
     if (_perServing && (serving == null || serving <= 0)) {
-      showSnack(context, 'Enter the serving size in grams.');
+      showToast(context, 'Enter the serving size in grams.');
       return;
     }
     final raw = <String, double?>{for (final k in _values.keys) if (_values[k]!.text.trim().isNotEmpty) k: _num(k)};
@@ -88,15 +88,15 @@ class _CustomFoodScreenState extends ConsumerState<CustomFoodScreen> {
     if (!mounted) return;
     Navigator.pop(context);
     if (kcal > 15 && (atwater - kcal).abs() / kcal > 0.2) {
-      showSnack(context, 'Saved. Note: macros add up to ${atwater.round()} kcal per 100 g, not ${kcal.round()} — double-check the label.');
+      showToast(context, 'Saved. Note: macros add up to ${atwater.round()} kcal per 100 g, not ${kcal.round()} — double-check the label.');
     } else {
-      showSnack(context, 'Saved $name');
+      showToast(context, 'Saved $name');
     }
   }
 
   Future<void> _copyTemplate() async {
     await Clipboard.setData(ClipboardData(text: foodJsonTemplate));
-    if (mounted) showSnack(context, 'Template copied. Fill it in, or give it to an AI with a photo of the label.');
+    if (mounted) showToast(context, 'Template copied. Fill it in, or give it to an AI with a photo of the label.');
   }
 
   Future<void> _pasteJson() async {
@@ -106,7 +106,7 @@ class _CustomFoodScreenState extends ConsumerState<CustomFoodScreen> {
     try {
       food = parseFoodJson(text);
     } on FoodJsonException catch (e) {
-      showSnack(context, e.message);
+      showToast(context, e.message);
       return;
     }
     setState(() {
@@ -122,80 +122,117 @@ class _CustomFoodScreenState extends ConsumerState<CustomFoodScreen> {
       if (food.nutrients.keys.any((k) => !_main.contains(k))) _showMicros = true;
     });
     final n = food.nutrients.length;
-    showSnack(context, food.warnings.isNotEmpty ? food.warnings.first : 'Filled $n nutrient${n == 1 ? '' : 's'} from JSON. Check the values, then save.');
+    showToast(context, food.warnings.isNotEmpty ? food.warnings.first : 'Filled $n nutrient${n == 1 ? '' : 's'} from JSON. Check the values, then save.');
   }
 
   Widget _field(String key) {
+    final c = context.fc;
     final n = NutrientCatalog.byKey[key]!;
     return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
-      child: TextField(
-        key: Key('nutrient-$key'),
-        controller: _values[key],
-        keyboardType: const TextInputType.numberWithOptions(decimal: true),
-        decoration: InputDecoration(labelText: n.name, suffixText: n.unit.symbol, isDense: true),
-      ),
+      padding: Insets.fromLTRB(Space.x4, Space.x1, Space.x3, Space.x1),
+      child: Row(children: [
+        Expanded(child: Text(n.name, style: FcType.body.tint(c.textPrimary))),
+        SizedBox(
+          width: Space.x10 * 2 + Space.x5,
+          child: TextField(
+            key: Key('nutrient-$key'),
+            controller: _values[key],
+            textAlign: TextAlign.end,
+            style: FcType.body.tabular.tint(c.textPrimary),
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            decoration: const InputDecoration(hintText: '—', isDense: true, filled: false, border: InputBorder.none, enabledBorder: InputBorder.none, focusedBorder: InputBorder.none),
+            onChanged: key == NutrientKeys.energy ? (_) => setState(() {}) : null,
+          ),
+        ),
+        SizedBox(width: Space.x10, child: Text(n.unit.symbol, style: FcType.subhead.tint(c.textSecondary))),
+      ]),
+    );
+  }
+
+  Widget _group(List<Widget> rows, BuildContext context) {
+    final c = context.fc;
+    return DecoratedBox(
+      decoration: BoxDecoration(color: c.surface1, borderRadius: Radii.cardR, boxShadow: Elevation.soft(c.shadow)),
+      child: Column(children: [
+        for (var i = 0; i < rows.length; i++) ...[
+          if (i > 0) Padding(padding: Insets.only(l: Space.x4), child: Divider(height: Elevation.hairline, color: c.border)),
+          rows[i],
+        ],
+      ]),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final t = Theme.of(context);
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(widget.foodId == null ? 'Create food' : 'Edit food'),
-        actions: [TextButton(onPressed: _save, child: const Text('Save'))],
+    final c = context.fc;
+    final kcal = _num(NutrientKeys.energy);
+    return FcDetailPage(
+      title: widget.foodId == null ? 'Create food' : 'Edit food',
+      actions: [TextButton(onPressed: _save, child: Text('Save', style: FcType.headline.tint(c.accent)))],
+      bottomBar: StickyActionBar(
+        child: FcButton(
+          key: const Key('save-food'),
+          label: kcal == null ? 'Save food' : 'Save food · ${Fmt.kcal(kcal)} ${_perServing ? 'per serving' : 'per 100 g'}',
+          onPressed: _save,
+        ),
       ),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: Insets.screenList,
         children: [
-          SectionCard(
-            title: 'Fill from JSON',
-            icon: Icons.data_object,
+          Gap.v8,
+          FcCard(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Row(children: [
+                Icon(FcIcons.code, size: Sizes.icon, color: c.textSecondary),
+                Gap.h8,
+                Text('Fill from JSON', style: FcType.headline.tint(c.textPrimary)),
+              ]),
+              Gap.v4,
               Text(
                 'Copy the template, fill it in yourself or give it to an AI with a photo of the label, then paste the result.',
-                style: t.textTheme.bodySmall?.copyWith(color: t.colorScheme.onSurfaceVariant),
+                style: FcType.footnote.tint(c.textSecondary),
               ),
-              const SizedBox(height: 12),
-              Wrap(spacing: 8, runSpacing: 8, children: [
-                OutlinedButton.icon(key: const Key('food-json-copy'), onPressed: _copyTemplate, icon: const Icon(Icons.copy, size: 18), label: const Text('Copy template')),
-                FilledButton.tonalIcon(key: const Key('food-json-paste'), onPressed: _pasteJson, icon: const Icon(Icons.content_paste, size: 18), label: const Text('Paste JSON')),
+              Gap.v12,
+              Row(children: [
+                Expanded(child: FcButton.secondary(key: const Key('food-json-copy'), label: 'Copy template', onPressed: _copyTemplate)),
+                Gap.h8,
+                Expanded(child: FcButton.secondary(key: const Key('food-json-paste'), label: 'Paste JSON', onPressed: _pasteJson)),
               ]),
             ]),
           ),
-          const SizedBox(height: 16),
+          Gap.v24,
+          const SectionHeader('Details'),
           TextField(key: const Key('food-name'), controller: _name, decoration: const InputDecoration(labelText: 'Name')),
-          const SizedBox(height: 10),
+          Gap.v12,
           TextField(controller: _brand, decoration: const InputDecoration(labelText: 'Brand (optional)')),
-          const SizedBox(height: 10),
+          Gap.v12,
           TextField(
             controller: _serving,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             decoration: const InputDecoration(labelText: 'Serving size (optional)', suffixText: 'g'),
           ),
-          const SizedBox(height: 16),
-          SegmentedButton<bool>(
-            segments: const [ButtonSegment(value: false, label: Text('Per 100 g')), ButtonSegment(value: true, label: Text('Per serving'))],
-            selected: {_perServing},
-            onSelectionChanged: (s) => setState(() => _perServing = s.first),
+          Gap.v24,
+          SectionHeader('Nutrition', padding: Insets.only(b: Space.x2)),
+          FcSegmented<bool>(values: const [false, true], selected: _perServing, label: (v) => v ? 'Per serving' : 'Per 100 g', onChanged: (v) => setState(() => _perServing = v)),
+          Gap.v12,
+          _group([for (final k in _main) _field(k)], context),
+          Padding(
+            padding: Insets.fromLTRB(Space.x1, Space.x2, Space.x1, 0),
+            child: Text('Leave a field empty if the label doesn’t list it — empty means unknown, not zero.', style: FcType.footnote.tint(c.textTertiary)),
           ),
-          const SizedBox(height: 8),
-          Text('Leave a field empty if the label doesn’t list it — empty means unknown, not zero.', style: t.textTheme.bodySmall?.copyWith(color: t.colorScheme.onSurfaceVariant)),
-          const SizedBox(height: 12),
-          for (final k in _main) _field(k),
-          TextButton.icon(
-            onPressed: () => setState(() => _showMicros = !_showMicros),
-            icon: Icon(_showMicros ? Icons.expand_less : Icons.expand_more),
-            label: Text(_showMicros ? 'Hide vitamins & minerals' : 'Add vitamins & minerals'),
+          Gap.v16,
+          Align(
+            alignment: Alignment.centerLeft,
+            child: FcButton.tertiary(
+              label: _showMicros ? 'Hide vitamins & minerals' : 'Add vitamins & minerals',
+              icon: _showMicros ? FcIcons.remove : FcIcons.add,
+              onPressed: () => setState(() => _showMicros = !_showMicros),
+            ),
           ),
-          if (_showMicros)
-            for (final n in NutrientCatalog.all.where((n) => !_main.contains(n.key))) _field(n.key),
-          const SizedBox(height: 12),
-          if (_num(NutrientKeys.energy) != null)
-            Text('Preview: ${Fmt.kcal(_num(NutrientKeys.energy)!)} ${_perServing ? 'per serving' : 'per 100 g'}', style: t.textTheme.bodySmall),
-          const SizedBox(height: 16),
-          FilledButton(key: const Key('save-food'), onPressed: _save, child: const Text('Save food')),
+          if (_showMicros) ...[
+            Gap.v8,
+            _group([for (final n in NutrientCatalog.all.where((n) => !_main.contains(n.key))) _field(n.key)], context),
+          ],
         ],
       ),
     );

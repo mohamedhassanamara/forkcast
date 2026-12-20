@@ -74,7 +74,7 @@ void main() {
       await settle(tester);
       await tester.tap(find.text('OK').last);
       await settle(tester);
-      for (final name in ['3_activity', '4_goal', '5_health', '6_summary']) {
+      for (final name in ['3_activity', '4_goal', '5_health', '6_reminders', '7_summary']) {
         await tester.ensureVisible(next);
         await tester.tap(next);
         await settle(tester);
@@ -118,7 +118,7 @@ void main() {
     testWidgets('progress game settings $m', skip: skip, (tester) async {
       final s = await pumpShots(tester, data: ShotData.demo, brightness: mode);
       await s.tab(2);
-      await _scrollShots(s, '${m}_06_progress', pages: 3);
+      await _scrollShots(s, '${m}_06_progress');
       await s.push(const WeeklyReviewScreen());
       await _scrollShots(s, '${m}_06_weekly_review', pages: 2);
       await s.popAll();
@@ -179,7 +179,7 @@ void main() {
 
   testWidgets('large text', skip: skip, (tester) async {
     final s = await pumpShots(tester, data: ShotData.demo, textScale: 1.8);
-    await _scrollShots(s, 'xl_02_today', pages: 3);
+    await _scrollShots(s, 'xl_02_today');
     await s.tab(1);
     await s.shot('xl_03_log');
     await s.tab(3);
