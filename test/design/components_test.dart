@@ -50,6 +50,22 @@ void main() {
         expect(find.bySemanticsLabel('Edit'), findsOneWidget);
       });
 
+      testWidgets('Tappable rows are buttons; icon buttons read their label once', (tester) async {
+        final handle = tester.ensureSemantics();
+        await pump(
+          tester,
+          brightness: b,
+          Column(children: [
+            FcGroup(children: [FcRow(title: 'Profile', onTap: () {})]),
+            FcIconButton(icon: FcIcons.back, label: 'Back', onPressed: () {}),
+          ]),
+        );
+        expect(tester.getSemantics(find.byType(FcRow)), containsSemantics(isButton: true));
+        expect(find.bySemanticsLabel('Back'), findsOneWidget);
+        expect(find.bySemanticsLabel(RegExp(r'Back\s*Back')), findsNothing);
+        handle.dispose();
+      });
+
       testWidgets('MetricRing reports progress and fires once on crossing target', (tester) async {
         var hits = 0;
         Widget ring(double v) => MetricRing(value: v, target: 2000, onTargetHit: () => hits++, semanticLabel: '${v.round()} of 2000');

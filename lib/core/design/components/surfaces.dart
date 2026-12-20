@@ -66,11 +66,7 @@ class FcCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.fc;
     final box = DecoratedBox(
-      decoration: BoxDecoration(
-        color: color ?? c.surface1,
-        borderRadius: Radii.cardR,
-        boxShadow: Elevation.soft(c.shadow),
-      ),
+      decoration: BoxDecoration(color: color ?? c.surface1, borderRadius: Radii.cardR, boxShadow: Elevation.soft(c.shadow)),
       child: Padding(padding: padding, child: child),
     );
     if (onTap == null) return box;
@@ -88,47 +84,45 @@ class FcGroup extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.fc;
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      if (header != null)
-        Padding(
-          padding: Insets.only(l: Space.x4, b: Space.x2),
-          child: Semantics(header: true, child: Text(header!.toUpperCase(), style: FcType.footnote.tint(c.textSecondary))),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (header != null)
+          Padding(
+            padding: Insets.only(l: Space.x4, b: Space.x2),
+            child: Semantics(header: true, child: Text(header!.toUpperCase(), style: FcType.footnote.tint(c.textSecondary))),
+          ),
+        DecoratedBox(
+          decoration: BoxDecoration(color: c.surface1, borderRadius: Radii.cardR, boxShadow: Elevation.soft(c.shadow)),
+          child: ClipRRect(
+            borderRadius: Radii.cardR,
+            child: Column(
+              children: [
+                for (var i = 0; i < children.length; i++) ...[
+                  if (i > 0)
+                    Padding(
+                      padding: Insets.only(l: Space.x4 + Space.touch),
+                      child: Divider(height: Elevation.hairline, color: c.border),
+                    ),
+                  children[i],
+                ],
+              ],
+            ),
+          ),
         ),
-      DecoratedBox(
-        decoration: BoxDecoration(color: c.surface1, borderRadius: Radii.cardR, boxShadow: Elevation.soft(c.shadow)),
-        child: ClipRRect(
-          borderRadius: Radii.cardR,
-          child: Column(children: [
-            for (var i = 0; i < children.length; i++) ...[
-              if (i > 0) Padding(padding: Insets.only(l: Space.x4 + Space.touch), child: Divider(height: Elevation.hairline, color: c.border)),
-              children[i],
-            ],
-          ]),
-        ),
-      ),
-      if (footer != null)
-        Padding(
-          padding: Insets.only(l: Space.x4, r: Space.x4, t: Space.x2),
-          child: Text(footer!, style: FcType.footnote.tint(c.textSecondary)),
-        ),
-    ]);
+        if (footer != null)
+          Padding(
+            padding: Insets.only(l: Space.x4, r: Space.x4, t: Space.x2),
+            child: Text(footer!, style: FcType.footnote.tint(c.textSecondary)),
+          ),
+      ],
+    );
   }
 }
 
 /// Settings-style row: tinted icon tile, title, subtitle, trailing / chevron.
 class FcRow extends StatelessWidget {
-  const FcRow({
-    required this.title,
-    super.key,
-    this.icon,
-    this.iconColor,
-    this.subtitle,
-    this.trailing,
-    this.onTap,
-    this.chevron,
-    this.destructive = false,
-    this.value,
-  });
+  const FcRow({required this.title, super.key, this.icon, this.iconColor, this.subtitle, this.trailing, this.onTap, this.chevron, this.destructive = false, this.value});
   final String title;
   final IconData? icon;
   final Color? iconColor;
@@ -146,38 +140,44 @@ class FcRow extends StatelessWidget {
     final c = context.fc;
     final tint = destructive ? c.loss : iconColor ?? c.textSecondary;
     final showChevron = chevron ?? onTap != null;
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: Space.touch + Space.x2),
-          child: Padding(
-            padding: Insets.hv(Space.x4, Space.x3),
-            child: Row(children: [
-              if (icon != null) ...[
-                Container(
-                  width: Space.x8,
-                  height: Space.x8,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(color: c.soft(tint), borderRadius: Radii.chipR),
-                  child: Icon(icon, size: Sizes.iconSmall + 2, color: tint),
-                ),
-                Gap.h12,
-              ],
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                  Text(title, style: FcType.body.tint(destructive ? c.loss : c.textPrimary)),
-                  if (subtitle != null) ...[
-                    const SizedBox(height: Space.x1 / 2),
-                    Text(subtitle!, style: FcType.footnote.tint(c.textSecondary)),
+    return Semantics(
+      button: onTap != null,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: Space.touch + Space.x2),
+            child: Padding(
+              padding: Insets.hv(Space.x4, Space.x3),
+              child: Row(
+                children: [
+                  if (icon != null) ...[
+                    Container(
+                      width: Space.x8,
+                      height: Space.x8,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(color: c.soft(tint), borderRadius: Radii.chipR),
+                      child: Icon(icon, size: Sizes.iconSmall + 2, color: tint),
+                    ),
+                    Gap.h12,
                   ],
-                ]),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(title, style: FcType.body.tint(destructive ? c.loss : c.textPrimary)),
+                        if (subtitle != null) ...[const SizedBox(height: Space.x1 / 2), Text(subtitle!, style: FcType.footnote.tint(c.textSecondary))],
+                      ],
+                    ),
+                  ),
+                  if (value != null) ...[Gap.h8, Text(value!, style: FcType.body.tint(c.textSecondary))],
+                  if (trailing != null) ...[Gap.h8, trailing!],
+                  if (showChevron) ...[Gap.h4, Icon(FcIcons.chevron, size: Sizes.iconSmall, color: c.textTertiary)],
+                ],
               ),
-              if (value != null) ...[Gap.h8, Text(value!, style: FcType.body.tint(c.textSecondary))],
-              if (trailing != null) ...[Gap.h8, trailing!],
-              if (showChevron) ...[Gap.h4, Icon(FcIcons.chevron, size: Sizes.iconSmall, color: c.textTertiary)],
-            ]),
+            ),
           ),
         ),
       ),
