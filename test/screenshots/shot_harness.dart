@@ -48,24 +48,13 @@ Future<void> loadShotFonts() async {
   }
 
   const sf = '/System/Library/Fonts/SFNS.ttf';
-  for (final fam in ['CupertinoSystemText', 'CupertinoSystemDisplay', '.SF UI Text', '.SF UI Display', '.SF Pro Text', '.SF Pro Display', 'Roboto', '.AppleSystemUIFont', 'SF Pro']) {
+  for (final fam in ['CupertinoSystemText', 'CupertinoSystemDisplay', '.SF UI Text', '.SF UI Display', '.SF Pro Text', '.SF Pro Display', 'Roboto', '.AppleSystemUIFont', 'SF Pro', 'FlutterTest', 'Ahem']) {
     await load(fam, [sf]);
   }
   final flutterRoot = Platform.environment['FLUTTER_ROOT'] ?? '${Platform.environment['HOME']}/develop/flutter';
   await load('MaterialIcons', ['$flutterRoot/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf']);
-  final pub = '${Platform.environment['HOME']}/.pub-cache/hosted/pub.dev';
-  final phosphor = Directory(pub).listSync().whereType<Directory>().where((d) => d.path.contains('phosphor_flutter-')).toList();
-  if (phosphor.isNotEmpty) {
-    final base = '${phosphor.last.path}/lib/fonts';
-    for (final (fam, file) in [
-      ('PhosphorRegular', 'Phosphor.ttf'),
-      ('PhosphorBold', 'Phosphor-Bold.ttf'),
-      ('PhosphorFill', 'Phosphor-Fill.ttf'),
-      ('PhosphorLight', 'Phosphor-Light.ttf'),
-      ('PhosphorDuotone', 'Phosphor-Duotone.ttf'),
-    ]) {
-      await load('packages/phosphor_flutter/$fam', ['$base/$file']);
-    }
+  for (final style in ['Regular', 'Fill', 'Bold']) {
+    await load('Phosphor$style', ['assets/fonts/Phosphor-$style.ttf']);
   }
 }
 

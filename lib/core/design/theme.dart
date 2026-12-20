@@ -55,7 +55,7 @@ abstract final class FcTheme {
       labelLarge: FcType.subhead.semibold,
       labelMedium: FcType.footnote,
       labelSmall: FcType.caption,
-    ).apply(bodyColor: c.textPrimary, displayColor: c.textPrimary);
+    ).apply(bodyColor: c.textPrimary, displayColor: c.textPrimary, fontFamily: FcType.systemFamily);
 
     final base = ThemeData(colorScheme: scheme, useMaterial3: true, brightness: c.brightness, platform: TargetPlatform.iOS);
     return base.copyWith(

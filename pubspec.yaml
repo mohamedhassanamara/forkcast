@@ -25,7 +25,6 @@ dependencies:
   meta: ^1.19.0
   path: ^1.9.1
   path_provider: ^2.1.7
-  phosphor_flutter: ^2.1.0
   share_plus: ^13.3.1
   timezone: ^0.11.2
   uuid: ^4.7.0
@@ -45,3 +44,15 @@ flutter:
     - assets/db/foods.json
     - assets/db/dri.json
     - assets/db/SOURCES.md
+  # Phosphor icons (MIT): the app's single icon set. Icon fonts only — body
+  # text uses the platform's SF Pro.
+  fonts:
+    - family: PhosphorRegular
+      fonts:
+        - asset: assets/fonts/Phosphor-Regular.ttf
+    - family: PhosphorFill
+      fonts:
+        - asset: assets/fonts/Phosphor-Fill.ttf
+    - family: PhosphorBold
+      fonts:
+        - asset: assets/fonts/Phosphor-Bold.ttf
