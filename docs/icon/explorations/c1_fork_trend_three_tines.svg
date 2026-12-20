@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <!-- Forkcast app icon. A fork whose three tines rise like a trend line. -->
+  <defs>
+    <linearGradient id="ember" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FF8A4C"/>
+      <stop offset="1" stop-color="#D9381E"/>
+    </linearGradient>
+    <radialGradient id="sheen" cx="0.3" cy="0.2" r="0.9">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.16"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1024" height="1024" fill="url(#ember)"/>
+  <rect width="1024" height="1024" fill="url(#sheen)"/>
+  <g transform="translate(0 -18)" fill="none" stroke="#FFF8F0" stroke-width="80" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M372 440 V560 Q372 640 512 640 Q652 640 652 560 V260"/>
+    <path d="M512 350 V800"/>
+  </g>
+</svg>

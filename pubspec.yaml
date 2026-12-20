@@ -8,11 +8,14 @@ environment:
 
 dependencies:
   collection: ^1.19.1
+  cupertino_ui: ^1.1.8
   drift: ^2.36.0
   drift_flutter: ^0.3.1
   file_picker: ^13.6.3
   fl_chart: ^1.3.2
   flutter:
+    sdk: flutter
+  flutter_localizations:
     sdk: flutter
   flutter_local_notifications: ^23.2.0
   flutter_riverpod: ^3.5.0
@@ -30,6 +33,8 @@ dependencies:
 dev_dependencies:
   flutter_test:
     sdk: flutter
+  integration_test:
+    sdk: flutter
   flutter_lints: ^6.0.0
   drift_dev: ^2.36.0
   build_runner: ^2.17.2
@@ -38,7 +43,20 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  generate: true
   assets:
     - assets/db/foods.json
     - assets/db/dri.json
     - assets/db/SOURCES.md
+  # Phosphor icons (MIT): the app's single icon set. Icon fonts only — body
+  # text uses the platform's SF Pro.
+  fonts:
+    - family: PhosphorRegular
+      fonts:
+        - asset: assets/fonts/Phosphor-Regular.ttf
+    - family: PhosphorFill
+      fonts:
+        - asset: assets/fonts/Phosphor-Fill.ttf
+    - family: PhosphorBold
+      fonts:
+        - asset: assets/fonts/Phosphor-Bold.ttf

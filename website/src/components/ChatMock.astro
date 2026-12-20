@@ -1,0 +1,28 @@
+---
+/** Step 1 of the capture explainer: an AI chat reply carrying a capture JSON (HTML/CSS, not a screenshot). */
+interface Props {
+  /** The copy inside the decorative sticky phone must not be focusable. */
+  decorative?: boolean;
+}
+const { decorative = false } = Astro.props;
+---
+
+<div class="mock mock--chat">
+  <div class="chat">
+    <p class="chat__bubble chat__bubble--me">Lunch: grilled chicken, rice and a salad. Forkcast format, please.</p>
+    <div class="chat__bubble chat__bubble--ai">
+      <span class="chat__who">AI assistant</span>
+      <pre class="json" tabindex={decorative ? undefined : 0} aria-label={decorative ? undefined : 'Example JSON reply'}><code>{`{"schema": "forkcast.capture.v1",
+ "meal": "lunch",
+ "items": [{
+   "name": "Chicken breast, grilled",
+   "grams": 150,
+   "confidence": 0.8,
+   "assumptions": "no skin, light oil",
+   "nutrients": {
+     "energy_kcal": 248,
+     "protein_g": 46.5, …}
+ }, …]}`}</code></pre>
+    </div>
+  </div>
+</div>

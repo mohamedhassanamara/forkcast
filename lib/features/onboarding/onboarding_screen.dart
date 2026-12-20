@@ -3,14 +3,14 @@ import 'dart:async';
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forkcast/app/providers.dart';
+import 'package:forkcast/core/design/design.dart';
 import 'package:forkcast/core/format.dart';
-import 'package:forkcast/core/theme.dart';
-import 'package:forkcast/core/widgets/common.dart';
 import 'package:forkcast/data/db/database.dart';
 import 'package:forkcast/domain/engine/targets.dart';
 import 'package:forkcast/domain/engine/tdee.dart';
 import 'package:forkcast/domain/entities/enums.dart';
 import 'package:forkcast/domain/nutrients/dri.dart';
+import 'package:forkcast/features/tour/tour_prefs.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -24,7 +24,9 @@ class OnboardingScreen extends ConsumerStatefulWidget {
 class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   final _page = PageController();
   int _step = 0;
-  static const _steps = 6;
+  static const _steps = 7;
+  static const _bodyStep = 1;
+  static const _lastStep = _steps - 1;
 
   final _name = TextEditingController();
   final _height = TextEditingController();
@@ -37,6 +39,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   GoalType _goal = GoalType.lose;
   double _rate = 0.5;
   bool _health = false;
+  bool? _reminders;
   bool _saving = false;
 
   @override
@@ -76,7 +79,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   }
 
   bool get _canContinue => switch (_step) {
-        1 => _bodyError == null,
+        _bodyStep => _bodyError == null,
         _ => true,
       };
 
@@ -99,11 +102,19 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     ));
   }
 
+  void _go(int step) {
+    setState(() => _step = step);
+    if (Motion.reduced(context)) {
+      _page.jumpToPage(step);
+    } else {
+      _page.animateToPage(step, duration: Motion.slow, curve: Motion.emphasized);
+    }
+  }
+
   void _next() {
     FocusScope.of(context).unfocus();
-    if (_step < _steps - 1) {
-      setState(() => _step++);
-      _page.animateToPage(_step, duration: const Duration(milliseconds: 320), curve: Curves.easeOutCubic);
+    if (_step < _lastStep) {
+      _go(_step + 1);
     } else {
       unawaited(_finish());
     }
@@ -111,13 +122,14 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
   void _back() {
     if (_step == 0) return;
-    setState(() => _step--);
-    _page.animateToPage(_step, duration: const Duration(milliseconds: 320), curve: Curves.easeOutCubic);
+    _go(_step - 1);
   }
 
   Future<void> _finish() async {
     setState(() => _saving = true);
+    Haptics.success();
     final now = ref.read(clockProvider)();
+    await ref.read(tourPrefsProvider.notifier).offerAfterOnboarding();
     await ref.read(profileRepoProvider).save(UserProfilesCompanion.insert(
           displayName: Value(_name.text.trim()),
           sex: _sex.name,
@@ -138,16 +150,32 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final t = Theme.of(context);
+    final c = context.fc;
     return Scaffold(
+      backgroundColor: c.bg,
       body: SafeArea(
         child: Column(children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+            padding: Insets.fromLTRB(Space.x2, Space.x2, Space.x2, 0),
             child: Row(children: [
-              if (_step > 0) IconButton(tooltip: 'Back', onPressed: _back, icon: const Icon(Icons.arrow_back)) else const SizedBox(width: 48),
-              Expanded(child: ThinBar(value: (_step + 1) / _steps, height: 6)),
-              const SizedBox(width: 48),
+              SizedBox(
+                width: Space.touch,
+                child: AnimatedOpacity(
+                  opacity: _step > 0 ? 1 : 0,
+                  duration: Motion.fast,
+                  child: FcIconButton(icon: FcIcons.back, label: 'Back', onPressed: _step > 0 ? _back : null),
+                ),
+              ),
+              Gap.h8,
+              Expanded(
+                child: Semantics(
+                  label: 'Step ${_step + 1} of $_steps',
+                  excludeSemantics: true,
+                  child: FcProgressBar(value: (_step + 1) / _steps, height: Space.x1, color: c.textPrimary),
+                ),
+              ),
+              Gap.h8,
+              const SizedBox(width: Space.touch),
             ]),
           ),
           Expanded(
@@ -155,24 +183,23 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               controller: _page,
               physics: const NeverScrollableScrollPhysics(),
               children: [
-                _welcome(t),
-                _body(t),
-                _activityPage(t),
-                _goalPage(t),
-                _connect(t),
-                _summary(t),
+                _welcome(c),
+                _body(c),
+                _activityPage(c),
+                _goalPage(c),
+                _healthPage(c),
+                _remindersPage(c),
+                _summary(c),
               ],
             ),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
-            child: SizedBox(
-              width: double.infinity,
-              child: FilledButton(
-                key: const Key('onb-next'),
-                onPressed: _canContinue && !_saving ? _next : null,
-                child: Text(switch (_step) { 0 => 'Get started', 5 => 'Start tracking', _ => 'Continue' }),
-              ),
+            padding: Insets.fromLTRB(Space.screen, Space.x2, Space.screen, Space.x4),
+            child: FcButton(
+              key: const Key('onb-next'),
+              label: switch (_step) { 0 => 'Get started', _lastStep => 'Start tracking', _ => 'Continue' },
+              loading: _saving,
+              onPressed: _canContinue && !_saving ? _next : null,
             ),
           ),
         ]),
@@ -180,49 +207,64 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     );
   }
 
-  Widget _pad(List<Widget> children) => ListView(padding: const EdgeInsets.fromLTRB(24, 24, 24, 24), children: children);
+  Widget _pad(List<Widget> children) => ListView(padding: Insets.fromLTRB(Space.screen, Space.x8, Space.screen, Space.x6), children: children);
 
-  Widget _title(ThemeData t, String title, String sub) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(title, style: t.textTheme.headlineMedium),
-        const SizedBox(height: 8),
-        Text(sub, style: t.textTheme.bodyLarge?.copyWith(color: t.colorScheme.onSurfaceVariant)),
-        const SizedBox(height: 24),
+  Widget _title(ForkcastColors c, String title, String sub) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Semantics(header: true, child: Text(title, style: FcType.displaySmall.tint(c.textPrimary))),
+        Gap.v8,
+        Text(sub, style: FcType.body.tint(c.textSecondary)),
+        Gap.v32,
       ]);
 
-  Widget _welcome(ThemeData t) => _pad([
-        const SizedBox(height: 24),
-        const EmptyState(art: EmptyArt.plate, title: '', message: ''),
-        Text('Forkcast', style: t.textTheme.displaySmall?.copyWith(fontWeight: FontWeight.w900, color: t.colorScheme.primary)),
-        const SizedBox(height: 12),
-        Text('Track food in seconds, see every vitamin and mineral, and let an adaptive engine learn what your body actually burns.', style: t.textTheme.titleMedium),
-        const SizedBox(height: 20),
+  Widget _label(ForkcastColors c, String text) => Padding(
+        padding: Insets.only(b: Space.x2, l: Space.x1),
+        child: Text(text, style: FcType.footnote.semibold.tint(c.textSecondary)),
+      );
+
+  Widget _welcome(ForkcastColors c) => _pad([
+        Gap.v24,
+        const Center(child: _AppMark(size: Space.x10 * 3)),
+        Gap.v40,
+        Text('Forkcast', style: FcType.display.tint(c.textPrimary)),
+        Gap.v12,
+        Text('Track food in seconds, see every vitamin and mineral, and let an adaptive engine learn what your body actually burns.', style: FcType.body.tint(c.textSecondary)),
+        Gap.v32,
         for (final (icon, text) in [
-          (Icons.content_paste_go, 'Snap or describe a meal in any AI assistant, paste the result here.'),
-          (Icons.verified_outlined, '369 verified foods with full micronutrients (USDA).'),
-          (Icons.insights, 'Targets adjust weekly from your real trend — no guesswork.'),
-          (Icons.emoji_events_outlined, 'Win your days, climb ranks, beat the Plateau Boss.'),
+          (FcIcons.paste, 'Describe a meal to any AI assistant, paste the result here.'),
+          (FcIcons.verified, '369 verified foods with full micronutrients.'),
+          (FcIcons.progress, 'Targets adjust weekly from your real trend.'),
+          (FcIcons.game, 'Win your days, climb ranks, beat the Plateau Boss.'),
         ])
           Padding(
-            padding: const EdgeInsets.only(bottom: 12),
-            child: Row(children: [Icon(icon, color: t.colorScheme.primary), const SizedBox(width: 12), Expanded(child: Text(text))]),
+            padding: Insets.only(b: Space.x4),
+            child: Row(children: [
+              Container(
+                width: Space.x8 + Space.x1,
+                height: Space.x8 + Space.x1,
+                decoration: BoxDecoration(color: c.surface2, borderRadius: Radii.chipR),
+                child: Icon(icon, size: Sizes.iconSmall + 2, color: c.textPrimary),
+              ),
+              Gap.h12,
+              Expanded(child: Text(text, style: FcType.subhead.tint(c.textPrimary))),
+            ]),
           ),
       ]);
 
-  Widget _body(ThemeData t) => _pad([
-        _title(t, 'About you', 'Used for your starting estimate and nutrient targets. Stays on this device.'),
-        TextField(key: const Key('onb-name'), controller: _name, decoration: const InputDecoration(labelText: 'First name (optional)')),
-        const SizedBox(height: 16),
-        Text('Sex (for energy and nutrient reference values)', style: t.textTheme.labelLarge),
-        const SizedBox(height: 8),
-        SegmentedButton<Sex>(
-          segments: const [ButtonSegment(value: Sex.female, label: Text('Female')), ButtonSegment(value: Sex.male, label: Text('Male'))],
-          selected: {_sex},
-          onSelectionChanged: (s) => setState(() => _sex = s.first),
-        ),
-        const SizedBox(height: 16),
-        OutlinedButton.icon(
+  Widget _body(ForkcastColors c) => _pad([
+        _title(c, 'About you', 'Used for your starting estimate and nutrient targets. Stays on this device.'),
+        _label(c, 'First name (optional)'),
+        TextField(key: const Key('onb-name'), controller: _name, textCapitalization: TextCapitalization.words, decoration: const InputDecoration(hintText: 'Alex')),
+        Gap.v20,
+        _label(c, 'Sex, for energy and nutrient reference values'),
+        FcSegmented<Sex>(values: const [Sex.female, Sex.male], selected: _sex, label: (s) => s == Sex.female ? 'Female' : 'Male', onChanged: (s) => setState(() => _sex = s)),
+        Gap.v20,
+        _label(c, 'Birth date'),
+        _FieldButton(
           key: const Key('onb-birth'),
-          onPressed: () async {
+          icon: FcIcons.calendar,
+          text: _birth == null ? 'Choose date' : DateFormat.yMMMd().format(_birth!),
+          placeholder: _birth == null,
+          onTap: () async {
             final d = await showDatePicker(
               context: context,
               initialDate: _birth ?? DateTime(DateTime.now().year - 30),
@@ -232,76 +274,154 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             );
             if (d != null) setState(() => _birth = d);
           },
-          icon: const Icon(Icons.cake_outlined),
-          label: Text(_birth == null ? 'Birth date' : DateFormat.yMMMd().format(_birth!)),
         ),
-        const SizedBox(height: 16),
-        Row(children: [
-          Expanded(child: TextField(key: const Key('onb-height'), controller: _height, keyboardType: TextInputType.number, decoration: InputDecoration(labelText: 'Height', suffixText: _imperial ? 'in' : 'cm'), onChanged: (_) => setState(() {}))),
-          const SizedBox(width: 12),
-          Expanded(child: TextField(key: const Key('onb-weight'), controller: _weight, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(labelText: 'Weight', suffixText: _imperial ? 'lb' : 'kg'), onChanged: (_) => setState(() {}))),
+        Gap.v20,
+        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              _label(c, 'Height'),
+              TextField(
+                key: const Key('onb-height'),
+                controller: _height,
+                keyboardType: TextInputType.number,
+                style: FcType.body.tabular,
+                decoration: InputDecoration(hintText: _imperial ? '70' : '178', suffixText: _imperial ? 'in' : 'cm'),
+                onChanged: (_) => setState(() {}),
+              ),
+            ]),
+          ),
+          Gap.h12,
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              _label(c, 'Weight'),
+              TextField(
+                key: const Key('onb-weight'),
+                controller: _weight,
+                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                style: FcType.body.tabular,
+                decoration: InputDecoration(hintText: _imperial ? '180' : '80', suffixText: _imperial ? 'lb' : 'kg'),
+                onChanged: (_) => setState(() {}),
+              ),
+            ]),
+          ),
         ]),
-        SwitchListTile(contentPadding: EdgeInsets.zero, title: const Text('Use lb / inches'), value: _imperial, onChanged: (v) => setState(() => _imperial = v)),
-        if (_bodyError != null && (_height.text.isNotEmpty || _weight.text.isNotEmpty))
-          Text(_bodyError!, style: t.textTheme.bodySmall?.copyWith(color: t.colorScheme.error)),
+        Gap.v12,
+        Row(children: [
+          Expanded(child: Text('Use lb and inches', style: FcType.body.tint(c.textPrimary))),
+          Switch(value: _imperial, onChanged: (v) => setState(() => _imperial = v)),
+        ]),
+        if (_bodyError != null && (_height.text.isNotEmpty || _weight.text.isNotEmpty)) ...[
+          Gap.v8,
+          Text(_bodyError!, style: FcType.footnote.tint(c.textSecondary)),
+        ],
       ]);
 
-  Widget _activityPage(ThemeData t) => _pad([
-        _title(t, 'Usual activity', 'Only a starting point — Forkcast learns your real expenditure within 2–3 weeks.'),
+  Widget _activityPage(ForkcastColors c) => _pad([
+        _title(c, 'Usual activity', 'Only a starting point. Forkcast learns your real expenditure within 2–3 weeks.'),
         for (final a in ActivityLevel.values)
           Padding(
-            padding: const EdgeInsets.only(bottom: 8),
+            padding: Insets.only(b: Space.x2),
             child: _Choice(selected: _activity == a, title: a.label, subtitle: a.description, onTap: () => setState(() => _activity = a)),
           ),
       ]);
 
-  Widget _goalPage(ThemeData t) {
+  Widget _goalPage(ForkcastColors c) {
     final maxRate = _goal == GoalType.gain ? 0.5 : 1.0;
     final p = _preview;
     return _pad([
-      _title(t, 'Your goal', 'Pick a pace you can live with. Slower is easier to sustain.'),
-      SegmentedButton<GoalType>(
-        segments: const [ButtonSegment(value: GoalType.lose, label: Text('Lose')), ButtonSegment(value: GoalType.maintain, label: Text('Maintain')), ButtonSegment(value: GoalType.gain, label: Text('Gain'))],
-        selected: {_goal},
-        onSelectionChanged: (s) => setState(() {
-          _goal = s.first;
+      _title(c, 'Your goal', 'Pick a pace you can live with. Slower is easier to sustain.'),
+      FcSegmented<GoalType>(
+        values: GoalType.values,
+        selected: _goal,
+        label: (g) => g.label,
+        onChanged: (g) => setState(() {
+          _goal = g;
           _rate = _rate.clamp(0.1, _goal == GoalType.gain ? 0.5 : 1.0);
           if (_goal == GoalType.gain && _rate > 0.25) _rate = 0.25;
         }),
       ),
       if (_goal != GoalType.maintain) ...[
-        const SizedBox(height: 20),
-        Text('${Fmt.weight(_rate, imperial: _imperial, digits: 2)} per week', style: t.textTheme.titleLarge),
-        Slider(value: _rate.clamp(0.1, maxRate), min: 0.1, max: maxRate, divisions: ((maxRate - 0.1) / 0.05).round(), onChanged: (v) => setState(() => _rate = v)),
-        TextField(controller: _goalWeight, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(labelText: 'Goal weight (optional)', suffixText: _imperial ? 'lb' : 'kg'), onChanged: (_) => setState(() {})),
+        Gap.v32,
+        Text.rich(TextSpan(children: [
+          TextSpan(text: Fmt.weight(_rate, imperial: _imperial, digits: 2), style: FcType.display.tint(c.textPrimary)),
+          TextSpan(text: '  per week', style: FcType.body.tint(c.textSecondary)),
+        ])),
+        Gap.v8,
+        Slider(
+          value: _rate.clamp(0.1, maxRate),
+          min: 0.1,
+          max: maxRate,
+          divisions: ((maxRate - 0.1) / 0.05).round(),
+          onChanged: (v) {
+            if ((v - _rate).abs() > 0.001) Haptics.tap();
+            setState(() => _rate = v);
+          },
+        ),
+        Gap.v12,
+        _label(c, 'Goal weight (optional)'),
+        TextField(
+          controller: _goalWeight,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          style: FcType.body.tabular,
+          decoration: InputDecoration(hintText: 'Leave empty to decide later', suffixText: _imperial ? 'lb' : 'kg'),
+          onChanged: (_) => setState(() {}),
+        ),
       ],
       if (p != null) ...[
-        const SizedBox(height: 20),
-        SectionCard(
+        Gap.v24,
+        FcCard(
+          padding: Insets.cardLoose,
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text('Starting target', style: t.textTheme.labelLarge),
-            Text(Fmt.kcal(p.kcal), style: t.textTheme.headlineSmall?.copyWith(color: t.colorScheme.primary)),
-            Text('Protein ${p.proteinG.round()} g · fat ${p.fatG.round()} g · carbs ${p.carbsG.round()} g · fiber ${p.fiberG.round()} g', style: t.textTheme.bodySmall),
-            if (p.effectiveRateKgWeek.abs() + 0.001 < _rate && _goal != GoalType.maintain)
-              Padding(
-                padding: const EdgeInsets.only(top: 8),
-                child: Text('Capped at ${Fmt.weight(p.effectiveRateKgWeek.abs(), imperial: _imperial, digits: 2)}/week to stay safe.', style: t.textTheme.bodySmall?.copyWith(color: FcColors.gold)),
-              ),
-            for (final n in p.notes) Text(n, style: t.textTheme.bodySmall),
+            Text('Starting target', style: FcType.footnote.semibold.tint(c.textSecondary)),
+            Gap.v4,
+            Text.rich(TextSpan(children: [
+              TextSpan(text: Fmt.number(p.kcal), style: FcType.displaySmall.tint(c.textPrimary)),
+              TextSpan(text: ' kcal', style: FcType.body.tint(c.textSecondary)),
+            ])),
+            Gap.v16,
+            Row(children: [
+              Expanded(child: _MacroMini(label: 'Protein', grams: p.proteinG, color: c.protein)),
+              Expanded(child: _MacroMini(label: 'Carbs', grams: p.carbsG, color: c.carbs)),
+              Expanded(child: _MacroMini(label: 'Fat', grams: p.fatG, color: c.fat)),
+              Expanded(child: _MacroMini(label: 'Fiber', grams: p.fiberG, color: c.fiber)),
+            ]),
+            if (p.effectiveRateKgWeek.abs() + 0.001 < _rate && _goal != GoalType.maintain) ...[
+              Gap.v16,
+              WarningChip('Capped at ${Fmt.weight(p.effectiveRateKgWeek.abs(), imperial: _imperial, digits: 2)}/week to stay safe.'),
+            ],
+            for (final n in p.notes) ...[Gap.v8, Text(n, style: FcType.footnote.tint(c.textSecondary))],
           ]),
         ),
       ],
     ]);
   }
 
-  Widget _connect(ThemeData t) => _pad([
-        _title(t, 'Connect & remind', 'Both optional — you can change them any time in Settings.'),
-        _Choice(
-          selected: _health,
-          title: 'Apple Health',
-          subtitle: 'Read steps, weight, sleep, heart rate and workouts. Write meals and weigh-ins.',
-          icon: Icons.favorite_outline,
-          onTap: () async {
+  Widget _healthPage(ForkcastColors c) => _pad([
+        _title(c, 'Apple Health', 'Optional. Better estimates from what your iPhone already knows. Everything stays on this device.'),
+        FcCard(
+          padding: Insets.cardLoose,
+          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            const Expanded(
+              child: _FlowColumn(
+                title: 'Forkcast reads',
+                items: [(FcIcons.scale, 'Weight'), (FcIcons.steps, 'Steps'), (FcIcons.moon, 'Sleep'), (FcIcons.heartbeat, 'Heart rate'), (FcIcons.workout, 'Workouts')],
+              ),
+            ),
+            Container(width: Elevation.hairline, height: Space.x10 * 5, color: c.border),
+            Gap.h16,
+            const Expanded(
+              child: _FlowColumn(
+                title: 'Forkcast writes',
+                items: [(FcIcons.meal, 'Meals and nutrition'), (FcIcons.scale, 'Weigh-ins'), (FcIcons.drop, 'Water from drinks')],
+              ),
+            ),
+          ]),
+        ),
+        Gap.v24,
+        FcButton.secondary(
+          label: _health ? 'Connected' : 'Connect Apple Health',
+          icon: _health ? FcIcons.check : FcIcons.health,
+          onPressed: () async {
             if (!_health) {
               final gw = ref.read(healthGatewayProvider);
               if (await gw.isAvailable()) await gw.requestPermissions();
@@ -309,84 +429,264 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             setState(() => _health = !_health);
           },
         ),
-        const SizedBox(height: 12),
-        _Choice(
-          selected: false,
-          title: 'Smart reminders',
-          subtitle: 'Gentle nudges around your routine. Quiet hours respected; ignored reminders back off automatically.',
-          icon: Icons.notifications_none,
-          onTap: () async {
+        Gap.v12,
+        Text(_health ? 'Tap again to skip Health for now.' : 'You can connect later in Settings.', textAlign: TextAlign.center, style: FcType.footnote.tint(c.textTertiary)),
+      ]);
+
+  Widget _remindersPage(ForkcastColors c) => _pad([
+        _title(c, 'Smart reminders', 'Gentle nudges around your routine. Quiet hours respected; ignored reminders back off on their own.'),
+        const _NotificationPreview(title: 'Lunch?', body: 'Log it now while it’s fresh. One paste is enough.'),
+        Gap.v8,
+        const _NotificationPreview(title: '15-minute walk', body: 'A short walk after dinner blunts the blood-sugar spike. +40 XP'),
+        Gap.v24,
+        FcButton.secondary(
+          label: _reminders == true ? 'Reminders on' : 'Turn on reminders',
+          icon: _reminders == true ? FcIcons.check : FcIcons.bell,
+          onPressed: () async {
             final ok = await ref.read(notificationSchedulerProvider).requestPermission();
-            if (mounted) showSnack(context, ok ? 'Reminders on' : 'You can enable reminders later in iOS Settings.');
+            if (!mounted) return;
+            setState(() => _reminders = ok);
+            showToast(context, ok ? 'Reminders on' : 'You can enable reminders later in iOS Settings.');
           },
         ),
       ]);
 
-  Widget _summary(ThemeData t) {
+  Widget _summary(ForkcastColors c) {
     final p = _preview;
     return _pad([
-      _title(t, 'You’re set', 'Here’s how Forkcast will work with you.'),
-      if (p != null)
-        SectionCard(
-          child: Row(children: [
-            Expanded(child: StatTile(label: 'Daily target', value: Fmt.number(p.kcal), sub: 'kcal')),
-            Expanded(child: StatTile(label: 'Protein', value: '${p.proteinG.round()} g')),
-            Expanded(child: StatTile(label: 'Fiber', value: '${p.fiberG.round()} g')),
-          ]),
+      if (p != null) ...[
+        Center(
+          child: _step == _lastStep
+              ? MetricRing(
+                  value: p.kcal,
+                  target: p.kcal,
+                  size: Sizes.ring - Space.x8,
+                  semanticLabel: 'Daily target ${p.kcal.round()} calories',
+                  center: Column(mainAxisSize: MainAxisSize.min, children: [
+                    CountUp(p.kcal, style: FcType.display.tint(c.textPrimary)),
+                    Text('kcal a day', style: FcType.footnote.tint(c.textSecondary)),
+                  ]),
+                )
+              : const SizedBox.square(dimension: Sizes.ring - Space.x8),
         ),
-      const SizedBox(height: 16),
+        Gap.v32,
+      ],
+      Semantics(header: true, child: Text('Your first match starts today', style: FcType.title1.tint(c.textPrimary), textAlign: TextAlign.center)),
+      Gap.v8,
+      Text('You’re set. Here’s how Forkcast works with you.', style: FcType.body.tint(c.textSecondary), textAlign: TextAlign.center),
+      if (p != null) ...[
+        Gap.v24,
+        Row(children: [
+          Expanded(child: _MacroMini(label: 'Protein', grams: p.proteinG, color: c.protein)),
+          Expanded(child: _MacroMini(label: 'Fiber', grams: p.fiberG, color: c.fiber)),
+          Expanded(child: _MacroMini(label: 'Fat', grams: p.fatG, color: c.fat)),
+        ]),
+      ],
+      Gap.v32,
       for (final (n, text) in [
-        ('1', 'Log what you eat — search, quick add, or paste an AI capture.'),
+        ('1', 'Log what you eat: search, quick add, or paste an AI capture.'),
         ('2', 'Weigh in a few mornings a week. Single readings never change your plan.'),
         ('3', 'Close each day to score it: Win, Draw or Loss.'),
-        ('4', 'Every week on check-in day the engine adjusts your target from your real trend.'),
+        ('4', 'On check-in day the engine adjusts your target from your real trend.'),
       ])
         Padding(
-          padding: const EdgeInsets.only(bottom: 12),
+          padding: Insets.only(b: Space.x4),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            CircleAvatar(radius: 12, backgroundColor: t.colorScheme.primary, child: Text(n, style: TextStyle(color: t.colorScheme.onPrimary, fontSize: 12, fontWeight: FontWeight.w800))),
-            const SizedBox(width: 12),
-            Expanded(child: Text(text)),
+            Container(
+              width: Space.x6,
+              height: Space.x6,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(color: c.surface2, shape: BoxShape.circle),
+              child: Text(n, style: FcType.caption.semibold.tabular.tint(c.textPrimary)),
+            ),
+            Gap.h12,
+            Expanded(child: Text(text, style: FcType.subhead.tint(c.textPrimary))),
           ]),
         ),
-      const SizedBox(height: 8),
-      Text('Forkcast is not medical advice. If you have a medical condition, are pregnant, or have a history of disordered eating, talk to a clinician first.', style: t.textTheme.bodySmall?.copyWith(color: t.colorScheme.onSurfaceVariant)),
+      Gap.v8,
+      Text(
+        'Forkcast is not medical advice. If you have a medical condition, are pregnant, or have a history of disordered eating, talk to a clinician first.',
+        style: FcType.footnote.tint(c.textTertiary),
+      ),
     ]);
   }
 }
 
+/// App-icon-like brand tile: Ember gradient with the fork mark.
+class _AppMark extends StatelessWidget {
+  const _AppMark({required this.size});
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+        child: Container(
+          width: size,
+          height: size,
+          decoration: BoxDecoration(
+            borderRadius: Radii.circular(size * 0.225),
+            gradient: const LinearGradient(colors: RankGradients.ember, begin: Alignment.topLeft, end: Alignment.bottomRight),
+          ),
+          child: Center(child: LaunchGlyph(size: size * 0.86)),
+        ),
+      );
+}
+
+class _FieldButton extends StatelessWidget {
+  const _FieldButton({required this.icon, required this.text, required this.onTap, required this.placeholder, super.key});
+  final IconData icon;
+  final String text;
+  final VoidCallback onTap;
+  final bool placeholder;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.fc;
+    return Pressable(
+      onTap: onTap,
+      semanticLabel: 'Birth date: $text',
+      child: Container(
+        constraints: const BoxConstraints(minHeight: Space.touch + Space.x1),
+        padding: Insets.h(Space.x4),
+        decoration: BoxDecoration(color: c.surface2, borderRadius: Radii.chipR),
+        child: Row(children: [
+          Expanded(child: Text(text, style: FcType.body.tint(placeholder ? c.textTertiary : c.textPrimary))),
+          Icon(icon, size: Sizes.icon - 2, color: c.textSecondary),
+        ]),
+      ),
+    );
+  }
+}
+
+class _MacroMini extends StatelessWidget {
+  const _MacroMini({required this.label, required this.grams, required this.color});
+  final String label;
+  final double grams;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.fc;
+    return Semantics(
+      label: '$label ${grams.round()} grams',
+      excludeSemantics: true,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          Container(width: Space.x2, height: Space.x2, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
+          Gap.h4,
+          Flexible(child: Text(label, style: FcType.footnote.tint(c.textSecondary), maxLines: 1, overflow: TextOverflow.ellipsis)),
+        ]),
+        Gap.v4,
+        Text('${grams.round()} g', style: FcType.headline.tabular.tint(c.textPrimary)),
+      ]),
+    );
+  }
+}
+
+class _FlowColumn extends StatelessWidget {
+  const _FlowColumn({required this.title, required this.items});
+  final String title;
+  final List<(IconData, String)> items;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.fc;
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Text(title, style: FcType.footnote.semibold.tint(c.textSecondary)),
+      Gap.v12,
+      for (final (icon, label) in items)
+        Padding(
+          padding: Insets.only(b: Space.x3),
+          child: Row(children: [
+            Icon(icon, size: Sizes.iconSmall + 2, color: c.textPrimary),
+            Gap.h8,
+            Expanded(child: Text(label, style: FcType.subhead.tint(c.textPrimary))),
+          ]),
+        ),
+    ]);
+  }
+}
+
+class _NotificationPreview extends StatelessWidget {
+  const _NotificationPreview({required this.title, required this.body});
+  final String title;
+  final String body;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.fc;
+    return FcCard(
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Container(
+          width: Space.x8 + Space.x1,
+          height: Space.x8 + Space.x1,
+          decoration: const BoxDecoration(
+            borderRadius: Radii.chipR,
+            gradient: LinearGradient(colors: RankGradients.ember, begin: Alignment.topLeft, end: Alignment.bottomRight),
+          ),
+          child: const Center(child: LaunchGlyph(size: Space.x8)),
+        ),
+        Gap.h12,
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(children: [
+              Expanded(child: Text(title, style: FcType.subhead.semibold.tint(c.textPrimary))),
+              Text('now', style: FcType.caption.tint(c.textTertiary)),
+            ]),
+            const SizedBox(height: Space.x1 / 2),
+            Text(body, style: FcType.footnote.tint(c.textSecondary)),
+          ]),
+        ),
+      ]),
+    );
+  }
+}
+
 class _Choice extends StatelessWidget {
-  const _Choice({required this.selected, required this.title, required this.subtitle, required this.onTap, this.icon});
+  const _Choice({required this.selected, required this.title, required this.subtitle, required this.onTap});
   final bool selected;
   final String title;
   final String subtitle;
   final VoidCallback onTap;
-  final IconData? icon;
 
   @override
   Widget build(BuildContext context) {
-    final t = Theme.of(context);
+    final c = context.fc;
     return Semantics(
       selected: selected,
       button: true,
-      child: Material(
-        color: selected ? t.colorScheme.primary.withValues(alpha: 0.14) : t.colorScheme.surfaceContainerLow,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16), side: BorderSide(color: selected ? t.colorScheme.primary : t.colorScheme.outlineVariant)),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(16),
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Row(children: [
-              if (icon != null) ...[Icon(icon, color: t.colorScheme.primary), const SizedBox(width: 12)],
-              Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(title, style: t.textTheme.titleMedium),
-                const SizedBox(height: 2),
-                Text(subtitle, style: t.textTheme.bodySmall?.copyWith(color: t.colorScheme.onSurfaceVariant)),
-              ])),
-              if (selected) Icon(Icons.check_circle, color: t.colorScheme.primary),
-            ]),
+      label: '$title. $subtitle',
+      excludeSemantics: true,
+      child: Pressable(
+        onTap: () {
+          Haptics.tap();
+          onTap();
+        },
+        scale: 0.98,
+        child: AnimatedContainer(
+          duration: Motion.fast,
+          padding: Insets.card,
+          decoration: BoxDecoration(
+            color: selected ? c.accentSoft : c.surface1,
+            borderRadius: Radii.cardR,
+            border: Border.all(color: selected ? c.accent : Colors.transparent, width: 1.5),
+            boxShadow: selected ? const [] : Elevation.soft(c.shadow),
           ),
+          child: Row(children: [
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(title, style: FcType.headline.tint(c.textPrimary)),
+                const SizedBox(height: Space.x1 / 2),
+                Text(subtitle, style: FcType.footnote.tint(c.textSecondary)),
+              ]),
+            ),
+            Gap.h8,
+            AnimatedSwitcher(
+              duration: Motion.fast,
+              child: selected
+                  ? Icon(FcIcons.check, key: const ValueKey(true), size: Sizes.icon, color: c.accent)
+                  : const SizedBox(key: ValueKey(false), width: Sizes.icon, height: Sizes.icon),
+            ),
+          ]),
         ),
       ),
     );

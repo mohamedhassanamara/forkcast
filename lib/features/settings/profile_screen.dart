@@ -1,8 +1,8 @@
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forkcast/app/providers.dart';
+import 'package:forkcast/core/design/design.dart';
 import 'package:forkcast/core/format.dart';
-import 'package:forkcast/core/widgets/common.dart';
 import 'package:forkcast/data/db/database.dart';
 import 'package:forkcast/data/repos/profile_repository.dart';
 import 'package:forkcast/domain/entities/enums.dart';
@@ -70,12 +70,12 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final gw = double.tryParse(_goalWeight.text.replaceAll(',', '.'));
     final prot = double.tryParse(_protein.text.replaceAll(',', '.'));
     if (h == null) {
-      showSnack(context, 'Enter your height.');
+      showToast(context, 'Enter your height.');
       return;
     }
     final heightCm = _imperial ? h * 2.54 : h;
     if (heightCm < 120 || heightCm > 230) {
-      showSnack(context, 'Height looks off.');
+      showToast(context, 'Height looks off.');
       return;
     }
     await ref.read(profileRepoProvider).update(UserProfilesCompanion(
@@ -107,104 +107,174 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 
   String _fmtMin(int m) => TimeOfDay(hour: m ~/ 60, minute: m % 60).format(context);
 
+  Widget _field(String label, TextEditingController ctl, {String? suffix, String? hint, bool decimal = false, bool text = false}) {
+    final c = context.fc;
+    return Padding(
+      padding: Insets.hv(Space.x4, Space.x3),
+      child: Row(children: [
+        Expanded(child: Text(label, style: FcType.body.tint(c.textPrimary))),
+        SizedBox(
+          width: Space.x10 * 3,
+          child: TextField(
+            controller: ctl,
+            textAlign: TextAlign.right,
+            keyboardType: text ? TextInputType.text : TextInputType.numberWithOptions(decimal: decimal),
+            textCapitalization: text ? TextCapitalization.words : TextCapitalization.none,
+            style: FcType.body.tabular.tint(c.textPrimary),
+            decoration: InputDecoration(
+              hintText: hint,
+              suffixText: suffix,
+              isDense: true,
+              filled: false,
+              border: InputBorder.none,
+              enabledBorder: InputBorder.none,
+              focusedBorder: InputBorder.none,
+              contentPadding: Insets.none,
+            ),
+          ),
+        ),
+      ]),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final t = Theme.of(context);
+    final c = context.fc;
     if (_p == null) return const SizedBox.shrink();
     final maxRate = _goal == GoalType.gain ? 0.5 : 1.0;
-    return Scaffold(
-      appBar: AppBar(title: const Text('Profile & goals'), actions: [TextButton(onPressed: _save, child: const Text('Save'))]),
+    final now = DateTime.now();
+    return FcDetailPage(
+      title: 'Profile & goals',
+      actions: [TextButton(onPressed: _save, child: Text('Save', style: FcType.body.semibold.tint(c.accent)))],
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: Insets.screenList,
         children: [
-          TextField(controller: _name, decoration: const InputDecoration(labelText: 'Name (optional)')),
-          const SizedBox(height: 16),
-          SegmentedButton<Sex>(segments: [for (final s in Sex.values) ButtonSegment(value: s, label: Text(s.name[0].toUpperCase() + s.name.substring(1)))], selected: {_sex}, onSelectionChanged: (s) => setState(() => _sex = s.first)),
-          const SizedBox(height: 12),
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            title: const Text('Birth date'),
-            trailing: Text(DateFormat.yMMMd().format(_birth)),
-            onTap: () async {
-              final d = await showDatePicker(context: context, initialDate: _birth, firstDate: DateTime(1920), lastDate: DateTime.now().subtract(const Duration(days: 365 * 16)));
-              if (d != null) setState(() => _birth = d);
-            },
+          Gap.v16,
+          FcGroup(header: 'Body', children: [
+            _field('Name', _name, hint: 'Optional', text: true),
+            Padding(
+              padding: Insets.hv(Space.x4, Space.x2),
+              child: FcSegmented<Sex>(values: Sex.values, selected: _sex, label: (s) => s.name[0].toUpperCase() + s.name.substring(1), onChanged: (s) => setState(() => _sex = s)),
+            ),
+            FcRow(
+              title: 'Birth date',
+              value: DateFormat.yMMMd().format(_birth),
+              onTap: () async {
+                final d = await showDatePicker(context: context, initialDate: _birth, firstDate: DateTime(1920), lastDate: DateTime(now.year - 16, now.month, now.day));
+                if (d != null) setState(() => _birth = d);
+              },
+            ),
+            _field('Height', _height, suffix: _imperial ? 'in' : 'cm'),
+          ]),
+          Gap.v24,
+          FcGroup(header: 'Activity', footer: 'Only the starting estimate. The adaptive TDEE takes over after 2–3 weeks.', children: [
+            for (final a in ActivityLevel.values)
+              FcRow(
+                title: a.label,
+                subtitle: a.description,
+                chevron: false,
+                trailing: _activity == a ? Icon(FcIcons.check, size: Sizes.icon - 2, color: c.accent, semanticLabel: 'Selected') : null,
+                onTap: () => setState(() => _activity = a),
+              ),
+          ]),
+          Gap.v24,
+          FcGroup(
+            header: 'Goal',
+            footer: 'The engine caps loss at 1% and gain at 0.5% of body weight per week.',
+            children: [
+              Padding(
+                padding: Insets.hv(Space.x4, Space.x3),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  FcSegmented<GoalType>(
+                    values: const [GoalType.lose, GoalType.maintain, GoalType.gain],
+                    selected: _goal,
+                    label: (g) => g.label,
+                    onChanged: (g) => setState(() {
+                      _goal = g;
+                      _rate = _rate.clamp(0.1, _goal == GoalType.gain ? 0.5 : 1.0);
+                    }),
+                  ),
+                  if (_goal != GoalType.maintain) ...[
+                    Gap.v16,
+                    Row(children: [
+                      Expanded(child: Text('Rate', style: FcType.body.tint(c.textPrimary))),
+                      Text('${Fmt.weight(_rate, imperial: _imperial, digits: 2)} / week', style: FcType.body.semibold.tabular.tint(c.textPrimary)),
+                    ]),
+                    Slider(value: _rate.clamp(0.1, maxRate), min: 0.1, max: maxRate, divisions: ((maxRate - 0.1) / 0.05).round(), label: _rate.toStringAsFixed(2), onChanged: (v) => setState(() => _rate = v)),
+                  ],
+                ]),
+              ),
+              _field('Goal weight', _goalWeight, suffix: _imperial ? 'lb' : 'kg', hint: 'Optional', decimal: true),
+              _field('Protein', _protein, suffix: 'g/kg', decimal: true),
+            ],
           ),
-          TextField(controller: _height, keyboardType: TextInputType.number, decoration: InputDecoration(labelText: 'Height', suffixText: _imperial ? 'in' : 'cm')),
-          const SizedBox(height: 16),
-          Text('Activity', style: t.textTheme.titleSmall),
-          RadioGroup<ActivityLevel>(
-            groupValue: _activity,
-            onChanged: (v) => setState(() => _activity = v ?? _activity),
-            child: Column(children: [
-              for (final a in ActivityLevel.values)
-                RadioListTile<ActivityLevel>(contentPadding: EdgeInsets.zero, value: a, title: Text(a.label), subtitle: Text(a.description)),
-            ]),
+          Padding(
+            padding: Insets.fromLTRB(Space.x4, Space.x2, Space.x4, 0),
+            child: Text('Protein: 1.6–2.2 g/kg supports muscle; default 1.8.', style: FcType.footnote.tint(c.textTertiary)),
           ),
-          const SizedBox(height: 8),
-          Text('Goal', style: t.textTheme.titleSmall),
-          const SizedBox(height: 8),
-          SegmentedButton<GoalType>(
-            segments: const [ButtonSegment(value: GoalType.lose, label: Text('Lose')), ButtonSegment(value: GoalType.maintain, label: Text('Maintain')), ButtonSegment(value: GoalType.gain, label: Text('Gain'))],
-            selected: {_goal},
-            onSelectionChanged: (s) => setState(() {
-              _goal = s.first;
-              _rate = _rate.clamp(0.1, _goal == GoalType.gain ? 0.5 : 1.0);
+          Gap.v24,
+          FcGroup(header: 'Routine', footer: 'Reminders are planned around these times and never sent in quiet hours.', children: [
+            FcRow(
+              title: 'Weekly check-in',
+              chevron: false,
+              trailing: DropdownButtonHideUnderline(
+                child: DropdownButton<int>(
+                  value: _checkIn,
+                  borderRadius: Radii.cardR,
+                  dropdownColor: c.surface2,
+                  style: FcType.body.tint(c.textSecondary),
+                  icon: Icon(FcIcons.down, size: Sizes.iconSmall, color: c.textTertiary),
+                  items: [for (var d = 1; d <= 7; d++) DropdownMenuItem(value: d, child: Text(DateFormat.EEEE().format(DateTime(2024, 1, d))))],
+                  onChanged: (v) => setState(() => _checkIn = v ?? _checkIn),
+                ),
+              ),
+            ),
+            FcRow(title: 'Wake time', value: _fmtMin(_wake), onTap: () async {
+              final m = await _pickTime(_wake);
+              if (m != null) setState(() => _wake = m);
             }),
-          ),
-          if (_goal != GoalType.maintain) ...[
-            const SizedBox(height: 8),
-            Text('Rate: ${Fmt.weight(_rate, imperial: _imperial, digits: 2)} per week', style: t.textTheme.bodyMedium),
-            Slider(value: _rate.clamp(0.1, maxRate), min: 0.1, max: maxRate, divisions: ((maxRate - 0.1) / 0.05).round(), label: _rate.toStringAsFixed(2), onChanged: (v) => setState(() => _rate = v)),
-            Text('The engine caps loss at 1% and gain at 0.5% of body weight per week.', style: t.textTheme.bodySmall?.copyWith(color: t.colorScheme.onSurfaceVariant)),
-          ],
-          const SizedBox(height: 12),
-          TextField(controller: _goalWeight, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: InputDecoration(labelText: 'Goal weight (optional)', suffixText: _imperial ? 'lb' : 'kg')),
-          const SizedBox(height: 12),
-          TextField(controller: _protein, keyboardType: const TextInputType.numberWithOptions(decimal: true), decoration: const InputDecoration(labelText: 'Protein target', suffixText: 'g per kg', helperText: '1.6–2.2 g/kg supports muscle; default 1.8')),
-          const SizedBox(height: 16),
-          DropdownButtonFormField<int>(
-            initialValue: _checkIn,
-            decoration: const InputDecoration(labelText: 'Weekly check-in day'),
-            items: [for (var d = 1; d <= 7; d++) DropdownMenuItem(value: d, child: Text(DateFormat.EEEE().format(DateTime(2024, 1, d))))],
-            onChanged: (v) => setState(() => _checkIn = v ?? _checkIn),
-          ),
-          const SizedBox(height: 8),
-          ListTile(contentPadding: EdgeInsets.zero, title: const Text('Wake time'), trailing: Text(_fmtMin(_wake)), onTap: () async {
-            final m = await _pickTime(_wake);
-            if (m != null) setState(() => _wake = m);
-          }),
-          ListTile(contentPadding: EdgeInsets.zero, title: const Text('Bedtime'), trailing: Text(_fmtMin(_sleep)), onTap: () async {
-            final m = await _pickTime(_sleep);
-            if (m != null) setState(() => _sleep = m);
-          }),
-          ListTile(contentPadding: EdgeInsets.zero, title: const Text('Quiet hours'), subtitle: const Text('No reminders in this window'), trailing: Text('${_fmtMin(_quietStart)} – ${_fmtMin(_quietEnd)}'), onTap: () async {
-            final a = await _pickTime(_quietStart);
-            if (a == null || !mounted) return;
-            final b = await _pickTime(_quietEnd);
-            if (b != null) {
-              setState(() {
-              _quietStart = a;
-              _quietEnd = b;
-            });
-            }
-          }),
-          SwitchListTile(contentPadding: EdgeInsets.zero, title: const Text('Imperial units (lb, in)'), value: _imperial, onChanged: (v) => setState(() {
-            final h = double.tryParse(_height.text);
-            if (h != null) _height.text = (v ? h / 2.54 : h * 2.54).toStringAsFixed(0);
-            final g = double.tryParse(_goalWeight.text);
-            if (g != null) _goalWeight.text = (v ? g / kgPerLb : g * kgPerLb).toStringAsFixed(1);
-            _imperial = v;
-          })),
-          SwitchListTile(
-            contentPadding: EdgeInsets.zero,
-            title: const Text('Hide weight numbers'),
-            subtitle: const Text('Show trends and percentages instead of kilos/pounds'),
-            value: _hide,
-            onChanged: (v) => setState(() => _hide = v),
-          ),
-          const SizedBox(height: 16),
-          FilledButton(onPressed: _save, child: const Text('Save')),
+            FcRow(title: 'Bedtime', value: _fmtMin(_sleep), onTap: () async {
+              final m = await _pickTime(_sleep);
+              if (m != null) setState(() => _sleep = m);
+            }),
+            FcRow(title: 'Quiet hours', value: '${_fmtMin(_quietStart)} – ${_fmtMin(_quietEnd)}', onTap: () async {
+              final a = await _pickTime(_quietStart);
+              if (a == null || !mounted) return;
+              final b = await _pickTime(_quietEnd);
+              if (b != null) {
+                setState(() {
+                  _quietStart = a;
+                  _quietEnd = b;
+                });
+              }
+            }),
+          ]),
+          Gap.v24,
+          FcGroup(header: 'Display', children: [
+            FcRow(
+              title: 'Imperial units',
+              subtitle: 'lb and inches',
+              chevron: false,
+              trailing: Switch(
+                value: _imperial,
+                onChanged: (v) => setState(() {
+                  final h = double.tryParse(_height.text);
+                  if (h != null) _height.text = (v ? h / 2.54 : h * 2.54).toStringAsFixed(0);
+                  final g = double.tryParse(_goalWeight.text);
+                  if (g != null) _goalWeight.text = (v ? g / kgPerLb : g * kgPerLb).toStringAsFixed(1);
+                  _imperial = v;
+                }),
+              ),
+            ),
+            FcRow(
+              title: 'Hide weight numbers',
+              subtitle: 'Show trends and percentages instead of kilos or pounds',
+              chevron: false,
+              trailing: Switch(value: _hide, onChanged: (v) => setState(() => _hide = v)),
+            ),
+          ]),
+          Gap.v24,
+          FcButton(label: 'Save', onPressed: _save),
         ],
       ),
     );

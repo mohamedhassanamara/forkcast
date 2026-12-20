@@ -48,3 +48,10 @@ app.*.map.json
 .widget_preview/
 tool/.cache/
 *.g.dart.bak
+
+# Website (Astro) build output
+website/node_modules/
+website/dist/
+website/dist-lhci/
+website/.astro/
+website/.lighthouseci/

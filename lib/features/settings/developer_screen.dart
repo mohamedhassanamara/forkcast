@@ -4,13 +4,14 @@ import 'package:drift/drift.dart' show Value;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forkcast/app/bootstrap.dart';
 import 'package:forkcast/app/providers.dart';
+import 'package:forkcast/core/design/design.dart';
 import 'package:forkcast/core/format.dart';
-import 'package:forkcast/core/widgets/common.dart';
 import 'package:forkcast/data/db/database.dart';
 import 'package:forkcast/data/seed/demo_seeder.dart';
 import 'package:forkcast/domain/engine/dates.dart';
 import 'package:forkcast/domain/entities/enums.dart';
 import 'package:forkcast/features/capture/paste_flow.dart';
+import 'package:forkcast/features/settings/design_gallery_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Debug builds only: demo data and notification/outbox inspection.
@@ -30,8 +31,8 @@ class _DeveloperScreenState extends ConsumerState<DeveloperScreen> {
         title: const Text('Load demo data?'),
         content: const Text('Replaces ALL data with 60 days of simulated history (steady loss, then a plateau).'),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
-          FilledButton(onPressed: () => Navigator.pop(context, true), child: const Text('Load')),
+          TextButton(onPressed: () => Navigator.pop(context, false), child: Text('Cancel', style: FcType.body.tint(context.fc.textSecondary))),
+          TextButton(onPressed: () => Navigator.pop(context, true), child: Text('Load', style: FcType.body.semibold.tint(context.fc.loss))),
         ],
       ),
     );
@@ -66,81 +67,76 @@ class _DeveloperScreenState extends ConsumerState<DeveloperScreen> {
     ref.read(appActionsProvider).changed();
     if (mounted) {
       setState(() => _progress = null);
-      showSnack(context, 'Demo data loaded');
+      showToast(context, 'Demo data loaded');
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final t = Theme.of(context);
+    final c = context.fc;
     ref.watch(dataVersionProvider);
     final notifications = ref.read(notificationServiceProvider);
     final db = ref.read(dbProvider);
-    return Scaffold(
-      appBar: AppBar(title: const Text('Developer')),
+    return FcDetailPage(
+      title: 'Developer',
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: Insets.screenList,
         children: [
-          FilledButton.icon(onPressed: _progress == null ? _seed : null, icon: const Icon(Icons.science_outlined), label: const Text('Load 60-day demo data')),
-          if (_progress != null) ...[const SizedBox(height: 8), LinearProgressIndicator(value: _progress)],
-          const SizedBox(height: 8),
-          OutlinedButton.icon(
+          Gap.v16,
+          FcButton(label: 'Load 60-day demo data', icon: FcIcons.sparkle, loading: _progress != null, onPressed: _progress == null ? _seed : null),
+          if (_progress != null) ...[Gap.v8, FcProgressBar(value: _progress!)],
+          Gap.v8,
+          FcButton.secondary(
             key: const Key('dev-sample-capture'),
+            label: 'Review a sample capture',
+            icon: FcIcons.paste,
             onPressed: () => unawaited(PasteFlow.fromText(context, ref, _sampleCapture)),
-            icon: const Icon(Icons.content_paste_go),
-            label: const Text('Review a sample capture'),
           ),
-          const SizedBox(height: 20),
-          SectionCard(
-            title: 'Scheduled notifications',
-            trailing: IconButton(
-              tooltip: 'Re-plan now',
-              icon: const Icon(Icons.refresh),
-              onPressed: () => ref.read(appActionsProvider).changed(),
+          Gap.v24,
+          FcGroup(children: [
+            FcRow(
+              icon: FcIcons.appearance,
+              iconColor: c.accent,
+              title: 'Design gallery',
+              subtitle: 'Every component in every state, light and dark',
+              onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const DesignGalleryScreen())),
             ),
-            child: FutureBuilder(
-              future: ref.read(notificationSchedulerProvider).pending(),
-              builder: (context, snap) {
-                final pending = {for (final p in snap.data ?? const <({int id, String? title, String? body, String? payload})>[]) p.id: p};
-                final plan = notifications.lastPlan;
-                if (plan.isEmpty) return const Text('Nothing planned (all sent, toggled off or outside waking hours).');
-                return Column(children: [
+          ]),
+          Gap.v32,
+          SectionHeader('Scheduled notifications', action: 'Re-plan', onAction: () => ref.read(appActionsProvider).changed()),
+          FutureBuilder(
+            future: ref.read(notificationSchedulerProvider).pending(),
+            builder: (context, snap) {
+              final pending = {for (final p in snap.data ?? const <({int id, String? title, String? body, String? payload})>[]) p.id: p};
+              final plan = notifications.lastPlan;
+              if (plan.isEmpty) return Text('Nothing planned (all sent, toggled off or outside waking hours).', style: FcType.subhead.tint(c.textSecondary));
+              return FcGroup(
+                footer: notifications.adaptations.isEmpty ? null : notifications.adaptations.values.join('\n'),
+                children: [
                   for (final n in plan)
-                    ListTile(
-                      contentPadding: EdgeInsets.zero,
-                      dense: true,
-                      leading: Icon(pending.containsKey(n.id) ? Icons.alarm_on : Icons.alarm_off, size: 20),
-                      title: Text('${Fmt.weekday(n.at)} ${Fmt.time(n.at)} · ${n.title}'),
-                      subtitle: Text('id ${n.id} · ${n.type.name} · ${n.payload}\n${n.body}'),
-                      isThreeLine: true,
+                    FcRow(
+                      icon: FcIcons.bell,
+                      iconColor: pending.containsKey(n.id) ? c.win : null,
+                      title: '${Fmt.weekday(n.at)} ${Fmt.time(n.at)} · ${n.title}',
+                      subtitle: 'id ${n.id} · ${n.type.name} · ${n.payload}\n${n.body}',
+                      chevron: false,
                     ),
-                  if (notifications.adaptations.isNotEmpty) ...[
-                    const Divider(),
-                    for (final a in notifications.adaptations.values) Text(a, style: t.textTheme.bodySmall),
-                  ],
-                ]);
-              },
-            ),
+                ],
+              );
+            },
           ),
-          const SizedBox(height: 12),
-          SectionCard(
-            title: 'Health outbox',
-            child: FutureBuilder(
-              future: db.select(db.healthOutbox).get(),
-              builder: (context, snap) {
-                final rows = snap.data ?? const <OutboxItem>[];
-                if (rows.isEmpty) return const Text('Empty');
-                return Column(children: [
-                  for (final r in rows.take(30))
-                    ListTile(
-                      dense: true,
-                      contentPadding: EdgeInsets.zero,
-                      title: Text('${r.op} #${r.entityId ?? '-'} · attempts ${r.attempts}'),
-                      subtitle: r.lastError == null ? null : Text(r.lastError!, maxLines: 2, overflow: TextOverflow.ellipsis),
-                    ),
-                ]);
-              },
-            ),
+          Gap.v32,
+          const SectionHeader('Health outbox'),
+          FutureBuilder(
+            future: db.select(db.healthOutbox).get(),
+            builder: (context, snap) {
+              final rows = snap.data ?? const <OutboxItem>[];
+              if (rows.isEmpty) return Text('Empty', style: FcType.subhead.tint(c.textSecondary));
+              return FcGroup(children: [
+                for (final r in rows.take(30))
+                  FcRow(title: '${r.op} #${r.entityId ?? '-'} · attempts ${r.attempts}', subtitle: r.lastError, chevron: false),
+              ]);
+            },
           ),
         ],
       ),

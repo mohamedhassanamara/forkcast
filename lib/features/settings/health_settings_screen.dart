@@ -1,10 +1,10 @@
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forkcast/app/providers.dart';
+import 'package:forkcast/core/design/design.dart';
 import 'package:forkcast/core/format.dart';
-import 'package:forkcast/core/theme.dart';
-import 'package:forkcast/core/widgets/common.dart';
 import 'package:forkcast/data/db/database.dart';
+import 'package:forkcast/features/tour/tour_anchor.dart';
 import 'package:material_ui/material_ui.dart';
 
 class HealthSettingsScreen extends ConsumerStatefulWidget {
@@ -25,7 +25,7 @@ class _HealthSettingsScreenState extends ConsumerState<HealthSettingsScreen> {
     if (on) {
       final gw = ref.read(healthGatewayProvider);
       if (!await gw.isAvailable()) {
-        if (mounted) showSnack(context, 'Apple Health is not available on this device.');
+        if (mounted) showToast(context, 'Apple Health is not available on this device.');
         return;
       }
       await gw.requestPermissions();
@@ -42,121 +42,217 @@ class _HealthSettingsScreenState extends ConsumerState<HealthSettingsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final t = Theme.of(context);
+    final c = context.fc;
     final p = ref.watch(profileProvider).value;
     ref.watch(dataVersionProvider);
-    if (p == null) return const Scaffold();
+    if (p == null) return const FcDetailPage(title: 'Apple Health', body: SizedBox.shrink());
     final db = ref.read(dbProvider);
-    return Scaffold(
-      appBar: AppBar(title: const Text('Apple Health')),
+    final on = p.healthEnabled;
+    return FcDetailPage(
+      title: 'Apple Health',
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: Insets.screenList,
         children: [
-          Card(
-            child: Column(children: [
-              SwitchListTile(
-                title: const Text('Connect Apple Health'),
-                subtitle: const Text('Read weight, steps, sleep, heart rate and workouts; write meals and weigh-ins'),
-                value: p.healthEnabled,
-                onChanged: _enable,
+          Gap.v16,
+          TourAnchor(target: TourTarget.healthStatus, child: _StatusHeader(on: on, busy: _busy)),
+          Gap.v24,
+          FcGroup(
+            children: [
+              TourAnchor(
+                target: TourTarget.healthConnect,
+                child: FcRow(
+                  icon: FcIcons.health,
+                  iconColor: c.loss,
+                  title: 'Connect Apple Health',
+                  subtitle: 'Read weight, steps, sleep, heart rate and workouts; write meals and weigh-ins',
+                  chevron: false,
+                  trailing: Switch(value: on, onChanged: _enable),
+                ),
               ),
-              SwitchListTile(
-                title: const Text('Write nutrition to Health'),
-                subtitle: const Text('Energy, macros and known micronutrients per logged item'),
-                value: p.healthWriteNutrition,
-                onChanged: p.healthEnabled ? (v) => _set(UserProfilesCompanion(healthWriteNutrition: Value(v))) : null,
-              ),
-              SwitchListTile(
-                title: const Text('Import meals from other apps'),
-                subtitle: const Text('Shown read-only; off by default to avoid double counting'),
-                value: p.healthImportDietary,
-                onChanged: p.healthEnabled ? (v) => _set(UserProfilesCompanion(healthImportDietary: Value(v))) : null,
-              ),
-              SwitchListTile(
-                title: const Text('Activity-adjusted daily target'),
-                subtitle: const Text('Small ±250 kcal nudge from active energy vs your usual; the adaptive TDEE already covers most of this'),
-                value: p.activityAdjustedTarget,
-                onChanged: p.healthEnabled ? (v) => _set(UserProfilesCompanion(activityAdjustedTarget: Value(v))) : null,
-              ),
-            ]),
+              for (final row in [
+                FcRow(
+                  icon: FcIcons.meal,
+                  title: 'Write nutrition to Health',
+                  subtitle: 'Energy, macros and known micronutrients per logged item',
+                  chevron: false,
+                  trailing: Switch(
+                    value: p.healthWriteNutrition,
+                    onChanged: on ? (v) => _set(UserProfilesCompanion(healthWriteNutrition: Value(v))) : null,
+                  ),
+                ),
+                FcRow(
+                  icon: FcIcons.download,
+                  title: 'Import meals from other apps',
+                  subtitle: 'Shown read-only; off by default to avoid double counting',
+                  chevron: false,
+                  trailing: Switch(
+                    value: p.healthImportDietary,
+                    onChanged: on ? (v) => _set(UserProfilesCompanion(healthImportDietary: Value(v))) : null,
+                  ),
+                ),
+                FcRow(
+                  icon: FcIcons.flame,
+                  title: 'Activity-adjusted daily target',
+                  subtitle: 'Small ±250 kcal nudge from active energy vs your usual; the adaptive TDEE already covers most of this',
+                  chevron: false,
+                  trailing: Switch(
+                    value: p.activityAdjustedTarget,
+                    onChanged: on ? (v) => _set(UserProfilesCompanion(activityAdjustedTarget: Value(v))) : null,
+                  ),
+                ),
+              ])
+                AnimatedOpacity(opacity: on ? 1 : 0.4, duration: Motion.fast, child: row),
+            ],
           ),
-          const SizedBox(height: 12),
-          if (p.healthEnabled) ...[
-            Row(children: [
-              Expanded(
-                child: OutlinedButton.icon(
-                  onPressed: _busy ? null : _sync,
-                  icon: const Icon(Icons.sync),
-                  label: const Text('Sync now'),
+          Gap.v16,
+          if (on) ...[
+            Row(
+              children: [
+                Expanded(
+                  child: FcButton.secondary(label: 'Sync now', icon: FcIcons.refresh, loading: _busy, onPressed: _busy ? null : _sync),
                 ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: OutlinedButton.icon(
-                  onPressed: _busy ? null : () => _sync(days: 30),
-                  icon: const Icon(Icons.history),
-                  label: const Text('Resync 30 days'),
+                Gap.h8,
+                Expanded(
+                  child: FcButton.secondary(label: 'Resync 30 days', icon: FcIcons.calendar, onPressed: _busy ? null : () => _sync(days: 30)),
                 ),
-              ),
-            ]),
-            if (_busy) const Padding(padding: EdgeInsets.only(top: 8), child: LinearProgressIndicator()),
-            const SizedBox(height: 12),
+              ],
+            ),
+            Gap.v24,
             FutureBuilder(
               future: Future.wait([ref.read(healthGatewayProvider).permissionStatus(), ref.read(healthSyncProvider).pendingCount()]),
               builder: (context, snap) {
                 final perms = (snap.data?[0] as Map<String, bool?>?) ?? const {};
                 final pending = (snap.data?[1] as int?) ?? 0;
-                return SectionCard(
-                  title: 'Permissions',
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    for (final e in perms.entries)
-                      Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 3),
-                        child: Row(children: [
-                          Icon(e.value == true ? Icons.check_circle : e.value == false ? Icons.cancel : Icons.help_outline, size: 18, color: e.value == true ? FcColors.win : e.value == false ? FcColors.loss : t.colorScheme.onSurfaceVariant),
-                          const SizedBox(width: 8),
-                          Text(e.key),
-                        ]),
-                      ),
-                    const SizedBox(height: 8),
-                    Text('iOS does not reveal whether read access was granted ("?"). If data is missing, open the Health app → Sharing → Apps → Forkcast.', style: t.textTheme.bodySmall?.copyWith(color: t.colorScheme.onSurfaceVariant)),
-                    const SizedBox(height: 8),
-                    Text(pending == 0 ? 'All writes are synced.' : '$pending write(s) waiting — they retry automatically.', style: t.textTheme.bodyMedium),
-                  ]),
+                return FcGroup(
+                  header: 'Permissions',
+                  footer: 'iOS does not reveal whether read access was granted ("Unknown"). If data is missing, open the Health app → Sharing → Apps → Forkcast.',
+                  children: [
+                    FcRow(
+                      icon: pending == 0 ? FcIcons.check : FcIcons.refresh,
+                      iconColor: pending == 0 ? c.win : c.warning,
+                      title: pending == 0 ? 'All writes are synced' : '$pending write${pending == 1 ? '' : 's'} waiting',
+                      subtitle: pending == 0 ? null : 'They retry automatically',
+                      chevron: false,
+                    ),
+                    for (final e in perms.entries) FcRow(title: e.key, chevron: false, trailing: _PermState(e.value)),
+                  ],
                 );
               },
             ),
-            const SizedBox(height: 12),
+            Gap.v24,
             FutureBuilder(
               future: db.select(db.healthSyncStates).get(),
               builder: (context, snap) {
                 final rows = snap.data ?? const <HealthSyncStateRow>[];
                 if (rows.isEmpty) return const SizedBox.shrink();
-                return SectionCard(
-                  title: 'Last sync',
-                  child: Column(children: [
+                return FcGroup(
+                  header: 'Last sync',
+                  children: [
                     for (final r in rows)
-                      Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 3),
-                        child: Row(children: [
-                          Expanded(child: Text(r.dataType.replaceAll('_', ' '))),
-                          Text(r.lastSyncAt == null ? 'never' : '${Fmt.shortDay(r.lastSyncAt!)} ${Fmt.time(r.lastSyncAt!)}', style: t.textTheme.bodySmall),
-                          const SizedBox(width: 8),
-                          Icon(r.status == 'ok' ? Icons.check : Icons.warning_amber, size: 16, color: r.status == 'ok' ? FcColors.win : FcColors.gold),
-                        ]),
+                      FcRow(
+                        title: _cap(r.dataType.replaceAll('_', ' ')),
+                        chevron: false,
+                        value: r.lastSyncAt == null ? 'Never' : '${Fmt.shortDay(r.lastSyncAt!)} ${Fmt.time(r.lastSyncAt!)}',
+                        trailing: Icon(
+                          r.status == 'ok' ? FcIcons.check : FcIcons.warning,
+                          size: Sizes.iconSmall,
+                          color: r.status == 'ok' ? c.win : c.warning,
+                          semanticLabel: r.status == 'ok' ? 'OK' : 'Problem',
+                        ),
                       ),
-                  ]),
+                  ],
                 );
               },
             ),
           ] else
             const EmptyState(
-              art: EmptyArt.sparkle,
+              art: EmptyArt.spark,
               title: 'Better estimates with Health',
               message: 'Steps and workouts plan your walk quests and explain TDEE changes; sleep and resting heart rate shape advice. Everything stays on your device.',
             ),
         ],
       ),
+    );
+  }
+
+  static String _cap(String s) => s.isEmpty ? s : s[0].toUpperCase() + s.substring(1);
+}
+
+class _StatusHeader extends StatelessWidget {
+  const _StatusHeader({required this.on, required this.busy});
+  final bool on;
+  final bool busy;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.fc;
+    final color = on ? c.win : c.textTertiary;
+    return Semantics(
+      label: on ? 'Apple Health connected' : 'Apple Health not connected',
+      excludeSemantics: true,
+      child: Row(
+        children: [
+          Container(
+            width: Space.x10 + Space.x2,
+            height: Space.x10 + Space.x2,
+            decoration: BoxDecoration(color: c.soft(c.loss), borderRadius: Radii.cardR),
+            child: Icon(FcIcons.health, color: c.loss, size: Sizes.iconLarge),
+          ),
+          Gap.h16,
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(on ? 'Connected' : 'Not connected', style: FcType.title2.tint(c.textPrimary)),
+                Gap.v4,
+                Row(
+                  children: [
+                    Container(
+                      width: Space.x2,
+                      height: Space.x2,
+                      decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+                    ),
+                    Gap.h8,
+                    Flexible(
+                      child: Text(
+                        busy
+                            ? 'Syncing…'
+                            : on
+                            ? 'Syncs when you open the app'
+                            : 'Turn on to read and write data',
+                        style: FcType.footnote.tint(c.textSecondary),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _PermState extends StatelessWidget {
+  const _PermState(this.granted);
+  final bool? granted;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.fc;
+    final (label, color, icon) = switch (granted) {
+      true => ('Allowed', c.win, FcIcons.check),
+      false => ('Denied', c.loss, FcIcons.close),
+      null => ('Unknown', c.textTertiary, FcIcons.info),
+    };
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(label, style: FcType.subhead.tint(color == c.textTertiary ? c.textSecondary : color)),
+        Gap.h4,
+        Icon(icon, size: Sizes.iconSmall, color: color),
+      ],
     );
   }
 }

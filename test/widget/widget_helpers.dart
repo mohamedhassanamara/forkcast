@@ -1,12 +1,14 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forkcast/app/app.dart';
 import 'package:forkcast/app/providers.dart';
 import 'package:forkcast/data/db/database.dart';
 import 'package:forkcast/data/health/health_gateway.dart';
 import 'package:forkcast/data/services/notification_service.dart';
+import 'package:forkcast/features/tour/tour_prefs.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../helpers.dart';
@@ -21,7 +23,14 @@ class TestApp {
 }
 
 /// Seeds the verified food DB (optionally a profile) and pumps the full app.
-Future<TestApp> pumpForkcast(WidgetTester tester, {bool withProfile = true}) async {
+Future<TestApp> pumpForkcast(
+  WidgetTester tester, {
+  bool withProfile = true,
+  HealthGateway health = const NoHealthGateway(),
+  List<Override> overrides = const [],
+  TourPrefsStore? tourPrefs,
+  DateTime? now,
+}) async {
   tester.view.physicalSize = const Size(1179, 2556);
   tester.view.devicePixelRatio = 3;
   addTearDown(tester.view.reset);
@@ -48,9 +57,11 @@ Future<TestApp> pumpForkcast(WidgetTester tester, {bool withProfile = true}) asy
     overrides: [
       dbProvider.overrideWithValue(db),
       driProvider.overrideWithValue(driTable()),
-      clockProvider.overrideWithValue(() => testNow),
-      healthGatewayProvider.overrideWithValue(const NoHealthGateway()),
+      clockProvider.overrideWithValue(() => now ?? testNow),
+      healthGatewayProvider.overrideWithValue(health),
       notificationSchedulerProvider.overrideWithValue(notifications),
+      tourPrefsStoreProvider.overrideWithValue(tourPrefs ?? MemoryTourPrefsStore()),
+      ...overrides,
     ],
     child: const ForkcastApp(),
   ));

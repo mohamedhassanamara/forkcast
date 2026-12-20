@@ -1,8 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forkcast/app/providers.dart';
+import 'package:forkcast/core/design/design.dart';
 import 'package:forkcast/core/format.dart';
-import 'package:forkcast/core/theme.dart';
-import 'package:forkcast/core/widgets/common.dart';
 import 'package:forkcast/domain/engine/day_scoring.dart';
 import 'package:forkcast/domain/nutrients/catalog.dart';
 import 'package:material_ui/material_ui.dart';
@@ -12,23 +11,27 @@ class WeeklyReviewScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final t = Theme.of(context);
+    final c = context.fc;
     final review = ref.watch(weeklyReviewProvider);
     final dash = ref.watch(dashboardProvider).value;
-    return Scaffold(
-      appBar: AppBar(title: const Text('Weekly review')),
+    return FcDetailPage(
+      title: 'Weekly review',
       body: switch (review) {
         AsyncData(value: final r?) when dash != null => ListView(
-            padding: const EdgeInsets.all(16),
+            padding: Insets.screenList,
             children: [
-              Text('${Fmt.shortDay(r.from)} – ${Fmt.shortDay(r.to)}', style: t.textTheme.labelLarge?.copyWith(color: t.colorScheme.onSurfaceVariant)),
-              const SizedBox(height: 8),
-              _Verdict(verdict: r.verdict, record: '${r.record.w}W · ${r.record.d}D · ${r.record.l}L'),
-              const SizedBox(height: 12),
-              SectionCard(
-                title: 'The numbers',
+              Gap.v8,
+              Text('${Fmt.shortDay(r.from)} – ${Fmt.shortDay(r.to)}', style: FcType.footnote.semibold.tint(c.textSecondary)),
+              Gap.v8,
+              _Verdict(verdict: r.verdict),
+              Gap.v16,
+              RecordPills(w: r.record.w, d: r.record.d, l: r.record.l),
+              Gap.v32,
+              const SectionHeader('The numbers'),
+              FcCard(
+                padding: Insets.cardLoose,
                 child: Column(children: [
-                  Row(children: [
+                  Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Expanded(child: StatTile(label: 'Avg intake', value: Fmt.number(r.avgIntake), sub: 'target ${Fmt.number(r.avgTarget)}')),
                     Expanded(
                       child: StatTile(
@@ -43,8 +46,8 @@ class WeeklyReviewScreen extends ConsumerWidget {
                     Expanded(child: StatTile(label: 'TDEE', value: r.tdeeEnd == null ? '—' : Fmt.number(r.tdeeEnd!), sub: r.tdeeStart == null ? null : 'was ${Fmt.number(r.tdeeStart!)}')),
                   ]),
                   if (r.weekdayAvg != null && r.weekendAvg != null) ...[
-                    const SizedBox(height: 12),
-                    Row(children: [
+                    Divider(height: Space.x8, color: c.border),
+                    Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Expanded(child: StatTile(label: 'Weekdays', value: Fmt.number(r.weekdayAvg!))),
                       Expanded(child: StatTile(label: 'Weekends', value: Fmt.number(r.weekendAvg!))),
                       Expanded(child: StatTile(label: 'Sleep', value: r.avgSleepMin == null ? '—' : '${(r.avgSleepMin! / 60).toStringAsFixed(1)} h')),
@@ -52,71 +55,72 @@ class WeeklyReviewScreen extends ConsumerWidget {
                   ],
                 ]),
               ),
-              const SizedBox(height: 12),
-              if (r.topSources.isNotEmpty)
-                SectionCard(
-                  title: 'Top calorie sources',
+              if (r.topSources.isNotEmpty) ...[
+                Gap.v32,
+                const SectionHeader('Top calorie sources'),
+                FcCard(
                   child: Column(children: [
-                    for (final s in r.topSources)
-                      Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 4),
-                        child: Row(children: [Expanded(child: Text(s.name)), Text(Fmt.kcal(s.kcal))]),
-                      ),
-                  ]),
-                ),
-              if (r.lowNutrients.isNotEmpty) ...[
-                const SizedBox(height: 12),
-                SectionCard(
-                  title: 'Often low',
-                  child: Wrap(spacing: 8, runSpacing: 6, children: [
-                    for (final (k, days) in r.lowNutrients) Pill('${NutrientCatalog.byKey[k]?.name ?? k} · $days d', color: FcColors.gold),
+                    for (var i = 0; i < r.topSources.length; i++) ...[
+                      if (i > 0) Divider(height: Space.x4, color: c.border),
+                      Row(children: [
+                        SizedBox(width: Space.x6, child: Text('${i + 1}', style: FcType.subhead.tabular.tint(c.textTertiary))),
+                        Expanded(child: Text(r.topSources[i].name, style: FcType.subhead.tint(c.textPrimary), maxLines: 1, overflow: TextOverflow.ellipsis)),
+                        Text(Fmt.kcal(r.topSources[i].kcal), style: FcType.subhead.semibold.tabular.tint(c.textPrimary)),
+                      ]),
+                    ],
                   ]),
                 ),
               ],
-              const SizedBox(height: 12),
-              SectionCard(
-                title: 'Next week',
-                icon: Icons.flag_outlined,
+              if (r.lowNutrients.isNotEmpty) ...[
+                Gap.v32,
+                const SectionHeader('Often low'),
+                Wrap(spacing: Space.x2, runSpacing: Space.x2, children: [
+                  for (final (k, days) in r.lowNutrients) FcTag('${NutrientCatalog.byKey[k]?.name ?? k} · $days d', color: c.warning),
+                ]),
+              ],
+              Gap.v32,
+              const SectionHeader('Next week'),
+              FcCard(
+                padding: Insets.cardLoose,
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('Target ${Fmt.kcal(r.nextTarget)} · ${Fmt.number(r.nextStepGoal)} steps/day', style: t.textTheme.titleMedium),
-                  for (final n in r.notes) ...[const SizedBox(height: 8), Text('• $n')],
+                  Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Expanded(child: StatTile(label: 'Daily target', value: Fmt.number(r.nextTarget), sub: 'kcal')),
+                    Expanded(child: StatTile(label: 'Steps a day', value: Fmt.number(r.nextStepGoal))),
+                  ]),
+                  for (final n in r.notes) ...[Gap.v12, Text(n, style: FcType.subhead.tint(c.textSecondary))],
                 ]),
               ),
             ],
           ),
-        AsyncError(:final error) => Center(child: Text('$error')),
-        AsyncData() => const EmptyState(art: EmptyArt.chart, title: 'Not enough data yet', message: 'Log and weigh in for a week to get your first review.'),
-        _ => const Center(child: CircularProgressIndicator()),
+        AsyncError(:final error) => EmptyState(art: EmptyArt.chart, title: 'Something went wrong', message: '$error'),
+        AsyncData() => const Center(child: EmptyState(art: EmptyArt.chart, title: 'Not enough data yet', message: 'Log and weigh in for a week to get your first review.')),
+        _ => ListView(padding: Insets.screenList, children: const [Gap.v16, Skeleton(), Gap.v16, Skeleton(height: Space.x10 * 4)]),
       },
     );
   }
 }
 
 class _Verdict extends StatelessWidget {
-  const _Verdict({required this.verdict, required this.record});
+  const _Verdict({required this.verdict});
   final WeeklyVerdict verdict;
-  final String record;
+
   @override
   Widget build(BuildContext context) {
-    final t = Theme.of(context);
-    final (label, color, text) = switch (verdict) {
-      WeeklyVerdict.win => ('Week won', FcColors.win, 'The trend moved toward your goal.'),
-      WeeklyVerdict.draw => ('Week drawn', FcColors.draw, 'The trend held steady.'),
-      WeeklyVerdict.loss => ('Week lost', FcColors.loss, 'The trend moved away from your goal. One week is noise — look at the pattern.'),
-      WeeklyVerdict.unknown => ('Not enough data', t.colorScheme.onSurfaceVariant, 'Weigh in at least 3 times a week for a verdict.'),
+    final c = context.fc;
+    final (label, result, text) = switch (verdict) {
+      WeeklyVerdict.win => ('Week won', MatchResult.win, 'The trend moved toward your goal.'),
+      WeeklyVerdict.draw => ('Week drawn', MatchResult.draw, 'The trend held steady.'),
+      WeeklyVerdict.loss => ('Week lost', MatchResult.loss, 'The trend moved away from your goal. One week is noise; look at the pattern.'),
+      WeeklyVerdict.unknown => ('Not enough data', null, 'Weigh in at least 3 times a week for a verdict.'),
     };
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(colors: [color.withValues(alpha: 0.25), color.withValues(alpha: 0.05)]),
-        borderRadius: BorderRadius.circular(20),
-      ),
+    return Semantics(
+      label: '$label. $text',
+      excludeSemantics: true,
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(label, style: t.textTheme.headlineSmall?.copyWith(color: color, fontWeight: FontWeight.w800)),
-        const SizedBox(height: 4),
-        Text(text),
-        const SizedBox(height: 8),
-        Text('Days: $record', style: t.textTheme.labelLarge),
+        Text(label, style: FcType.displaySmall.tint(c.textPrimary)),
+        Gap.v8,
+        if (result != null) ...[MatchBadge(result, large: true), Gap.v12],
+        Text(text, style: FcType.body.tint(c.textSecondary)),
       ]),
     );
   }

@@ -1,0 +1,17 @@
+---
+/**
+ * A generic, CSS-drawn phone frame: a rounded rectangle with a subtle bezel.
+ * Deliberately not a depiction of any real device.
+ */
+interface Props {
+  class?: string;
+  label?: string;
+}
+const { class: cls, label } = Astro.props;
+---
+
+<div class:list={['phone', cls]} role={label ? 'group' : undefined} aria-label={label}>
+  <div class="phone__screen">
+    <slot />
+  </div>
+</div>

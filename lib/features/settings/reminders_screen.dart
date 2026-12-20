@@ -1,9 +1,11 @@
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forkcast/app/providers.dart';
+import 'package:forkcast/core/design/design.dart';
 import 'package:forkcast/data/db/database.dart';
 import 'package:forkcast/data/repos/profile_repository.dart';
 import 'package:forkcast/domain/engine/reminder_planner.dart';
+import 'package:forkcast/features/tour/tour_anchor.dart';
 import 'package:material_ui/material_ui.dart';
 
 class RemindersScreen extends ConsumerWidget {
@@ -19,63 +21,88 @@ class RemindersScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final t = Theme.of(context);
+    final c = context.fc;
     final p = ref.watch(profileProvider).value;
-    if (p == null) return const Scaffold();
+    if (p == null) return const FcDetailPage(title: 'Reminders', body: SizedBox.shrink());
     final toggles = p.reminderToggles;
     final adaptations = ref.watch(notificationServiceProvider).adaptations;
-    return Scaffold(
-      appBar: AppBar(title: const Text('Reminders')),
+    return FcDetailPage(
+      title: 'Reminders',
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: Insets.screenList,
         children: [
-          Text(
-            'Forkcast plans reminders around your own routine, never during quiet hours, and at most 6 a day. '
-            'If you ignore a reminder type several times in a row, it automatically drops to every other day.',
-            style: t.textTheme.bodyMedium?.copyWith(color: t.colorScheme.onSurfaceVariant),
+          Gap.v16,
+          TourAnchor(
+            target: TourTarget.remindersQuiet,
+            child: Text(
+              'Forkcast plans reminders around your own routine, never during quiet hours, and at most 6 a day. '
+              'If you ignore a reminder type several times in a row, it drops to every other day.',
+              style: FcType.subhead.tint(c.textSecondary),
+            ),
           ),
-          const SizedBox(height: 16),
-          Card(
-            child: Column(children: [
-              for (final type in ReminderType.values)
-                SwitchListTile(
-                  title: Text(type.label),
-                  subtitle: Text([_descriptions[type]!, ?adaptations[type]].join('\n')),
+          Gap.v24,
+          TourAnchor(
+            target: TourTarget.remindersTypes,
+            child: FcGroup(children: [
+            for (final type in ReminderType.values)
+              FcRow(
+                icon: _icon(type),
+                title: type.label,
+                subtitle: [_descriptions[type]!, ?adaptations[type]].join('\n'),
+                chevron: false,
+                trailing: Switch(
                   value: toggles[type] ?? true,
                   onChanged: (v) async {
                     await ref.read(profileRepoProvider).setReminderToggle(type, v);
                     ref.read(appActionsProvider).changed();
                   },
                 ),
-            ]),
+              ),
+          ]),
           ),
-          const SizedBox(height: 16),
-          ListTile(
-            title: const Text('Minimum steps for a walk quest'),
-            subtitle: Text('${p.minWalkSteps} steps within the window'),
-            trailing: DropdownButton<int>(
-              value: p.minWalkSteps,
-              items: [for (final s in [600, 800, 1000, 1500, 2000]) DropdownMenuItem(value: s, child: Text('$s'))],
-              onChanged: (v) async {
-                if (v == null) return;
-                await ref.read(profileRepoProvider).update(UserProfilesCompanion(minWalkSteps: Value(v)));
-                ref.read(appActionsProvider).changed();
-              },
+          Gap.v24,
+          FcGroup(header: 'Walk quests', children: [
+            FcRow(
+              icon: FcIcons.steps,
+              title: 'Minimum steps',
+              subtitle: '${p.minWalkSteps} steps within the window',
+              chevron: false,
+              trailing: DropdownButtonHideUnderline(
+                child: DropdownButton<int>(
+                  value: p.minWalkSteps,
+                  borderRadius: Radii.cardR,
+                  dropdownColor: c.surface2,
+                  style: FcType.body.tabular.tint(c.textPrimary),
+                  icon: Icon(FcIcons.down, size: Sizes.iconSmall, color: c.textTertiary),
+                  items: [for (final s in [600, 800, 1000, 1500, 2000]) DropdownMenuItem(value: s, child: Text('$s'))],
+                  onChanged: (v) async {
+                    if (v == null) return;
+                    await ref.read(profileRepoProvider).update(UserProfilesCompanion(minWalkSteps: Value(v)));
+                    ref.read(appActionsProvider).changed();
+                  },
+                ),
+              ),
             ),
-          ),
-          const SizedBox(height: 8),
-          OutlinedButton.icon(
+          ]),
+          Gap.v24,
+          FcButton.secondary(
+            label: 'Check notification permission',
+            icon: FcIcons.bell,
             onPressed: () async {
               final ok = await ref.read(notificationSchedulerProvider).requestPermission();
-              if (context.mounted) {
-                ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(ok ? 'Notifications allowed' : 'Notifications are off — enable them in iOS Settings → Forkcast.')));
-              }
+              if (context.mounted) showToast(context, ok ? 'Notifications allowed' : 'Notifications are off. Enable them in iOS Settings → Forkcast.');
             },
-            icon: const Icon(Icons.notifications_active_outlined),
-            label: const Text('Check notification permission'),
           ),
         ],
       ),
     );
   }
+
+  static IconData _icon(ReminderType t) => switch (t) {
+        ReminderType.weighIn => FcIcons.scale,
+        ReminderType.meal => FcIcons.meal,
+        ReminderType.walk => FcIcons.walk,
+        ReminderType.closeDay => FcIcons.moon,
+        ReminderType.checkIn => FcIcons.calendar,
+      };
 }

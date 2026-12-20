@@ -1,8 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:forkcast/app/appearance.dart';
 import 'package:forkcast/app/home_shell.dart';
 import 'package:forkcast/app/providers.dart';
-import 'package:forkcast/core/theme.dart';
+import 'package:forkcast/core/design/design.dart';
 import 'package:forkcast/features/onboarding/onboarding_screen.dart';
+import 'package:forkcast/features/tour/tour_host.dart';
+import 'package:forkcast/l10n/gen/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ForkcastApp extends ConsumerWidget {
@@ -11,12 +14,16 @@ class ForkcastApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final profile = ref.watch(profileProvider);
-    return MaterialApp(
+    // TourHost swaps in a sandboxed practice copy while a guided tour runs.
+    return TourHost(
+        child: MaterialApp(
       title: 'Forkcast',
       debugShowCheckedModeBanner: false,
-      theme: FcTheme.dark(),
+      theme: FcTheme.light(),
       darkTheme: FcTheme.dark(),
-      themeMode: ThemeMode.dark,
+      themeMode: ref.watch(appearanceProvider),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
       // Tap anywhere outside a field to dismiss the keyboard (iOS number pads
       // have no Done key).
       builder: (context, child) => GestureDetector(
@@ -30,14 +37,15 @@ class ForkcastApp extends ConsumerWidget {
         AsyncError(:final error) => _Fatal(error),
         _ => const _Splash(),
       },
-    );
+    ));
   }
 }
 
 class _Splash extends StatelessWidget {
   const _Splash();
   @override
-  Widget build(BuildContext context) => const Scaffold(body: Center(child: CircularProgressIndicator()));
+  // Matches the launch screen: Ember background, glyph, no text.
+  Widget build(BuildContext context) => const ColoredBox(color: LaunchColors.background, child: Center(child: LaunchGlyph()));
 }
 
 class _Fatal extends StatelessWidget {
@@ -47,8 +55,8 @@ class _Fatal extends StatelessWidget {
   Widget build(BuildContext context) => Scaffold(
         body: Center(
           child: Padding(
-            padding: const EdgeInsets.all(24),
-            child: Text('Forkcast could not open its database.\n\n$error', textAlign: TextAlign.center),
+            padding: Insets.all(Space.x6),
+            child: EmptyState(art: EmptyArt.spark, title: 'Forkcast could not open its database', message: '$error'),
           ),
         ),
       );

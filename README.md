@@ -26,5 +26,17 @@ Docs:
 - [Decisions](docs/DECISIONS.md)
 - [Progress checklist](docs/PROGRESS.md)
 - [Screenshots](docs/screenshots/)
+- [Design revamp report](docs/REPORT_DESIGN.md)
+- [Guided tour + website report](docs/REPORT_TOUR_WEBSITE.md)
 
 Forkcast is not medical advice.
+
+## Guided tour
+
+Settings → Help → **Take a tour** opens seven short tours. Each one runs in a sandbox: a throwaway copy of the app with demo data, so nothing you do in a tour touches your log, Apple Health or reminders. New users are offered the 3-minute tour after onboarding, and the "?" button on Capture review, Recipe composer, Progress and Game opens the tour for that screen. Code: `lib/features/tour/`.
+
+## Website
+
+The landing site lives in [`website/`](website/) (Astro, static, deployed to GitHub Pages by
+`.github/workflows/website.yml`). See [website/README.md](website/README.md) to run it locally, export design tokens,
+regenerate screenshots and set up deployment.

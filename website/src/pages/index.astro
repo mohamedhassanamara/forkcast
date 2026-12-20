@@ -1,0 +1,406 @@
+---
+import Base from '../layouts/Base.astro';
+import Phone from '../components/Phone.astro';
+import ThemedShot from '../components/ThemedShot.astro';
+import Icon from '../components/Icon.astro';
+import Cta from '../components/Cta.astro';
+import ChatMock from '../components/ChatMock.astro';
+import PasteMock from '../components/PasteMock.astro';
+import { config } from '../config';
+import { url } from '../lib/url';
+import WeightChart from '../components/WeightChart.astro';
+
+const minerals = ['Calcium', 'Iron', 'Magnesium', 'Zinc', 'Potassium', 'Sodium', 'Phosphorus', 'Selenium', 'Copper', 'Manganese', 'Iodine'];
+const vitamins = ['Vitamin A', 'Vitamin C', 'Vitamin D', 'Vitamin E', 'Vitamin K', 'B1', 'B2', 'B3', 'B5', 'B6', 'Folate', 'B12', 'Choline'];
+
+const healthReads = [
+  ['Weight', 'your trend and the adaptive energy estimate'],
+  ['Body fat % and lean body mass', 'shown on Progress'],
+  ['Steps (hourly)', 'planning walks and checking walk quests'],
+  ['Walking + running distance', 'shown with your activity'],
+  ['Active and resting energy', 'an optional, small activity adjustment to the daily target'],
+  ['Workouts', 'shown on Today'],
+  ['Sleep, resting heart rate, heart rate variability', 'context on Progress'],
+  ['Water', 'shown with your day'],
+  ['Meals from other apps', 'only if you turn on “Import meals from other apps” (off by default)'],
+] as const;
+
+const healthWrites = [
+  ['Nutrition for each logged item', 'energy, protein, carbs, fat (total, saturated, mono, poly), fiber, sugar, cholesterol, caffeine, and the known vitamins and minerals'],
+  ['Weight', 'weigh-ins you enter in Forkcast'],
+  ['Body fat %', 'when you enter it'],
+  ['Water', 'from water and zero-calorie drinks'],
+] as const;
+
+const codex = [
+  { name: 'Vitamin C', tier: 'gold', days: 30 },
+  { name: 'Magnesium', tier: 'silver', days: 10 },
+  { name: 'Iron', tier: 'bronze', days: 3 },
+  { name: 'Vitamin D', tier: 'locked', days: 0 },
+] as const;
+---
+
+<Base>
+  <!-- 1. Hero -->
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="container hero__inner">
+      <div class="hero__copy">
+        <Icon size={72} class="hero__icon" />
+        <p class="eyebrow">Forkcast for iPhone</p>
+        <h1 id="hero-title" class="hero__title">
+          <span class="visually-hidden">{config.siteName}: </span>{config.tagline}
+        </h1>
+        <p class="lead">
+          A food, micronutrient and weight tracker that turns each day into a match. Paste a meal from your AI chat, check it against
+          verified USDA data, and let an adaptive engine learn what your body actually burns.
+        </p>
+        <Cta />
+        <p class="hero__note muted">For iPhone. No account. Your data stays on your phone.</p>
+      </div>
+      <div class="hero__visual">
+        <Phone class="hero__phone">
+          <ThemedShot name="today" eager sizes="(min-width: 1024px) 320px, (min-width: 768px) 300px, 68vw" />
+        </Phone>
+        <div class="ring-card" aria-hidden="true">
+          <svg class="ring" viewBox="0 0 120 120" width="120" height="120">
+            <circle class="ring__track" cx="60" cy="60" r="50" />
+            <circle class="ring__arc ring__arc--kcal" cx="60" cy="60" r="50" pathLength="100" />
+            <circle class="ring__track ring__track--inner" cx="60" cy="60" r="38" />
+            <circle class="ring__arc ring__arc--protein" cx="60" cy="60" r="38" pathLength="100" />
+          </svg>
+          <div class="ring-card__text">
+            <span class="ring-card__label">Today</span>
+            <span class="ring-card__value"><span class="dot dot--accent"></span>Calories</span>
+            <span class="ring-card__value"><span class="dot dot--protein"></span>Protein</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Capture -->
+  <section id="capture" class="section capture-section" aria-labelledby="capture-title">
+    <div class="container">
+      <header class="section__header" data-reveal>
+        <p class="eyebrow">AI meal capture</p>
+        <h2 id="capture-title">Snap. Paste. Done.</h2>
+        <p class="lead">
+          Use the AI chat you already have. Forkcast gives it a prompt, the AI answers with structured food data, and you check every
+          item before anything is saved.
+        </p>
+      </header>
+
+      <div class="capture" data-capture data-active="1">
+        <div class="capture__stage" aria-hidden="true">
+          <Phone class="capture__phone">
+            <div class="capture__layer capture__layer--1"><ChatMock decorative /></div>
+            <div class="capture__layer capture__layer--2"><PasteMock /></div>
+            <div class="capture__layer capture__layer--3"><ThemedShot name="capture_review" alt="" sizes="320px" /></div>
+          </Phone>
+        </div>
+
+        <ol class="capture__steps">
+          <li class="step" data-step="1">
+            <div class="step__text">
+              <span class="step__num" aria-hidden="true">1</span>
+              <h3>Snap it in your AI chat</h3>
+              <p>
+                Copy the Forkcast prompt once, then send a photo or a description of your meal to the AI chat of your choice. It replies
+                with a small block of JSON: foods, grams, nutrients, assumptions and a confidence for each item.
+              </p>
+            </div>
+            <div class="step__visual">
+              <div class="mock-frame"><ChatMock /></div>
+            </div>
+          </li>
+          <li class="step" data-step="2">
+            <div class="step__text">
+              <span class="step__num" aria-hidden="true">2</span>
+              <h3>Paste it into Forkcast</h3>
+              <p>
+                Copy the reply. When you open Forkcast it notices the capture on your clipboard and offers to paste it. Nothing is read
+                until you tap Paste.
+              </p>
+            </div>
+            <div class="step__visual">
+              <div class="mock-frame"><PasteMock /></div>
+            </div>
+          </li>
+          <li class="step" data-step="3">
+            <div class="step__text">
+              <span class="step__num" aria-hidden="true">3</span>
+              <h3>Review, then log</h3>
+              <p>
+                Every item lands on a review screen with its grams, calories and the AI’s assumptions. Adjust a portion, swap in a
+                verified USDA food, or remove an item. Then log it in one tap.
+              </p>
+            </div>
+            <div class="step__visual">
+              <Phone class="phone--small">
+                <ThemedShot name="capture_review" sizes="(min-width: 768px) 260px, 62vw" />
+              </Phone>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Macros and micros -->
+  <section id="nutrients" class="section section--alt" aria-labelledby="nutrients-title">
+    <div class="container split">
+      <div class="split__copy" data-reveal>
+        <p class="eyebrow">Macros and micros</p>
+        <h2 id="nutrients-title">More than calories.</h2>
+        <p class="lead">
+          Protein, carbs, fat and fiber sit next to 24 vitamins and minerals, each measured against the Dietary Reference Intake for
+          your age and sex.
+        </p>
+        <p>
+          <strong>Unknown is not zero.</strong> When a food has no value for a nutrient, Forkcast shows it as unknown instead of counting
+          it as 0, so a gap in the data never looks like a gap in your diet.
+        </p>
+        <ul class="chips" aria-label="Vitamins and minerals tracked" data-stagger>
+          {minerals.map((n, i) => <li class="chip chip--mineral" style={`--i:${i}`}>{n}</li>)}
+          {vitamins.map((n, i) => <li class="chip chip--vitamin" style={`--i:${i + minerals.length}`}>{n}</li>)}
+        </ul>
+      </div>
+      <div class="split__visual duo" data-stagger>
+        <Phone class="duo__back" ><ThemedShot name="today" sizes="(min-width: 1024px) 260px, 44vw" /></Phone>
+        <Phone class="duo__front"><ThemedShot name="micros_heatmap" sizes="(min-width: 1024px) 260px, 44vw" /></Phone>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Engine -->
+  <section id="engine" class="section" aria-labelledby="engine-title">
+    <div class="container">
+      <header class="section__header" data-reveal>
+        <p class="eyebrow">The smart engine</p>
+        <h2 id="engine-title">It reads the trend, not the scale.</h2>
+        <p class="lead">
+          Daily weigh-ins bounce around with water and salt. Forkcast smooths them into a trend and compares it with what you ate.
+        </p>
+      </header>
+
+      <figure class="chart-card" data-stagger>
+        <WeightChart id="chart-sm" class="chart--sm" width={360} height={250} dotRadius={2.6} />
+        <WeightChart id="chart-lg" class="chart--lg" width={960} height={340} dotRadius={4} />
+        <figcaption class="chart-legend">
+          <span><span class="legend-dot" aria-hidden="true"></span>Weigh-ins</span>
+          <span><span class="legend-line" aria-hidden="true"></span>Trend</span>
+          <span class="muted">Illustrative data, kg</span>
+        </figcaption>
+      </figure>
+
+      <ul class="cards cards--3">
+        <li class="card" data-reveal>
+          <h3>Adaptive TDEE</h3>
+          <p>
+            Starts from a standard formula, then learns your real energy expenditure from what you log and how your trend moves. Your
+            target follows that estimate, in small steps.
+          </p>
+        </li>
+        <li class="card" data-reveal>
+          <h3>Drift detection</h3>
+          <p>
+            Compares your trend with your plan over the last two to four weeks: on track, slower, faster, a plateau, or logging gaps
+            that make the numbers unreliable. Each state comes with the reason.
+          </p>
+        </li>
+        <li class="card" data-reveal>
+          <h3>Walks before cuts</h3>
+          <p>
+            When progress stalls, Forkcast first suggests short walks at times that fit your day, such as after your largest meals,
+            before it suggests eating less.
+          </p>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 5. Game -->
+  <section id="game" class="section section--alt" aria-labelledby="game-title">
+    <div class="container">
+      <header class="section__header" data-reveal>
+        <p class="eyebrow">The game</p>
+        <h2 id="game-title">Every day is a match.</h2>
+        <p class="lead">
+          Close the day and it is scored: calories in your band, protein, nutrients, activity, logging and a weigh-in. Days under your
+          safety floor never count as a win.
+        </p>
+      </header>
+
+      <div class="game-grid">
+        <div class="game-panel">
+          <div class="results" role="list" aria-label="Example week of results" data-stagger>
+            {
+              (['win', 'win', 'draw', 'win', 'loss', 'win', 'draw'] as const).map((r, i) => (
+                <span class:list={['result', `result--${r}`]} role="listitem" style={`--i:${i}`}>
+                  <span aria-hidden="true">{r[0]!.toUpperCase()}</span>
+                  <span class="visually-hidden">{r}</span>
+                </span>
+              ))
+            }
+          </div>
+
+          <div class="rank" data-reveal>
+            <span class="rank__badge" aria-hidden="true">
+              <svg viewBox="0 0 40 40" width="40" height="40"><path class="rank__shield" d="M20 3 6 8v10c0 9 6 15.5 14 19 8-3.5 14-10 14-19V8L20 3Z" /><path class="rank__arrow" d="M14 25 26 13M17 13h9v9" /></svg>
+            </span>
+            <div>
+              <p class="rank__name">Hunter I</p>
+              <p class="muted small">Six ranks from Sprout to Titan, three divisions each. The top ones take months.</p>
+            </div>
+          </div>
+
+          <div class="boss" data-stagger>
+            <div class="boss__head">
+              <p class="boss__name">Plateau Boss</p>
+              <p class="muted small">160 / 1000 HP</p>
+            </div>
+            <div class="boss__bar" aria-hidden="true"><span class="boss__fill"></span></div>
+            <p class="small">
+              Appears when your trend stalls. Walk quests, fully logged days and a trend that moves again wear it down.
+            </p>
+          </div>
+
+          <div>
+            <p class="small strong">Nutrient Codex</p>
+            <ul class="codex" aria-label="Example Nutrient Codex cards" data-stagger>
+              {
+                codex.map((c, i) => (
+                  <li class:list={['codex__card', `codex__card--${c.tier}`]} style={`--i:${i}`}>
+                    <span class="codex__name">{c.name}</span>
+                    <span class="codex__tier">{c.tier === 'locked' ? 'Locked' : `${c.tier[0]!.toUpperCase()}${c.tier.slice(1)} · ${c.days} days`}</span>
+                  </li>
+                ))
+              }
+            </ul>
+            <p class="muted small">Hit a nutrient’s target on 3, 10 and 30 days to earn bronze, silver and gold.</p>
+          </div>
+        </div>
+
+        <div class="trio">
+          <Phone><ThemedShot name="game" sizes="(min-width: 1024px) 220px, 30vw" /></Phone>
+          <Phone><ThemedShot name="boss" sizes="(min-width: 1024px) 220px, 30vw" /></Phone>
+          <Phone><ThemedShot name="match_result" sizes="(min-width: 1024px) 220px, 30vw" /></Phone>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. Health -->
+  <section id="health" class="section" aria-labelledby="health-title">
+    <div class="container">
+      <header class="section__header" data-reveal>
+        <p class="eyebrow">Apple Health</p>
+        <h2 id="health-title">Apple Health, both ways.</h2>
+        <p class="lead">
+          Optional. Connect it and Forkcast reads what it needs to estimate your trend and activity, and writes back what you log.
+          You choose each type in the iOS permission sheet.
+        </p>
+      </header>
+
+      <div class="health-flow" aria-hidden="true" data-stagger>
+        <div class="health-flow__node"><Icon size={56} /><span>Forkcast</span></div>
+        <div class="health-flow__arrows">
+          <span class="flow-arrow flow-arrow--out"><span class="flow-arrow__label">writes</span></span>
+          <span class="flow-arrow flow-arrow--in"><span class="flow-arrow__label">reads</span></span>
+        </div>
+        <div class="health-flow__node">
+          <span class="heart"><svg viewBox="0 0 24 24" width="32" height="32"><path d="M12 21s-7.5-4.6-9.6-9.4C.9 8.2 3 4.5 6.6 4.5c2.1 0 3.6 1.2 4.4 2.6.8-1.4 2.3-2.6 4.4-2.6 3.6 0 5.7 3.7 4.2 7.1C19.5 16.4 12 21 12 21Z" /></svg></span>
+          <span>Apple Health</span>
+        </div>
+      </div>
+
+      <div class="health">
+        <div class="card health__col" data-reveal>
+          <h3>Reads from Health</h3>
+          <ul class="health__list">
+            {healthReads.map(([what, why]) => <li><strong>{what}</strong><span>{why}</span></li>)}
+          </ul>
+        </div>
+        <div class="card health__col" data-reveal>
+          <h3>Writes to Health</h3>
+          <ul class="health__list">
+            {healthWrites.map(([what, why]) => <li><strong>{what}</strong><span>{why}</span></li>)}
+          </ul>
+          <p class="muted small">
+            Writing nutrition can be turned off in Settings › Apple Health. Deleting a logged item also removes its samples from Health.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. Verified food data -->
+  <section id="foods" class="section section--alt" aria-labelledby="foods-title">
+    <div class="container split split--reverse">
+      <div class="split__copy" data-reveal>
+        <p class="eyebrow">Verified food data</p>
+        <h2 id="foods-title">369 verified foods.</h2>
+        <p class="lead">
+          Search a built-in list of 369 everyday foods from <strong>USDA FoodData Central</strong> (SR Legacy), with real household
+          portions and their gram weights. Build recipes from them and log a serving.
+        </p>
+        <ul class="ticks">
+          <li><span class="tick tick--verified" aria-hidden="true"></span>Values are per 100 g of edible portion, straight from the source.</li>
+          <li><span class="tick tick--verified" aria-hidden="true"></span>A value the source does not have stays unknown. It is never filled in as 0.</li>
+          <li><span class="tick tick--ai" aria-hidden="true"></span>AI captures are labelled as estimates, so you always know which numbers are measured.</li>
+        </ul>
+        <p class="muted small">
+          USDA FoodData Central is public domain under CC0 1.0. Dietary Reference Intakes come from the National Academies, as
+          summarised by the NIH Office of Dietary Supplements.
+        </p>
+      </div>
+      <div class="split__visual duo" data-stagger>
+        <Phone class="duo__back"><ThemedShot name="recipe_composer" sizes="(min-width: 1024px) 260px, 44vw" /></Phone>
+        <Phone class="duo__front"><ThemedShot name="food_search" sizes="(min-width: 1024px) 260px, 44vw" /></Phone>
+      </div>
+    </div>
+  </section>
+
+  <!-- Tour -->
+  <section id="tour" class="section" aria-labelledby="tour-title">
+    <div class="container split">
+      <div class="split__copy" data-reveal>
+        <p class="eyebrow">Built-in guided tour</p>
+        <h2 id="tour-title">Learn it in three minutes.</h2>
+        <p class="lead">
+          A guided tour walks you through capture, recipes, progress and the game on realistic sample data. It runs in a sandbox, so
+          your own log and Apple Health are never touched.
+        </p>
+        <p>Start it any time from Settings › Help, or tap “?” on a screen to learn just that screen.</p>
+      </div>
+      <div class="split__visual">
+        <Phone class="phone--medium"><ThemedShot name="tour_spotlight" sizes="(min-width: 1024px) 280px, 62vw" /></Phone>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. Privacy -->
+  <section id="privacy" class="section section--alt" aria-labelledby="privacy-title">
+    <div class="container privacy-band" data-reveal>
+      <div class="privacy-band__icon" aria-hidden="true">
+        <svg viewBox="0 0 48 48" width="48" height="48"><path d="M24 4 8 10v12c0 10 7 18 16 22 9-4 16-12 16-22V10L24 4Z" /><path class="check" d="m17 24 5 5 9-10" /></svg>
+      </div>
+      <div>
+        <h2 id="privacy-title">Your data stays on your phone.</h2>
+        <p class="lead">No account, no server, no analytics. Your log lives in a database on your iPhone, and this website has no trackers or cookies.</p>
+        <p><a class="link-arrow" href={url('privacy/')}>Read the privacy policy</a></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9. Final CTA -->
+  <section class="section final" aria-labelledby="final-title">
+    <div class="container final__inner" data-reveal>
+      <Icon size={88} />
+      <h2 id="final-title">{config.tagline}</h2>
+      <p class="lead">Forkcast is a personal project for iPhone. Follow along, read the code and build it yourself on GitHub.</p>
+      <Cta align="center" />
+      <p class="muted small">Forkcast is not medical advice.</p>
+    </div>
+  </section>
+</Base>

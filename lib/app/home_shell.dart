@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forkcast/app/navigation.dart';
 import 'package:forkcast/app/providers.dart';
+import 'package:forkcast/core/design/design.dart';
 import 'package:forkcast/domain/engine/dates.dart';
 import 'package:forkcast/domain/entities/enums.dart';
 import 'package:forkcast/features/capture/paste_flow.dart';
@@ -14,6 +15,7 @@ import 'package:forkcast/features/progress/weekly_review_screen.dart';
 import 'package:forkcast/features/settings/settings_screen.dart';
 import 'package:forkcast/features/today/today_screen.dart';
 import 'package:forkcast/features/today/weight_sheet.dart';
+import 'package:forkcast/features/tour/tour_entry.dart';
 import 'package:material_ui/material_ui.dart';
 
 class HomeShell extends ConsumerStatefulWidget {
@@ -35,7 +37,11 @@ class _HomeShellState extends ConsumerState<HomeShell> with WidgetsBindingObserv
     final notifications = ref.read(notificationServiceProvider);
     _opens = notifications.opens.listen(_handlePayload);
     unawaited(notifications.init());
-    WidgetsBinding.instance.addPostFrameCallback((_) => _onForeground());
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      unawaited(_onForeground());
+      // After onboarding: offer the guided tour once (never inside the tour).
+      if (mounted) unawaited(TourOffer.maybeShow(context, ref));
+    });
   }
 
   @override
@@ -84,14 +90,29 @@ class _HomeShellState extends ConsumerState<HomeShell> with WidgetsBindingObserv
   @override
   Widget build(BuildContext context) {
     final tab = ref.watch(tabProvider);
+    final c = context.fc;
     const pages = [TodayScreen(), LogScreen(), ProgressScreen(), GameScreen(), SettingsScreen()];
+    // Today has its own Paste button; Settings is not a logging surface.
+    final showBanner = _clipboardBanner && tab != AppTab.settings && tab != AppTab.today;
     return Scaffold(
+      backgroundColor: c.bg,
       body: Column(
         children: [
-          Expanded(child: IndexedStack(index: tab.index, children: pages)),
+          Expanded(
+            // Fade-through between tabs without losing each tab's state.
+            child: TweenAnimationBuilder<double>(
+              key: ValueKey(tab),
+              tween: Tween(begin: Motion.reduced(context) ? 1 : 0, end: 1),
+              duration: Motion.base,
+              curve: Motion.emphasized,
+              builder: (_, t, child) => Opacity(opacity: t, child: Transform.scale(scale: 0.985 + 0.015 * t, child: child)),
+              child: IndexedStack(index: tab.index, children: pages),
+            ),
+          ),
           AnimatedSize(
-            duration: const Duration(milliseconds: 250),
-            child: _clipboardBanner && tab != AppTab.settings
+            duration: Motion.base,
+            curve: Motion.emphasized,
+            child: showBanner
                 ? _ClipboardBanner(
                     onPaste: () {
                       setState(() {
@@ -109,16 +130,63 @@ class _HomeShellState extends ConsumerState<HomeShell> with WidgetsBindingObserv
           ),
         ],
       ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: tab.index,
-        onDestinationSelected: (i) => ref.read(tabProvider.notifier).go(AppTab.values[i]),
-        destinations: const [
-          NavigationDestination(icon: Icon(Icons.wb_sunny_outlined), selectedIcon: Icon(Icons.wb_sunny), label: 'Today'),
-          NavigationDestination(icon: Icon(Icons.search), selectedIcon: Icon(Icons.manage_search), label: 'Log'),
-          NavigationDestination(icon: Icon(Icons.show_chart), selectedIcon: Icon(Icons.insights), label: 'Progress'),
-          NavigationDestination(icon: Icon(Icons.emoji_events_outlined), selectedIcon: Icon(Icons.emoji_events), label: 'Game'),
-          NavigationDestination(icon: Icon(Icons.tune), selectedIcon: Icon(Icons.tune), label: 'Settings'),
-        ],
+      bottomNavigationBar: _TabBar(
+        selected: tab,
+        onSelect: (t) {
+          if (t != tab) Haptics.tap();
+          ref.read(tabProvider.notifier).go(t);
+        },
+      ),
+    );
+  }
+}
+
+class _TabBar extends StatelessWidget {
+  const _TabBar({required this.selected, required this.onSelect});
+  final AppTab selected;
+  final ValueChanged<AppTab> onSelect;
+
+  static const _items = [
+    (AppTab.today, 'Today', FcIcons.today, FcIcons.todayOn),
+    (AppTab.log, 'Log', FcIcons.log, FcIcons.logOn),
+    (AppTab.progress, 'Progress', FcIcons.progress, FcIcons.progressOn),
+    (AppTab.game, 'Game', FcIcons.game, FcIcons.gameOn),
+    (AppTab.settings, 'Settings', FcIcons.settings, FcIcons.settingsOn),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.fc;
+    return DecoratedBox(
+      decoration: BoxDecoration(color: c.isDark ? c.bg : c.surface1, border: Border(top: BorderSide(color: c.border))),
+      child: SafeArea(
+        top: false,
+        child: SizedBox(
+          height: Sizes.tabBar,
+          child: Row(children: [
+            for (final (tab, label, icon, iconOn) in _items)
+              Expanded(
+                child: Semantics(
+                  selected: tab == selected,
+                  button: true,
+                  label: '$label tab',
+                  excludeSemantics: true,
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () => onSelect(tab),
+                    child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                      AnimatedSwitcher(
+                        duration: Motion.fast,
+                        child: Icon(tab == selected ? iconOn : icon, key: ValueKey(tab == selected), size: Sizes.icon + 2, color: tab == selected ? c.accent : c.textTertiary),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(label, style: FcType.tabLabel.tint(tab == selected ? c.accent : c.textTertiary), maxLines: 1),
+                    ]),
+                  ),
+                ),
+              ),
+          ]),
+        ),
       ),
     );
   }
@@ -131,21 +199,20 @@ class _ClipboardBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = Theme.of(context);
-    return Material(
-      color: Colors.transparent,
+    final c = context.fc;
+    return Padding(
+      padding: Insets.fromLTRB(Space.x3, Space.x1, Space.x3, Space.x2),
       child: Container(
         width: double.infinity,
-        margin: const EdgeInsets.fromLTRB(12, 4, 12, 8),
-        padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
-        decoration: BoxDecoration(color: t.colorScheme.primary.withValues(alpha: 0.15), borderRadius: BorderRadius.circular(16)),
+        padding: Insets.fromLTRB(Space.x4, Space.x1, Space.x1, Space.x1),
+        decoration: BoxDecoration(color: c.surface2, borderRadius: Radii.cardR),
         child: Row(
           children: [
-            Icon(Icons.content_paste, color: t.colorScheme.primary),
-            const SizedBox(width: 12),
-            const Expanded(child: Text('Copied an AI meal capture? Paste it to log.')),
-            TextButton(onPressed: onPaste, child: const Text('Paste')),
-            IconButton(onPressed: onDismiss, icon: const Icon(Icons.close), tooltip: 'Dismiss'),
+            Icon(FcIcons.paste, size: Sizes.icon - 2, color: c.textSecondary),
+            Gap.h12,
+            Expanded(child: Text('Copied an AI meal capture?', style: FcType.subhead.tint(c.textPrimary), maxLines: 2)),
+            FcButton.tertiary(label: 'Paste', onPressed: onPaste),
+            FcIconButton(icon: FcIcons.close, label: 'Dismiss', onPressed: onDismiss, color: c.textTertiary),
           ],
         ),
       ),
