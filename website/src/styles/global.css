@@ -251,9 +251,9 @@ main:focus {
   position: sticky;
   top: 0;
   z-index: 50;
-  background: color-mix(in srgb, var(--fc-bg) 88%, transparent);
-  -webkit-backdrop-filter: saturate(1.4) blur(14px);
-  backdrop-filter: saturate(1.4) blur(14px);
+  /* No backdrop blur: it repaints on every scroll frame and is costly on
+     devices (and CI runners) without a GPU. */
+  background: color-mix(in srgb, var(--fc-bg) 96%, transparent);
   border-bottom: 1px solid color-mix(in srgb, var(--fc-border) 70%, transparent);
 }
 

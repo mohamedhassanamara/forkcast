@@ -72,6 +72,16 @@ jobs:
       - name: Lighthouse CI
         run: npm run lhci
 
+      # Keep the reports, so a failed run shows which metric dropped.
+      - name: Upload Lighthouse reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse-reports
+          path: website/.lighthouseci
+          if-no-files-found: ignore
+          retention-days: 14
+
       - uses: actions/upload-pages-artifact@v4
         if: github.event_name != 'pull_request'
         with:
