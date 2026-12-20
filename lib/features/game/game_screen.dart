@@ -343,7 +343,7 @@ class _RankUpScreenState extends State<RankUpScreen> with SingleTickerProviderSt
                   final glow = (1 - ((_t.value - 0.35).abs() / 0.65)).clamp(0.0, 1.0);
                   return Stack(alignment: Alignment.center, children: [
                     ParticleBurst(color: colors.first, size: Sizes.ring + Space.x10 * 2),
-                    Transform.scale(scale: 0.5 + 0.5 * s, child: RankBadge(tier: r.tier.index, division: r.division, label: r.label, size: Sizes.ring * 0.7, glow: glow)),
+                    Transform.scale(scale: 0.5 + 0.5 * s, child: Hero(tag: rankHeroTag, child: RankBadge(tier: r.tier.index, division: r.division, label: r.label, size: Sizes.ring * 0.7, glow: glow))),
                   ]);
                 },
               ),
