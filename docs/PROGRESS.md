@@ -25,7 +25,7 @@ This checklist follows sections 3–13 of the build spec. Every item is done.
 - [x] 369 USDA SR Legacy foods with up to 39 nutrients, plus portions. Built by `tool/build_food_db.py`; sources in `assets/db/SOURCES.md`.
 - [x] Search: FTS5 with prefix matching and ranking; filters for All / Verified / My foods / AI / Recipes; source badges.
 - [x] Quick add (calories plus optional macros; unknown micros stay unknown).
-- [x] Custom foods: per 100 g or per serving, with an Atwater sanity check.
+- [x] Custom foods: per 100 g or per serving, with an Atwater sanity check; fill from a pasted JSON with a copyable template.
 - [x] Recipes: nested recipes, servings and cooked weight. Meal templates.
 - [x] Food detail: full nutrient list, with "unknown" shown separately from 0.
 
@@ -75,7 +75,7 @@ This checklist follows sections 3–13 of the build spec. Every item is done.
 - [x] Idempotent sync: stable IDs per day, slot and type, so stale reminders are cancelled. Actionable categories and deep-link payloads.
 
 ## 13. Testing & quality
-- [x] 144 tests: 25+ parser fixtures, engine, game, DRI, repository, Health sync and engine-service tests, plus 4 widget flows.
+- [x] 151 tests: 25+ parser fixtures, engine, game, DRI, repository, Health sync and engine-service tests, plus 5 widget flows.
 - [x] `flutter analyze`: no issues (strict lints).
 - [x] Built and run on the iPhone 17 Pro simulator. The demo seeder covers 60 days including a plateau.
 - [x] Screenshots in `docs/screenshots/`.

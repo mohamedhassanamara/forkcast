@@ -99,7 +99,7 @@ See `docs/DECISIONS.md` for all of them. The main ones:
 3. Log: search "salmon" → USDA results → sheet → change grams → *Add*. The entry appears under the chosen meal. Swipe to delete, then Undo.
 4. Paste capture: copy an AI JSON reply and tap *Paste capture*. Review shows the items; missing grams block saving until filled. Save logs them.
 5. Clipboard is empty or access denied → the manual paste sheet appears.
-6. Create a custom food, per serving, with micros. It appears under *My foods*. An implausible kcal shows the Atwater warning.
+6. Create a custom food, per serving, with micros. It appears under *My foods*. An implausible kcal shows the Atwater warning. *Copy template* puts a food JSON on the clipboard; *Paste JSON* fills the form (the manual sheet appears if the clipboard can't be read).
 7. Compose a recipe from foods and another recipe. Per-serving nutrition is shown, and it can be logged by servings.
 8. Progress: weight chart ranges (7D/30D/90D/All), the energy chart with target and TDEE, the micronutrient heatmap, and the weekly review.
 9. Game: rank card, streaks and shields, season record, boss HP, quests, Codex, achievements. A rank-up dialog appears once per new division.
@@ -111,7 +111,7 @@ See `docs/DECISIONS.md` for all of them. The main ones:
 
 ## Test summary
 
-`flutter analyze` reports no issues (strict lint set). `flutter test` passes 144 tests:
+`flutter analyze` reports no issues (strict lint set). `flutter test` passes 151 tests:
 
 | Suite | Tests | What it covers |
 |---|---|---|
@@ -123,7 +123,8 @@ See `docs/DECISIONS.md` for all of them. The main ones:
 | `data/health_sync_test` | 10 | Outbox, UUIDs, de-duplication, retries, resync |
 | `data/food_db_test` | 5 | Food DB integrity, Atwater, portions |
 | `data/engine_service_test` | 7 | 60-day demo: plateau detected, boss spawns, TDEE ≈ intake, idempotent refresh, weekly review, notification idempotency, quest replay safety |
-| `widget/flows_test` | 4 | Onboarding happy path; paste → review → save; search → log; close day → result |
+| `domain/food_json_test` | 6 | Food JSON template round-trip, per serving, aliases and units, kJ, wrappers, errors |
+| `widget/flows_test` | 5 | Onboarding happy path; paste → review → save; search → log; close day → result; create food from JSON |
 
 Bugs found during the simulator pass and fixed (each covered by a test or seen on device):
 - Search never updated in debug builds: `setState` returned a Future.

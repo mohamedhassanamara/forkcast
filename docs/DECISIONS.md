@@ -36,3 +36,4 @@ Each line is a decision and the reason for it. Items 1–6 cover data, 7–18 th
 32. **Widget tests use bounded pumps and close the DB while pumping.** `pumpAndSettle` can spin on cursor and focus frames, and Drift's lock is released inside the fake-async zone.
 33. **iOS minimum is 15.0.** This is required by the `health` and notification plugins.
 34. **Material is imported from `package:material_ui`.** `flutter/material.dart` is deprecated in Flutter 3.50.
+35. **Custom foods can be filled from JSON (`forkcast.food.v1`).** A copyable template (the same nutrient keys as the capture prompt) can be filled by hand or by an AI from a label photo; it fills the form for review rather than saving directly, and a pasted food replaces every field, so values it leaves out stay unknown.

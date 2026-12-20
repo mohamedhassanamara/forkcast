@@ -4,8 +4,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:forkcast/app/providers.dart';
 import 'package:forkcast/data/repos/food_repository.dart';
 import 'package:forkcast/data/repos/log_repository.dart';
+import 'package:forkcast/domain/capture/food_json.dart';
 import 'package:forkcast/domain/engine/dates.dart';
 import 'package:forkcast/domain/entities/enums.dart';
+import 'package:forkcast/domain/nutrients/catalog.dart';
 import 'package:forkcast/domain/nutrients/nutrient_math.dart';
 import 'package:forkcast/features/today/today_screen.dart';
 import 'package:material_ui/material_ui.dart';
@@ -121,5 +123,36 @@ void main() {
     expect(find.textContaining(RegExp('Win|Draw|Loss')), findsWidgets);
     final days = await tester.runAsync(() => app.db.select(app.db.dayStatuses).get());
     expect(days!.any((d) => d.closedAt != null), isTrue);
+  });
+
+  testWidgets('create food: copy template, paste JSON fills the form, save', (tester) async {
+    final app = await pumpForkcast(tester);
+    String? copied;
+    const json = '{"schema":"forkcast.food.v1","name":"Acme crunch bar","brand":"Acme","basis":"per_serving","serving_g":50, '
+        '"nutrients":{"energy_kcal":200,"protein_g":20,"carbs_g":20,"fat_g":5,"calcium_mg":150,"vitamin_c_mg":null}}';
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+      if (call.method == 'Clipboard.setData') copied = (call.arguments as Map)['text'] as String?;
+      if (call.method == 'Clipboard.getData') return {'text': json};
+      if (call.method == 'Clipboard.hasStrings') return {'value': true};
+      return null;
+    });
+    addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null));
+
+    await tapAndSettle(tester, find.text('Log'));
+    await tapAndSettle(tester, find.text('Create food').last);
+    await tapAndSettle(tester, find.byKey(const Key('food-json-copy')));
+    expect(copied, foodJsonTemplate);
+
+    await tapAndSettle(tester, find.byKey(const Key('food-json-paste')));
+    expect(tester.widget<TextField>(find.byKey(const Key('food-name'))).controller!.text, 'Acme crunch bar');
+    expect(tester.widget<TextField>(find.byKey(const Key('nutrient-${NutrientKeys.energy}'))).controller!.text, '200');
+
+    await tapAndSettle(tester, find.widgetWithText(TextButton, 'Save'));
+    final foods = FoodRepository(app.db);
+    final hit = (await tester.runAsync(() => foods.search('acme crunch')))!.single;
+    final per100 = (await tester.runAsync(() => foods.per100(hit.id)))!;
+    expect(per100[NutrientKeys.energy], closeTo(400, 1e-6)); // 200 kcal per 50 g serving
+    expect(per100[NutrientKeys.calcium], closeTo(300, 1e-6));
+    expect(per100[NutrientKeys.vitaminC], isNull);
   });
 }

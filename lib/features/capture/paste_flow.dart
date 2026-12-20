@@ -11,16 +11,33 @@ import 'package:material_ui/material_ui.dart';
 /// Paste → parse → review. Every paste is stored as a capture batch.
 abstract final class PasteFlow {
   static Future<void> fromClipboard(BuildContext context, WidgetRef ref) async {
+    final text = await readClipboardOrAsk(context);
+    if (text == null || !context.mounted) return;
+    await fromText(context, ref, text);
+  }
+
+  /// Clipboard text, or — when the clipboard is empty or iOS paste access is
+  /// denied — whatever the user pastes into a sheet (the system edit menu never
+  /// needs the paste permission). Null when nothing was provided.
+  static Future<String?> readClipboardOrAsk(
+    BuildContext context, {
+    String title = 'Paste your capture',
+    String hint = '{"schema":"forkcast.capture.v1", …}',
+    String action = 'Review',
+  }) async {
     final data = await Clipboard.getData(Clipboard.kTextPlain);
-    if (!context.mounted) return;
+    if (!context.mounted) return null;
     var text = data?.text?.trim() ?? '';
     if (text.isEmpty) {
-      // Empty clipboard, or iOS paste access denied: let the user paste by hand
-      // (the system edit menu never needs the paste permission).
-      text = (await showModalBottomSheet<String>(context: context, isScrollControlled: true, builder: (_) => const _ManualPaste()))?.trim() ?? '';
-      if (text.isEmpty || !context.mounted) return;
+      text = (await showModalBottomSheet<String>(
+            context: context,
+            isScrollControlled: true,
+            builder: (_) => _ManualPaste(title: title, hint: hint, action: action),
+          ))
+              ?.trim() ??
+          '';
     }
-    await fromText(context, ref, text);
+    return text.isEmpty ? null : text;
   }
 
   static Future<void> fromText(BuildContext context, WidgetRef ref, String text) async {
@@ -96,7 +113,10 @@ class _ParseError extends StatelessWidget {
 }
 
 class _ManualPaste extends StatefulWidget {
-  const _ManualPaste();
+  const _ManualPaste({required this.title, required this.hint, required this.action});
+  final String title;
+  final String hint;
+  final String action;
   @override
   State<_ManualPaste> createState() => _ManualPasteState();
 }
@@ -117,7 +137,7 @@ class _ManualPasteState extends State<_ManualPaste> {
       padding: EdgeInsets.fromLTRB(24, 0, 24, 24 + MediaQuery.viewInsetsOf(context).bottom),
       child: SafeArea(
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('Paste your capture', style: t.textTheme.titleLarge),
+          Text(widget.title, style: t.textTheme.titleLarge),
           const SizedBox(height: 8),
           Text(
             "Forkcast couldn't read the clipboard — it's empty, or paste access is off "
@@ -136,7 +156,7 @@ class _ManualPasteState extends State<_ManualPaste> {
             smartQuotesType: SmartQuotesType.disabled,
             smartDashesType: SmartDashesType.disabled,
             style: const TextStyle(fontFamily: 'Menlo', fontSize: 12),
-            decoration: const InputDecoration(hintText: '{"schema":"forkcast.capture.v1", …}'),
+            decoration: InputDecoration(hintText: widget.hint),
             onChanged: (_) => setState(() {}),
           ),
           const SizedBox(height: 12),
@@ -145,7 +165,7 @@ class _ManualPasteState extends State<_ManualPaste> {
             child: FilledButton(
               key: const Key('manual-paste-review'),
               onPressed: _text.text.trim().isEmpty ? null : () => Navigator.pop(context, _text.text),
-              child: const Text('Review'),
+              child: Text(widget.action),
             ),
           ),
         ]),
