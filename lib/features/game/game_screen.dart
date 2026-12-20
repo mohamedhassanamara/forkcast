@@ -26,7 +26,7 @@ class _GameScreenState extends ConsumerState<GameScreen> {
   bool _celebrating = false;
 
   Future<void> _checkRankUp(Dashboard d) async {
-    if (_celebrating) return;
+    if (_celebrating || TourScope.active(context)) return;
     final db = ref.read(dbProvider);
     final row = await (db.select(db.rankStates)..where((r) => r.id.equals(1))).getSingleOrNull();
     final idx = d.game.rank.divisionIndex;

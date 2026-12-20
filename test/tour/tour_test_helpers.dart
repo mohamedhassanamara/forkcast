@@ -34,7 +34,10 @@ Future<void> startTourFromHub(WidgetTester t, TourId id) async {
   await t.scrollUntilVisible(row, 200, scrollable: find.byType(Scrollable).first);
   await t.tap(row);
   await settle(t);
-  await t.tap(find.byKey(Key('tour-${id.name}')));
+  final tour = find.byKey(Key('tour-${id.name}'));
+  await t.scrollUntilVisible(tour, 200, scrollable: find.byType(Scrollable).last);
+  await settle(t);
+  await t.tap(tour);
   await waitForSandbox(t);
 }
 

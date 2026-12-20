@@ -483,7 +483,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Ce menu marque un jour de repos ou de maladie. Votre série est protégée et la journée n\'est pas notée.';
 
   @override
-  String get tHealthConnectTitle => 'Santé Apple, dans les deux sens';
+  String get tHealthConnectTitle => 'Santé Apple, double sens';
 
   @override
   String get tHealthConnectBody =>

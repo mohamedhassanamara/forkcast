@@ -166,8 +166,12 @@ class _WeightHeader extends StatelessWidget {
             Gap.h4,
             Text(unit, style: FcType.body.tint(c.textSecondary)),
           ],
-          const Spacer(),
-          if (goal != null && !hide) Text('Goal ${Fmt.weight(goal, imperial: imperial)}', style: FcType.subhead.tabular.tint(c.textSecondary)),
+          Gap.h8,
+          Expanded(
+            child: goal != null && !hide
+                ? Text('Goal ${Fmt.weight(goal, imperial: imperial)}', textAlign: TextAlign.end, maxLines: 1, overflow: TextOverflow.ellipsis, style: FcType.subhead.tabular.tint(c.textSecondary))
+                : const SizedBox.shrink(),
+          ),
         ]),
       ]),
     );

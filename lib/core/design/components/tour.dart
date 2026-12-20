@@ -10,6 +10,10 @@ import 'package:material_ui/material_ui.dart';
 /// Guided-tour pieces: the dimmed scrim with a cutout, the step card, and the
 /// "tour mode" banner.
 abstract final class TourMetrics {
+  /// How much of the scrim token the dim uses: enough to focus, light enough
+  /// that the screen behind stays recognisable.
+  static const scrimStrength = 0.66;
+
   /// Space between the highlighted widget and the cutout's edge.
   static const double holePadding = Space.x2;
   static const double holeRadius = Radii.card;
@@ -100,7 +104,7 @@ class RenderSpotlight extends RenderBox {
     final canvas = context.canvas;
     final all = offset & size;
     final r = _rrect?.shift(offset);
-    final dim = Paint()..color = _colors.scrim.withValues(alpha: _colors.scrim.a * 0.86 * _visibility);
+    final dim = Paint()..color = _colors.scrim.withValues(alpha: _colors.scrim.a * TourMetrics.scrimStrength * _visibility);
     final path = Path()
       ..fillType = PathFillType.evenOdd
       ..addRect(all);
@@ -227,13 +231,18 @@ class TourCard extends StatelessWidget {
             Gap.v12,
             Padding(
               padding: Insets.only(r: Space.x2),
-              child: Wrap(
-                alignment: WrapAlignment.spaceBetween,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                runSpacing: Space.x2,
+              child: Row(
                 children: [
-                  if (onBack != null) FcButton.tertiary(label: backLabel ?? '', icon: FcIcons.back, onPressed: onBack) else const SizedBox.shrink(),
-                  if (onPrimary != null) FcButton(label: primaryLabel ?? '', icon: primaryIcon, size: FcButtonSize.small, expand: false, onPressed: onPrimary),
+                  if (onBack != null) FcButton.tertiary(label: backLabel ?? '', icon: FcIcons.back, onPressed: onBack),
+                  if (onPrimary != null)
+                    Expanded(
+                      // Hug the label at the right (buttons fill their width by
+                      // default); still shrinks and ellipsises at large text sizes.
+                      child: Align(
+                        alignment: AlignmentDirectional.centerEnd,
+                        child: IntrinsicWidth(child: FcButton(label: primaryLabel ?? '', icon: primaryIcon, size: FcButtonSize.small, expand: false, onPressed: onPrimary)),
+                      ),
+                    ),
                 ],
               ),
             ),

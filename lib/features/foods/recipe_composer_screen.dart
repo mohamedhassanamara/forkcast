@@ -149,7 +149,7 @@ class _RecipeComposerScreenState extends ConsumerState<RecipeComposerScreen> {
                   style: FcType.footnote.tint(c.textSecondary),
                 ),
                 Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                  CountUp(hero[NutrientKeys.energy] ?? 0, style: FcType.displaySmall.tint(c.textPrimary)),
+                  Flexible(child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.bottomLeft, child: CountUp(hero[NutrientKeys.energy] ?? 0, style: FcType.displaySmall.tint(c.textPrimary)))),
                   Gap.h4,
                   Padding(padding: Insets.only(b: Space.x1), child: Text('kcal', style: FcType.subhead.tint(c.textSecondary))),
                 ]),

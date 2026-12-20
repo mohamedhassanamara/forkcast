@@ -111,5 +111,61 @@ void main() {
       await tester.pump(const Duration(seconds: 2));
       await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/today_demo_${b.name}.png'));
     });
+
+    testWidgets('tour spotlight ${b.name}', skip: !hasSystemFont, (tester) async {
+      tester.view.physicalSize = const Size(402 * 2, 640 * 2);
+      tester.view.devicePixelRatio = 2;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(MaterialApp(
+        debugShowCheckedModeBanner: false,
+        theme: b == Brightness.dark ? FcTheme.dark() : FcTheme.light(),
+        home: MediaQuery(
+          data: const MediaQueryData(size: Size(402, 640), disableAnimations: true),
+          child: Scaffold(
+            body: Builder(builder: (context) {
+              final c = context.fc;
+              return Stack(children: [
+                Padding(
+                  padding: Insets.screen,
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Gap.v24,
+                    MetricRing(value: 1400, target: 2000, size: 140, center: Text('600', style: FcType.title2.tabular.tint(c.textPrimary))),
+                    Gap.v16,
+                    MacroBar(label: 'Protein', value: 96, target: 150, color: c.protein),
+                    const SizedBox(height: 230),
+                    FcCard(
+                      padding: Insets.hv(Space.x4, Space.x1),
+                      child: const Column(children: [
+                        QuestCard(title: 'Hit your protein', subtitle: 'Protein was short on 4 of the last 7 days', xp: 30, state: QuestCardState.active, icon: FcIcons.protein),
+                        QuestCard(title: '15-min walk', xp: 40, state: QuestCardState.upcoming, icon: FcIcons.walk, window: '7:50–8:05 PM'),
+                      ]),
+                    ),
+                  ]),
+                ),
+                const Positioned.fill(child: SpotlightScrim(hole: Rect.fromLTWH(12, 20, 164, 164), passThrough: false)),
+                Positioned(
+                  left: Space.x4,
+                  right: Space.x4,
+                  top: 200,
+                  child: TourCard(
+                    title: 'Your day at a glance',
+                    body: 'The ring shows what you have left to eat today. It fills as you log.',
+                    progress: const TourProgress(index: 1, total: 16, label: '2 / 16', semanticLabel: 'Step 2 of 16'),
+                    skipLabel: 'Skip tour',
+                    onSkip: () {},
+                    backLabel: 'Back',
+                    onBack: () {},
+                    primaryLabel: 'Next',
+                    onPrimary: () {},
+                  ),
+                ),
+              ]);
+            }),
+          ),
+        ),
+      ));
+      await tester.pump(const Duration(seconds: 2));
+      await expectLater(find.byType(Scaffold), matchesGoldenFile('goldens/tour_spotlight_${b.name}.png'));
+    });
   }
 }

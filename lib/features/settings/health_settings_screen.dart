@@ -213,13 +213,15 @@ class _StatusHeader extends StatelessWidget {
                       decoration: BoxDecoration(color: color, shape: BoxShape.circle),
                     ),
                     Gap.h8,
-                    Text(
-                      busy
-                          ? 'Syncing…'
-                          : on
-                          ? 'Syncs when you open the app'
-                          : 'Turn on to read and write data',
-                      style: FcType.footnote.tint(c.textSecondary),
+                    Flexible(
+                      child: Text(
+                        busy
+                            ? 'Syncing…'
+                            : on
+                            ? 'Syncs when you open the app'
+                            : 'Turn on to read and write data',
+                        style: FcType.footnote.tint(c.textSecondary),
+                      ),
                     ),
                   ],
                 ),

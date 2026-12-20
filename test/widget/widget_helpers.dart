@@ -28,6 +28,8 @@ Future<TestApp> pumpForkcast(
   bool withProfile = true,
   HealthGateway health = const NoHealthGateway(),
   List<Override> overrides = const [],
+  TourPrefsStore? tourPrefs,
+  DateTime? now,
 }) async {
   tester.view.physicalSize = const Size(1179, 2556);
   tester.view.devicePixelRatio = 3;
@@ -55,10 +57,10 @@ Future<TestApp> pumpForkcast(
     overrides: [
       dbProvider.overrideWithValue(db),
       driProvider.overrideWithValue(driTable()),
-      clockProvider.overrideWithValue(() => testNow),
+      clockProvider.overrideWithValue(() => now ?? testNow),
       healthGatewayProvider.overrideWithValue(health),
       notificationSchedulerProvider.overrideWithValue(notifications),
-      tourPrefsStoreProvider.overrideWithValue(MemoryTourPrefsStore()),
+      tourPrefsStoreProvider.overrideWithValue(tourPrefs ?? MemoryTourPrefsStore()),
       ...overrides,
     ],
     child: const ForkcastApp(),
