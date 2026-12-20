@@ -23,6 +23,10 @@ abstract final class Motion {
   /// Toast on screen.
   static const toast = Duration(seconds: 3);
 
+  /// How long a guided-tour step looks for its target before showing a
+  /// centred card instead.
+  static const tourTargetWait = Duration(seconds: 2);
+
   static const standard = Curves.easeOutCubic;
   static const emphasized = Cubic(0.2, 0, 0, 1);
   static const exit = Curves.easeInCubic;

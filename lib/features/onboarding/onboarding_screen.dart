@@ -10,6 +10,7 @@ import 'package:forkcast/domain/engine/targets.dart';
 import 'package:forkcast/domain/engine/tdee.dart';
 import 'package:forkcast/domain/entities/enums.dart';
 import 'package:forkcast/domain/nutrients/dri.dart';
+import 'package:forkcast/features/tour/tour_prefs.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -128,6 +129,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
     setState(() => _saving = true);
     Haptics.success();
     final now = ref.read(clockProvider)();
+    await ref.read(tourPrefsProvider.notifier).offerAfterOnboarding();
     await ref.read(profileRepoProvider).save(UserProfilesCompanion.insert(
           displayName: Value(_name.text.trim()),
           sex: _sex.name,

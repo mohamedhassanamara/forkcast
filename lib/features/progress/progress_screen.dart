@@ -14,6 +14,9 @@ import 'package:forkcast/domain/engine/tdee.dart';
 import 'package:forkcast/domain/nutrients/catalog.dart';
 import 'package:forkcast/features/progress/weekly_review_screen.dart';
 import 'package:forkcast/features/today/weight_sheet.dart';
+import 'package:forkcast/features/tour/tour_anchor.dart';
+import 'package:forkcast/features/tour/tour_content.dart';
+import 'package:forkcast/features/tour/tour_entry.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Daily intake summaries for the charts (last 90 days).
@@ -71,6 +74,7 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
     final hide = dash.profile.hideWeight;
     return LargeTitlePage(
       title: 'Progress',
+      actions: const [TourHelpButton(TourHelpTopic.progress)],
       onRefresh: () => ref.read(appActionsProvider).foreground(),
       slivers: [
         SliverPadding(
@@ -90,9 +94,12 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
               Gap.v16,
               FcSegmented<_Range>(values: _Range.values, selected: _range, label: (r) => r.label, onChanged: (r) => setState(() => _range = r)),
               Gap.v16,
-              SizedBox(height: Space.x10 * 5 + Space.x5, child: _WeightChart(dash: dash, days: _range.days, imperial: imperial, hide: hide)),
+              TourAnchor(
+                target: TourTarget.progressChart,
+                child: SizedBox(height: Space.x10 * 5 + Space.x5, child: _WeightChart(dash: dash, days: _range.days, imperial: imperial, hide: hide)),
+              ),
               Gap.v24,
-              _WeightStats(dash: dash, imperial: imperial),
+              TourAnchor(target: TourTarget.progressStats, child: _WeightStats(dash: dash, imperial: imperial)),
             ],
             Gap.v32,
             const SectionHeader('Energy'),
@@ -108,7 +115,9 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
               ]),
             ),
             Gap.v16,
-            FcGroup(children: [
+            TourAnchor(
+              target: TourTarget.progressWeeklyReview,
+              child: FcGroup(children: [
               FcRow(
                 icon: FcIcons.calendar,
                 title: 'Weekly review',
@@ -116,9 +125,10 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
                 onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const WeeklyReviewScreen())),
               ),
             ]),
+            ),
             Gap.v32,
             const SectionHeader('Micronutrients', trailing: 'Last 14 days'),
-            FcCard(child: _Heatmap(dash: dash, history: history)),
+            TourAnchor(target: TourTarget.progressHeatmap, child: FcCard(child: _Heatmap(dash: dash, history: history))),
             Gap.v32,
             const SectionHeader('Insights'),
             _Insights(dash: dash),
@@ -505,9 +515,9 @@ class _Insights extends StatelessWidget {
     };
     return FcCard(
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        _Insight(title: 'Estimated TDEE', value: '${Fmt.number(dash.tdee.tdee)} kcal', detail: dash.tdee.reason),
+        TourAnchor(target: TourTarget.progressTdee, child: _Insight(title: 'Estimated TDEE', value: '${Fmt.number(dash.tdee.tdee)} kcal', detail: dash.tdee.reason)),
         if (dash.tdeeExplanation != null) _Insight(title: 'Why it changed', detail: dash.tdeeExplanation!),
-        _Insight(title: 'Engine state', tag: FcTag(dash.drift.state.label, color: stateColor), detail: dash.drift.reason),
+        TourAnchor(target: TourTarget.progressEngineState, child: _Insight(title: 'Engine state', tag: FcTag(dash.drift.state.label, color: stateColor), detail: dash.drift.reason)),
         if (dash.healthInputs.isEmpty)
           Text('Connect Apple Health to see sleep, resting heart rate and activity inputs here.', style: FcType.footnote.tint(c.textTertiary))
         else ...[

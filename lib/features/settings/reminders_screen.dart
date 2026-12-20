@@ -5,6 +5,7 @@ import 'package:forkcast/core/design/design.dart';
 import 'package:forkcast/data/db/database.dart';
 import 'package:forkcast/data/repos/profile_repository.dart';
 import 'package:forkcast/domain/engine/reminder_planner.dart';
+import 'package:forkcast/features/tour/tour_anchor.dart';
 import 'package:material_ui/material_ui.dart';
 
 class RemindersScreen extends ConsumerWidget {
@@ -31,13 +32,18 @@ class RemindersScreen extends ConsumerWidget {
         padding: Insets.screenList,
         children: [
           Gap.v16,
-          Text(
-            'Forkcast plans reminders around your own routine, never during quiet hours, and at most 6 a day. '
-            'If you ignore a reminder type several times in a row, it drops to every other day.',
-            style: FcType.subhead.tint(c.textSecondary),
+          TourAnchor(
+            target: TourTarget.remindersQuiet,
+            child: Text(
+              'Forkcast plans reminders around your own routine, never during quiet hours, and at most 6 a day. '
+              'If you ignore a reminder type several times in a row, it drops to every other day.',
+              style: FcType.subhead.tint(c.textSecondary),
+            ),
           ),
           Gap.v24,
-          FcGroup(children: [
+          TourAnchor(
+            target: TourTarget.remindersTypes,
+            child: FcGroup(children: [
             for (final type in ReminderType.values)
               FcRow(
                 icon: _icon(type),
@@ -53,6 +59,7 @@ class RemindersScreen extends ConsumerWidget {
                 ),
               ),
           ]),
+          ),
           Gap.v24,
           FcGroup(header: 'Walk quests', children: [
             FcRow(

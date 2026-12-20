@@ -8,6 +8,9 @@ import 'package:forkcast/data/repos/food_repository.dart';
 import 'package:forkcast/domain/nutrients/catalog.dart';
 import 'package:forkcast/domain/nutrients/nutrient_math.dart';
 import 'package:forkcast/domain/recipes/recipe_math.dart';
+import 'package:forkcast/features/tour/tour_anchor.dart';
+import 'package:forkcast/features/tour/tour_content.dart';
+import 'package:forkcast/features/tour/tour_entry.dart';
 import 'package:material_ui/material_ui.dart';
 
 class _Ing {
@@ -119,6 +122,7 @@ class _RecipeComposerScreenState extends ConsumerState<RecipeComposerScreen> {
     return FcDetailPage(
       title: widget.recipeId == null ? 'New recipe' : 'Edit recipe',
       actions: [
+        const TourHelpButton(TourHelpTopic.recipeComposer),
         if (widget.recipeId != null)
           FcIconButton(
             icon: FcIcons.delete,
@@ -166,25 +170,31 @@ class _RecipeComposerScreenState extends ConsumerState<RecipeComposerScreen> {
               Gap.v12,
               Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Expanded(
-                  child: TextField(
+                  child: TourAnchor(
+                    target: TourTarget.recipeServings,
+                    child: TextField(
                     controller: _servings,
                     keyboardType: TextInputType.number,
                     decoration: const InputDecoration(labelText: 'Servings'),
                     onChanged: (_) => setState(() {}),
                   ),
+                  ),
                 ),
                 Gap.h12,
                 Expanded(
-                  child: TextField(
+                  child: TourAnchor(
+                    target: TourTarget.recipeCookedWeight,
+                    child: TextField(
                     controller: _cooked,
                     keyboardType: TextInputType.number,
                     decoration: InputDecoration(labelText: 'Cooked weight', suffixText: 'g', helperText: 'Raw total ${raw.round()} g'),
                     onChanged: (_) => setState(() {}),
                   ),
+                  ),
                 ),
               ]),
               Gap.v24,
-              SectionHeader('Ingredients', action: 'Add', onAction: _addIngredient, padding: Insets.only(b: Space.x1)),
+              TourAnchor(target: TourTarget.recipeIngredients, child: SectionHeader('Ingredients', action: 'Add', onAction: _addIngredient, padding: Insets.only(b: Space.x1))),
               if (_items.isEmpty)
                 EmptyState(
                   art: EmptyArt.pot,

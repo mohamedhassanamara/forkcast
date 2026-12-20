@@ -4,6 +4,8 @@ import 'package:forkcast/app/providers.dart';
 import 'package:forkcast/core/design/design.dart';
 import 'package:forkcast/core/format.dart';
 import 'package:forkcast/domain/capture/capture_prompt.dart';
+import 'package:forkcast/features/tour/tour_anchor.dart';
+import 'package:forkcast/l10n/gen/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Shows the AI capture prompt with a copy button and a 3-step guide.
@@ -16,14 +18,22 @@ class CapturePromptScreen extends ConsumerWidget {
     return FcDetailPage(
       title: 'AI capture prompt',
       bottomBar: StickyActionBar(
-        child: FcButton(
+        child: TourAnchor(
+          target: TourTarget.promptCopy,
+          child: FcButton(
           label: 'Copy prompt',
           icon: FcIcons.copy,
           onPressed: () async {
+            // The tour's practice copy never touches the real clipboard.
+            if (TourScope.active(context)) {
+              showToast(context, AppLocalizations.of(context).tourCopyNoop, icon: FcIcons.info);
+              return;
+            }
             await Clipboard.setData(const ClipboardData(text: capturePrompt));
             Haptics.success();
             if (context.mounted) showToast(context, 'Prompt copied', icon: FcIcons.check);
           },
+        ),
         ),
       ),
       body: ListView(
@@ -32,9 +42,14 @@ class CapturePromptScreen extends ConsumerWidget {
           Gap.v8,
           Text('Log a meal from a photo in three steps.', style: FcType.title2.tint(c.textPrimary)),
           Gap.v20,
-          const _Step(n: 1, text: 'Copy the prompt and paste it into any AI assistant (once per chat).'),
-          const _Step(n: 2, text: 'Send a photo or description of what you ate. It replies with JSON only.'),
-          const _Step(n: 3, text: 'Copy the reply, open Forkcast and tap Paste. Review, then save.'),
+          const TourAnchor(
+            target: TourTarget.promptSteps,
+            child: Column(children: [
+              _Step(n: 1, text: 'Copy the prompt and paste it into any AI assistant (once per chat).'),
+              _Step(n: 2, text: 'Send a photo or description of what you ate. It replies with JSON only.'),
+              _Step(n: 3, text: 'Copy the reply, open Forkcast and tap Paste. Review, then save.'),
+            ]),
+          ),
           Gap.v24,
           const SectionHeader('Prompt'),
           Container(

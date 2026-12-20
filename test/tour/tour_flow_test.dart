@@ -1,0 +1,90 @@
+import 'dart:async';
+
+import 'package:drift/drift.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:forkcast/data/db/database.dart';
+import 'package:forkcast/data/health/health_gateway.dart';
+import 'package:forkcast/features/tour/tour_models.dart';
+import 'package:forkcast/features/tour/tour_overlay.dart';
+import 'package:forkcast/features/tour/tour_prefs.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../widget/widget_helpers.dart';
+import 'tour_test_helpers.dart';
+
+Future<Map<String, int>> rowCounts(AppDatabase db) async => {
+      for (final t in db.allTables)
+        t.actualTableName: (await db.customSelect('SELECT COUNT(*) AS n FROM ${t.actualTableName}').getSingle()).read<int>('n'),
+    };
+
+/// Awaits [f] while pumping, so drift locks held in the fake-async zone free up.
+Future<T> pumpUntil<T>(WidgetTester t, Future<T> f) async {
+  T? value;
+  var done = false;
+  unawaited(f.then((v) {
+    value = v;
+    done = true;
+  }));
+  for (var i = 0; i < 200 && !done; i++) {
+    await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 5)));
+    await t.pump(const Duration(milliseconds: 20));
+  }
+  expect(done, isTrue);
+  return value as T;
+}
+
+void main() {
+  testWidgets('The essentials runs end to end in the sandbox and never writes to real data', (t) async {
+    final health = FakeHealthGateway();
+    final app = await pumpForkcast(t, health: health);
+    await settle(t);
+
+    final before = await pumpUntil(t, rowCounts(app.db));
+    final scheduledBefore = app.notifications.scheduleCalls;
+    var realWrites = 0;
+    final sub = app.db.tableUpdates(TableUpdateQuery.any()).listen((_) => realWrites++);
+
+    await startTourFromHub(t, TourId.essentials);
+    expect(find.text('Tour mode — your data is safe'), findsOneWidget);
+
+    await nextThrough(t, ['ess.welcome', 'ess.ring', 'ess.macros', 'ess.micros', 'ess.match', 'ess.projection']);
+
+    // Hands-on: Add food → search → pick → 150 g → Add.
+    await waitStep(t, 'ess.add');
+    await t.tap(find.byKey(const Key('today-add-food')));
+    await waitStep(t, 'ess.search');
+    await t.enterText(find.byKey(const Key('food-search')), 'greek yogurt');
+    await waitStep(t, 'ess.pick');
+    await t.tap(find.textContaining('Greek yogurt').first);
+    await waitStep(t, 'ess.grams');
+    await t.enterText(find.byKey(const Key('grams-field')), '150');
+    await tapNext(t);
+    await waitStep(t, 'ess.addIt');
+    await t.tap(find.byKey(const Key('add-food')));
+    await waitStep(t, 'ess.paste');
+    await tapNext(t);
+    await waitStep(t, 'ess.quests');
+    await tapNext(t);
+
+    // Close the day and see the reveal, all inside the sandbox.
+    await waitStep(t, 'ess.close');
+    await t.tap(find.byKey(const Key('close-day')));
+    await waitStep(t, 'ess.reveal', rounds: 160);
+    await tapNext(t);
+    await waitStep(t, 'ess.next');
+    await tapNext(t);
+        await spin(t, rounds: 10);
+
+    // Sandbox gone, real app back, tour marked done.
+    expect(find.byType(TourOverlay), findsNothing);
+    expect(realContainer(t).read(tourPrefsProvider).completed, contains(TourId.essentials));
+
+    // Zero writes to the real database, Health and notifications.
+    await settle(t);
+    expect(realWrites, 0, reason: 'the real database saw writes during the tour');
+    expect(await pumpUntil(t, rowCounts(app.db)), before);
+    expect(health.samples, isEmpty);
+    expect(app.notifications.scheduleCalls, scheduledBefore);
+    unawaited(sub.cancel());
+  });
+}

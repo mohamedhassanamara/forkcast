@@ -1,0 +1,191 @@
+{
+  "@@locale": "en",
+  "tourHubTitle": "Tours",
+  "tourHubIntro": "Short guided tours. They run on a practice copy with sample data, so nothing you do there touches your own logs.",
+  "tourMinutes": "About {minutes} min",
+  "@tourMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
+  "tourStepsCount": "{count} steps",
+  "@tourStepsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tourCompleted": "Completed",
+  "tourResumeAt": "Continue from step {step}",
+  "@tourResumeAt": {
+    "placeholders": {
+      "step": {
+        "type": "int"
+      }
+    }
+  },
+  "tourNext": "Next",
+  "tourBack": "Back",
+  "tourSkip": "Skip tour",
+  "tourDone": "Done",
+  "tourProgress": "{current} / {total}",
+  "@tourProgress": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "tourProgressSemantics": "Step {current} of {total}",
+  "@tourProgressSemantics": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "tourDoItHint": "Do it on screen to continue.",
+  "tourBanner": "Tour mode — your data is safe",
+  "tourPreparing": "Setting up a practice copy",
+  "tourPreparingBody": "Sample data only. Your own logs stay as they are.",
+  "tourOfferTitle": "Want a 3-minute tour?",
+  "tourOfferBody": "See the essentials on a practice copy with sample data. You can find every tour later in Settings, under Help.",
+  "tourOfferStart": "Start tour",
+  "tourOfferLater": "Later",
+  "tourHintBody": "The 3-minute tour is ready whenever you are.",
+  "tourHintAction": "Take the tour",
+  "tourHelpLabel": "Tour for this screen",
+  "tourDismiss": "Dismiss",
+  "settingsHelpHeader": "Help",
+  "settingsTakeTour": "Take a tour",
+  "settingsTakeTourSub": "Guided tours on sample data",
+  "tourCopyNoop": "Tour mode: nothing was copied",
+  "tourPasteSample": "Paste sample lunch",
+  "tourEssentialsName": "The essentials",
+  "tourEssentialsSummary": "Today, logging, quests and closing your day",
+  "tourCaptureName": "Capture with AI",
+  "tourCaptureSummary": "Photo to logged meal in one paste",
+  "tourFoodsName": "Foods & recipes",
+  "tourFoodsSummary": "Badges, recipes, servings and templates",
+  "tourMicrosName": "Micronutrients",
+  "tourMicrosSummary": "Vitamins, minerals and honest gaps",
+  "tourEngineName": "Weight & the smart engine",
+  "tourEngineSummary": "Trend, adaptive TDEE and check-ins",
+  "tourGameName": "The game",
+  "tourGameSummary": "XP, ranks, streaks and the Plateau Boss",
+  "tourHealthName": "Apple Health & reminders",
+  "tourHealthSummary": "Sync, reminders and backups",
+  "tEssWelcomeTitle": "Welcome to Forkcast",
+  "tEssWelcomeBody": "This is a practice copy with 60 days of sample data. Tap freely, your own data stays untouched.",
+  "tEssRingTitle": "Your calories today",
+  "tEssRingBody": "The ring fills as you log. The big number is what you have left today.",
+  "tEssMacrosTitle": "Protein, carbs and fat",
+  "tEssMacrosBody": "Each bar shows today's grams against your target. Protein helps you keep muscle.",
+  "tEssMicrosTitle": "Vitamins and minerals",
+  "tEssMicrosBody": "The small rings show the nutrients you are lowest on today. Tap the strip for the full table.",
+  "tEssMatchTitle": "Every day is a match",
+  "tEssMatchBody": "A good day ends as a Win, Draw or Loss. The live badge shows where today is heading.",
+  "tEssProjectionTitle": "The live projection",
+  "tEssProjectionBody": "This line guesses today's result if you carry on as you are. It updates every time you log.",
+  "tEssAddTitle": "Let's log a food",
+  "tEssAddBody": "Tap Add food to open the food search.",
+  "tEssSearchTitle": "Search for yogurt",
+  "tEssSearchBody": "Tap the search field and type greek yogurt.",
+  "tEssPickTitle": "Pick the food",
+  "tEssPickBody": "Tap the Greek yogurt result. Its badge shows it comes from verified data.",
+  "tEssGramsTitle": "Set 150 grams",
+  "tEssGramsBody": "Type 150, or use the minus and plus buttons. Then tap Next.",
+  "tEssAddItTitle": "Add it",
+  "tEssAddItBody": "Tap Add to log it to this meal.",
+  "tEssPasteTitle": "Paste capture",
+  "tEssPasteBody": "Copy a meal reply from any AI chat, then tap Paste. One tap logs the whole meal.",
+  "tEssQuestsTitle": "Quests and walks",
+  "tEssQuestsBody": "Small daily goals earn XP. Walk quests suggest a short walk at a time that suits your day.",
+  "tEssCloseTitle": "Close your day",
+  "tEssCloseBody": "When you're done eating, close the day to score it. Try it now.",
+  "tEssRevealTitle": "Your match result",
+  "tEssRevealBody": "Wins come from eating enough, moving and logging honestly. Never from eating as little as possible.",
+  "tEssNextTitle": "Where to go next",
+  "tEssNextBody": "Every tour lives here, under Help. Each one takes about two minutes.",
+  "tCapPromptTitle": "Copy the prompt once",
+  "tCapPromptBody": "This prompt tells any AI chat how to reply. In the tour, nothing is copied.",
+  "tCapPhotoTitle": "Send a photo",
+  "tCapPhotoBody": "Send a photo of your meal to your AI chat. Then copy its reply and come back.",
+  "tCapSampleTitle": "Try a sample lunch",
+  "tCapSampleBody": "Here is a ready-made reply for a Tunisian lunch: couscous with chicken, bread and olive oil. Tap Paste sample lunch.",
+  "tCapWarnTitle": "Warnings worth a look",
+  "tCapWarnBody": "Forkcast checks the numbers. Here the calories don't add up from the protein, carbs and fat.",
+  "tCapConfTitle": "How sure the AI was",
+  "tCapConfBody": "A low score means the AI was unsure. Check the portion before you save.",
+  "tCapVerifiedTitle": "Use verified values?",
+  "tCapVerifiedBody": "When a verified food matches, you can swap in its measured values with one tap.",
+  "tCapSaveFoodTitle": "Save as a food",
+  "tCapSaveFoodBody": "Turn this on to reuse the item later from search.",
+  "tCapSaveTitle": "Save the meal",
+  "tCapSaveBody": "Tap the button to log everything you kept.",
+  "tCapDoneTitle": "That's the whole loop",
+  "tCapDoneBody": "Photo, paste, review, save. Most meals take under a minute.",
+  "tFoodBadgesTitle": "Where foods come from",
+  "tFoodBadgesBody": "Verified foods use lab data, AI foods come from captures. Mine are the foods you made yourself.",
+  "tFoodCookedTitle": "Recipes by cooked weight",
+  "tFoodCookedBody": "Weigh the pot after cooking. Forkcast spreads the nutrients over that weight.",
+  "tFoodIngredientsTitle": "Ingredients by weight",
+  "tFoodIngredientsBody": "Add foods by grams. A recipe can even include another recipe.",
+  "tFoodServingsTitle": "Servings or grams",
+  "tFoodServingsBody": "Log a recipe by servings or by the grams on your plate. Both stay accurate.",
+  "tFoodTemplatesTitle": "Meal templates",
+  "tFoodTemplatesBody": "Save a meal you eat often. Log it again with one tap.",
+  "tMicStripTitle": "The micro strip",
+  "tMicStripBody": "It puts the nutrients you are lowest on first. That tells you what to add next.",
+  "tMicUnknownTitle": "Unknown is not zero",
+  "tMicUnknownBody": "A faint ring means some foods had no data for that nutrient. Forkcast never counts missing data as zero.",
+  "tMicGapTitle": "Fix a gap",
+  "tMicGapBody": "These foods would close your biggest gap. Tap one to log it.",
+  "tMicLimitTitle": "Upper limits",
+  "tMicLimitBody": "Some nutrients have a safe upper limit, the most you should get daily. The full table warns you if you go over.",
+  "tMicHeatTitle": "Two weeks at a glance",
+  "tMicHeatBody": "The heatmap shows which nutrients you reached each day. Look for patterns, not perfect days.",
+  "tMicCodexTitle": "The Codex",
+  "tMicCodexBody": "Reach a nutrient often and its card levels up. Bronze, then Silver, then Gold.",
+  "tEngTrendTitle": "Trend, not daily weight",
+  "tEngTrendBody": "Dots are your weigh-ins. The line is the trend, which smooths out water and salt swings.",
+  "tEngJumpsTitle": "Daily jumps don't matter",
+  "tEngJumpsBody": "A kilo up overnight is usually water. Watch the trend over weeks instead.",
+  "tEngTdeeTitle": "Your real daily burn",
+  "tEngTdeeBody": "TDEE is the energy you use in a day. Forkcast learns yours from your intake and trend, and shows how sure it is.",
+  "tEngDriftTitle": "When progress stalls",
+  "tEngDriftBody": "The engine notices when your trend drifts from the plan. It tells you plainly what it sees.",
+  "tEngWalksTitle": "Walks before cuts",
+  "tEngWalksBody": "When you stall, Forkcast first suggests extra walks. It lowers calories only if that isn't enough.",
+  "tEngCheckinTitle": "Weekly check-in",
+  "tEngCheckinBody": "Once a week your targets are reviewed. Everyone responds differently, so changes stay small.",
+  "tGameRankTitle": "XP, levels and ranks",
+  "tGameRankBody": "Logging, quests and good days earn XP. Each rank has divisions, so there's always a next step.",
+  "tGameStreakTitle": "Streaks and shields",
+  "tGameStreakBody": "A shield protects your streak on a missed day. After a break, a comeback quest helps you restart.",
+  "tGameBossTitle": "The Plateau Boss",
+  "tGameBossBody": "When your trend stalls, a Boss appears. Steady days beat it, not eating less.",
+  "tGameAchTitle": "Achievements",
+  "tGameAchBody": "Badges mark milestones along the way. They're just for fun.",
+  "tGameRestTitle": "Rest or sick day",
+  "tGameRestBody": "Use this menu to mark a rest or sick day. Your streak stays safe and the day isn't scored.",
+  "tHealthConnectTitle": "Apple Health, both ways",
+  "tHealthConnectBody": "Forkcast reads weight, steps, sleep, heart rate and workouts. It writes your meals and weigh-ins.",
+  "tHealthStatusTitle": "Sync status",
+  "tHealthStatusBody": "This shows whether Health is connected and when it last synced. Writes that fail retry by themselves.",
+  "tHealthTypesTitle": "Pick your reminders",
+  "tHealthTypesBody": "Turn each nudge on or off: weigh-ins, meals, walks, closing the day and check-ins.",
+  "tHealthQuietTitle": "Quiet hours, daily cap",
+  "tHealthQuietBody": "Reminders never arrive during quiet hours, and at most six a day. Ignored ones slow down on their own.",
+  "tHealthBackupTitle": "Back up your data",
+  "tHealthBackupBody": "Export everything to one file you keep. Import it on a new phone."
+}

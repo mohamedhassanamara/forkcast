@@ -14,6 +14,9 @@ import 'package:forkcast/features/settings/developer_screen.dart';
 import 'package:forkcast/features/settings/health_settings_screen.dart';
 import 'package:forkcast/features/settings/profile_screen.dart';
 import 'package:forkcast/features/settings/reminders_screen.dart';
+import 'package:forkcast/features/tour/tour_anchor.dart';
+import 'package:forkcast/features/tour/tour_entry.dart';
+import 'package:forkcast/l10n/gen/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
@@ -35,6 +38,7 @@ class SettingsScreen extends ConsumerWidget {
     final dev = ref.watch(developerModeProvider);
     final mode = ref.watch(appearanceProvider);
     final health = ref.watch(profileProvider).value?.healthEnabled ?? false;
+    final l = AppLocalizations.of(context);
     return LargeTitlePage(
       title: 'Settings',
       slivers: [
@@ -83,9 +87,26 @@ class SettingsScreen extends ConsumerWidget {
             ]),
             Gap.v24,
             FcGroup(header: 'Data', footer: 'Backups are a single JSON file you keep. Nothing leaves this device unless you share it.', children: [
-              FcRow(icon: FcIcons.share, iconColor: c.verified, title: 'Export backup', subtitle: 'Everything as one JSON file', onTap: () => unawaited(_export(context, ref))),
+              TourAnchor(
+                target: TourTarget.settingsBackup,
+                child: FcRow(icon: FcIcons.share, iconColor: c.verified, title: 'Export backup', subtitle: 'Everything as one JSON file', onTap: () => unawaited(_export(context, ref))),
+              ),
               FcRow(icon: FcIcons.download, iconColor: c.verified, title: 'Import backup', subtitle: 'Replaces all current data', onTap: () => unawaited(_import(context, ref))),
               FcRow(icon: FcIcons.delete, title: 'Delete all data', subtitle: 'Removes everything on this device', destructive: true, chevron: false, onTap: () => unawaited(_deleteAll(context, ref))),
+            ]),
+            Gap.v24,
+            FcGroup(header: l.settingsHelpHeader, children: [
+              TourAnchor(
+                target: TourTarget.settingsTour,
+                child: FcRow(
+                  key: const Key('settings-take-tour'),
+                  icon: FcIcons.book,
+                  iconColor: c.accent,
+                  title: l.settingsTakeTour,
+                  subtitle: l.settingsTakeTourSub,
+                  onTap: () => _push(context, const TourHubScreen()),
+                ),
+              ),
             ]),
             Gap.v24,
             FcGroup(header: 'About', children: [

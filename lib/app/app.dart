@@ -4,6 +4,8 @@ import 'package:forkcast/app/home_shell.dart';
 import 'package:forkcast/app/providers.dart';
 import 'package:forkcast/core/design/design.dart';
 import 'package:forkcast/features/onboarding/onboarding_screen.dart';
+import 'package:forkcast/features/tour/tour_host.dart';
+import 'package:forkcast/l10n/gen/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ForkcastApp extends ConsumerWidget {
@@ -12,12 +14,16 @@ class ForkcastApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final profile = ref.watch(profileProvider);
-    return MaterialApp(
+    // TourHost swaps in a sandboxed practice copy while a guided tour runs.
+    return TourHost(
+        child: MaterialApp(
       title: 'Forkcast',
       debugShowCheckedModeBanner: false,
       theme: FcTheme.light(),
       darkTheme: FcTheme.dark(),
       themeMode: ref.watch(appearanceProvider),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
       // Tap anywhere outside a field to dismiss the keyboard (iOS number pads
       // have no Done key).
       builder: (context, child) => GestureDetector(
@@ -31,7 +37,7 @@ class ForkcastApp extends ConsumerWidget {
         AsyncError(:final error) => _Fatal(error),
         _ => const _Splash(),
       },
-    );
+    ));
   }
 }
 

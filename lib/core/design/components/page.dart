@@ -8,6 +8,20 @@ import 'package:forkcast/core/design/spacing.dart';
 import 'package:forkcast/core/design/typography.dart';
 import 'package:material_ui/material_ui.dart';
 
+/// Makes [LargeTitlePage] build its whole content up front instead of only
+/// what is near the screen, so a guided tour can find and scroll to any
+/// widget. Only the tour's practice copy of the app uses it.
+class FcBuildAhead extends InheritedWidget {
+  const FcBuildAhead({required super.child, super.key});
+
+  static const double extent = 8000;
+
+  static bool of(BuildContext context) => context.getInheritedWidgetOfExactType<FcBuildAhead>() != null;
+
+  @override
+  bool updateShouldNotify(FcBuildAhead oldWidget) => false;
+}
+
 /// Screen with an iOS large title that collapses into the bar on scroll.
 class LargeTitlePage extends StatelessWidget {
   const LargeTitlePage({
@@ -51,6 +65,7 @@ class LargeTitlePage extends StatelessWidget {
     final expanded = (Space.x10 + Space.x5 + (titleLines - 1) * Space.x10) * textScale + (subtitle != null ? Space.x5 * textScale : 0);
     Widget scroll = CustomScrollView(
       controller: controller,
+      scrollCacheExtent: FcBuildAhead.of(context) ? const ScrollCacheExtent.pixels(FcBuildAhead.extent) : null,
       physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
       slivers: [
         SliverPersistentHeader(

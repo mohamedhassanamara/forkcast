@@ -9,6 +9,9 @@ import 'package:forkcast/domain/capture/capture_models.dart';
 import 'package:forkcast/domain/entities/enums.dart';
 import 'package:forkcast/domain/nutrients/catalog.dart';
 import 'package:forkcast/domain/nutrients/nutrient_math.dart';
+import 'package:forkcast/features/tour/tour_anchor.dart';
+import 'package:forkcast/features/tour/tour_content.dart';
+import 'package:forkcast/features/tour/tour_entry.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Review parsed AI items before anything is saved.
@@ -76,6 +79,7 @@ class _CaptureReviewScreenState extends ConsumerState<CaptureReviewScreen> {
         leadingWidth: Space.touch + Space.x3,
         leading: Padding(padding: Insets.only(l: Space.x1), child: FcIconButton(icon: FcIcons.close, label: 'Discard', onPressed: _discard)),
         title: const Text('Review capture'),
+        actions: const [TourHelpButton(TourHelpTopic.captureReview), Gap.h4],
       ),
       body: ListView(
         padding: Insets.fromLTRB(Space.screen, Space.x2, Space.screen, Space.x10),
@@ -102,7 +106,9 @@ class _CaptureReviewScreenState extends ConsumerState<CaptureReviewScreen> {
         ],
       ),
       bottomNavigationBar: StickyActionBar(
-        child: FcButton(
+        child: TourAnchor(
+          target: TourTarget.reviewSave,
+          child: FcButton(
           key: const Key('capture-save'),
           loading: _saving,
           done: _done,
@@ -112,6 +118,7 @@ class _CaptureReviewScreenState extends ConsumerState<CaptureReviewScreen> {
               : logging > 0
                   ? 'Log $logging item${logging == 1 ? '' : 's'} · ${CountUp.format(totals.get(NutrientKeys.energy), 0)} kcal${saving > 0 ? ' · save $saving' : ''}'
                   : 'Save $saving food${saving == 1 ? '' : 's'}',
+        ),
         ),
       ),
     );
@@ -255,7 +262,10 @@ class _ItemCardState extends State<_ItemCard> {
                 onChanged: (v) => it.name = v.trim().isEmpty ? it.source.name : v.trim(),
               ),
             ),
-            if (conf != null) ...[Gap.h8, Padding(padding: Insets.only(t: Space.x1), child: ConfidenceBadge(conf))],
+            if (conf != null) ...[
+              Gap.h8,
+              Padding(padding: Insets.only(t: Space.x1), child: TourAnchor(target: TourTarget.reviewConfidence, enabled: conf < 0.5, child: ConfidenceBadge(conf))),
+            ],
           ]),
           if (measure.isNotEmpty) Text(measure, style: FcType.footnote.tint(c.textTertiary)),
           Gap.v12,
@@ -298,9 +308,13 @@ class _ItemCardState extends State<_ItemCard> {
           ],
           if (it.source.issues.isNotEmpty) ...[
             Gap.v12,
-            for (final i in it.source.issues) Padding(padding: Insets.only(b: Space.x2), child: _Issue(i)),
+            for (final i in it.source.issues)
+              Padding(
+                padding: Insets.only(b: Space.x2),
+                child: TourAnchor(target: TourTarget.reviewWarning, enabled: i.code == IssueCode.atwaterMismatch, child: _Issue(i)),
+              ),
           ],
-          if (it.match != null) ...[Gap.v12, _MatchDiff(item: it, onChanged: _changed)],
+          if (it.match != null) ...[Gap.v12, TourAnchor(target: TourTarget.reviewMatch, child: _MatchDiff(item: it, onChanged: _changed))],
           Gap.v12,
           Divider(height: Elevation.hairline, color: c.border),
           Gap.v4,
@@ -313,11 +327,14 @@ class _ItemCardState extends State<_ItemCard> {
                 _changed();
               }),
             ),
-            IntrinsicWidth(
+            TourAnchor(
+              target: TourTarget.reviewSaveFood,
+              child: IntrinsicWidth(
               child: FcChoiceChip(label: 'Save as food', icon: it.saveAsFood ? FcIcons.check : null, selected: it.saveAsFood, onTap: () {
                 it.saveAsFood = !it.saveAsFood;
                 _changed();
               }),
+            ),
             ),
           ]),
         ]),

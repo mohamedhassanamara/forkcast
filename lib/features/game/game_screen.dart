@@ -11,6 +11,9 @@ import 'package:forkcast/data/services/engine_service.dart';
 import 'package:forkcast/domain/game/game_engine.dart';
 import 'package:forkcast/domain/nutrients/catalog.dart';
 import 'package:forkcast/features/game/quest_tile.dart';
+import 'package:forkcast/features/tour/tour_anchor.dart';
+import 'package:forkcast/features/tour/tour_content.dart';
+import 'package:forkcast/features/tour/tour_entry.dart';
 import 'package:material_ui/material_ui.dart';
 
 class GameScreen extends ConsumerStatefulWidget {
@@ -55,9 +58,10 @@ class _GameScreenState extends ConsumerState<GameScreen> {
     Widget section(Widget child, {double top = Space.x8}) => SliverPadding(padding: Insets.fromLTRB(Space.screen, top, Space.screen, 0), sliver: SliverToBoxAdapter(child: child));
     return LargeTitlePage(
       title: 'Game',
+      actions: const [TourHelpButton(TourHelpTopic.game)],
       slivers: [
-        section(_RankHero(game: g), top: Space.x2),
-        section(_Streaks(game: g), top: Space.x6),
+        section(TourAnchor(target: TourTarget.gameRank, child: _RankHero(game: g)), top: Space.x2),
+        section(TourAnchor(target: TourTarget.gameStreaks, child: _Streaks(game: g)), top: Space.x6),
         section(Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           SectionHeader('Season ${g.seasonIndex(dash.today) + 1}', trailing: '4-week season'),
           if (season == null)
@@ -65,14 +69,14 @@ class _GameScreenState extends ConsumerState<GameScreen> {
           else
             RecordPills(w: season.w, d: season.d, l: season.l),
         ])),
-        if (boss != null) section(_BossCard(boss: boss)),
+        if (boss != null) section(TourAnchor(target: TourTarget.gameBoss, child: _BossCard(boss: boss))),
         if (dash.quests.isNotEmpty)
           section(Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             SectionHeader('Today’s quests', trailing: '${dash.quests.where((q) => q.status.name == 'done').length} of ${dash.quests.length}'),
             FcCard(padding: Insets.hv(Space.x4, Space.x1), child: Column(children: [for (final q in dash.quests) QuestTile(quest: q)])),
           ])),
-        section(_Codex(game: g)),
-        section(_Achievements(game: g)),
+        section(TourAnchor(target: TourTarget.gameCodex, child: _Codex(game: g))),
+        section(TourAnchor(target: TourTarget.gameAchievements, child: _Achievements(game: g))),
         section(
           Text(
             'Forkcast scores days, not your body. Wins come from fuelling well, moving, and logging honestly — never from eating as little as possible.',

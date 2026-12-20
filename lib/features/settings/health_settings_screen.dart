@@ -4,6 +4,7 @@ import 'package:forkcast/app/providers.dart';
 import 'package:forkcast/core/design/design.dart';
 import 'package:forkcast/core/format.dart';
 import 'package:forkcast/data/db/database.dart';
+import 'package:forkcast/features/tour/tour_anchor.dart';
 import 'package:material_ui/material_ui.dart';
 
 class HealthSettingsScreen extends ConsumerStatefulWidget {
@@ -53,17 +54,20 @@ class _HealthSettingsScreenState extends ConsumerState<HealthSettingsScreen> {
         padding: Insets.screenList,
         children: [
           Gap.v16,
-          _StatusHeader(on: on, busy: _busy),
+          TourAnchor(target: TourTarget.healthStatus, child: _StatusHeader(on: on, busy: _busy)),
           Gap.v24,
           FcGroup(
             children: [
-              FcRow(
-                icon: FcIcons.health,
-                iconColor: c.loss,
-                title: 'Connect Apple Health',
-                subtitle: 'Read weight, steps, sleep, heart rate and workouts; write meals and weigh-ins',
-                chevron: false,
-                trailing: Switch(value: on, onChanged: _enable),
+              TourAnchor(
+                target: TourTarget.healthConnect,
+                child: FcRow(
+                  icon: FcIcons.health,
+                  iconColor: c.loss,
+                  title: 'Connect Apple Health',
+                  subtitle: 'Read weight, steps, sleep, heart rate and workouts; write meals and weigh-ins',
+                  chevron: false,
+                  trailing: Switch(value: on, onChanged: _enable),
+                ),
               ),
               for (final row in [
                 FcRow(

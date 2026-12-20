@@ -15,6 +15,7 @@ import 'package:forkcast/features/progress/weekly_review_screen.dart';
 import 'package:forkcast/features/settings/settings_screen.dart';
 import 'package:forkcast/features/today/today_screen.dart';
 import 'package:forkcast/features/today/weight_sheet.dart';
+import 'package:forkcast/features/tour/tour_entry.dart';
 import 'package:material_ui/material_ui.dart';
 
 class HomeShell extends ConsumerStatefulWidget {
@@ -36,7 +37,11 @@ class _HomeShellState extends ConsumerState<HomeShell> with WidgetsBindingObserv
     final notifications = ref.read(notificationServiceProvider);
     _opens = notifications.opens.listen(_handlePayload);
     unawaited(notifications.init());
-    WidgetsBinding.instance.addPostFrameCallback((_) => _onForeground());
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      unawaited(_onForeground());
+      // After onboarding: offer the guided tour once (never inside the tour).
+      if (mounted) unawaited(TourOffer.maybeShow(context, ref));
+    });
   }
 
   @override

@@ -12,6 +12,7 @@ import 'package:forkcast/domain/nutrients/nutrient_math.dart';
 import 'package:forkcast/domain/recipes/recipe_math.dart';
 import 'package:forkcast/features/foods/food_badges.dart';
 import 'package:forkcast/features/foods/food_detail_screen.dart';
+import 'package:forkcast/features/tour/tour_anchor.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Pick an amount of a food or recipe and log it.
@@ -124,11 +125,14 @@ class _AddFoodSheetState extends ConsumerState<AddFoodSheet> {
     return SheetScaffold(
       title: widget.hit.name,
       trailing: SourceBadge(source: widget.hit.source, verified: widget.hit.verified, recipe: widget.hit.isRecipe),
-      footer: FcButton(
-        key: const Key('add-food'),
-        label: 'Add to ${_slot.label}',
-        done: _done,
-        onPressed: per100 == null || _g <= 0 ? null : _add,
+      footer: TourAnchor(
+        target: TourTarget.addButton,
+        child: FcButton(
+          key: const Key('add-food'),
+          label: 'Add to ${_slot.label}',
+          done: _done,
+          onPressed: per100 == null || _g <= 0 ? null : _add,
+        ),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         // Hero: calories for the chosen amount.
@@ -170,7 +174,9 @@ class _AddFoodSheetState extends ConsumerState<AddFoodSheet> {
           ),
           Gap.v8,
         ],
-        Row(children: [
+        TourAnchor(
+          target: TourTarget.addGrams,
+          child: Row(children: [
           FcIconButton(icon: FcIcons.remove, label: 'Less', filled: true, onPressed: () => _step(-10)),
           Gap.h12,
           Expanded(
@@ -187,6 +193,7 @@ class _AddFoodSheetState extends ConsumerState<AddFoodSheet> {
           Gap.h12,
           FcIconButton(icon: FcIcons.add, label: 'More', filled: true, onPressed: () => _step(10)),
         ]),
+        ),
         Gap.v20,
         FcSegmented<MealSlot>(values: MealSlot.values, selected: _slot, label: (s) => s.label, onChanged: (s) => setState(() => _slot = s)),
       ]),

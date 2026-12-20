@@ -17,6 +17,7 @@ import 'package:forkcast/features/foods/food_badges.dart';
 import 'package:forkcast/features/foods/recipe_composer_screen.dart';
 import 'package:forkcast/features/log/add_food_sheet.dart';
 import 'package:forkcast/features/today/entry_sheets.dart';
+import 'package:forkcast/features/tour/tour_anchor.dart';
 import 'package:material_ui/material_ui.dart';
 
 class LogScreen extends ConsumerStatefulWidget {
@@ -88,7 +89,9 @@ class _LogScreenState extends ConsumerState<LogScreen> {
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             Padding(
               padding: Insets.fromLTRB(Space.screen, Space.x1, Space.screen, Space.x2),
-              child: TextField(
+              child: TourAnchor(
+                target: TourTarget.logSearch,
+                child: TextField(
                 key: const Key('food-search'),
                 controller: _query,
                 textInputAction: TextInputAction.search,
@@ -113,8 +116,11 @@ class _LogScreenState extends ConsumerState<LogScreen> {
                   _search();
                 },
               ),
+              ),
             ),
-            SizedBox(
+            TourAnchor(
+              target: TourTarget.logFilters,
+              child: SizedBox(
               height: Space.touch * scale,
               child: ListView(
                 scrollDirection: Axis.horizontal,
@@ -134,6 +140,7 @@ class _LogScreenState extends ConsumerState<LogScreen> {
                     ),
                 ],
               ),
+            ),
             ),
           ]),
         ),
@@ -242,7 +249,9 @@ class _ResultsSliver extends StatelessWidget {
                   padding: Insets.only(l: Space.x1, b: Space.x2),
                   child: Text('${hits.length} result${hits.length == 1 ? '' : 's'}', style: FcType.footnote.tint(context.fc.textSecondary)),
                 ),
-                _RowGroup(children: [for (final h in hits) FoodHitTile(hit: h, onTap: () => onTap(h))]),
+                _RowGroup(children: [
+                  for (final (i, h) in hits.indexed) TourAnchor(target: TourTarget.logFirstResult, enabled: i == 0, child: FoodHitTile(hit: h, onTap: () => onTap(h))),
+                ]),
               ]),
             ),
           );
@@ -358,6 +367,9 @@ class _Browse extends ConsumerWidget {
             if (ts.isEmpty) return const SizedBox.shrink();
             return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               Gap.v32,
+              TourAnchor(
+                target: TourTarget.logTemplates,
+                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               const SectionHeader('Meal templates'),
               _RowGroup(children: [
                 for (final tp in ts)
@@ -394,6 +406,8 @@ class _Browse extends ConsumerWidget {
                     ),
                   ),
               ]),
+                ]),
+              ),
             ]);
           },
         ),
