@@ -129,9 +129,8 @@ class _RankHero extends StatelessWidget {
         child: Column(children: [
           FcProgressBar(value: r.progress, height: Sizes.barThick - 2),
           Gap.v8,
-          Row(children: [
+          Wrap(alignment: WrapAlignment.spaceBetween, spacing: Space.x3, runSpacing: Space.x1, children: [
             Text('${r.points - r.divisionFloor} / ${r.divisionCost} rank points', style: FcType.footnote.tabular.tint(c.textSecondary)),
-            const Spacer(),
             if (next != null) Text('Next: ${next.label}', style: FcType.footnote.tint(c.textTertiary)),
           ]),
         ]),

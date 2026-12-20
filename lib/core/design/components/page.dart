@@ -43,10 +43,12 @@ class LargeTitlePage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.fc;
-    final canPop = showBack ?? Navigator.of(context).canPop();
+    final canPop = showBack ?? ModalRoute.of(context)?.impliesAppBarDismissal ?? false;
     final top = MediaQuery.paddingOf(context).top;
     final textScale = MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 2.0);
-    final expanded = (Space.x10 + Space.x5) * textScale + (subtitle != null ? Space.x5 * textScale : 0);
+    // Large text: the big title wraps (up to three lines) instead of truncating.
+    final titleLines = largeTitleLines(context, title);
+    final expanded = (Space.x10 + Space.x5 + (titleLines - 1) * Space.x10) * textScale + (subtitle != null ? Space.x5 * textScale : 0);
     Widget scroll = CustomScrollView(
       controller: controller,
       physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
@@ -77,6 +79,20 @@ class LargeTitlePage extends StatelessWidget {
       bottomNavigationBar: bottomBar,
     );
   }
+}
+
+TextStyle get _largeTitleStyle => FcType.title1.copyWith(fontSize: 34, height: 41 / 34);
+
+/// Lines the expanded large title needs at the current width and text size (1–3).
+int largeTitleLines(BuildContext context, String title) {
+  final tp = TextPainter(
+    text: TextSpan(text: title, style: _largeTitleStyle),
+    textScaler: MediaQuery.textScalerOf(context),
+    textDirection: TextDirection.ltr,
+  )..layout(maxWidth: MediaQuery.sizeOf(context).width - Space.screen * 2);
+  final lines = tp.computeLineMetrics().length.clamp(1, 3);
+  tp.dispose();
+  return lines;
 }
 
 class _LargeTitleDelegate extends SliverPersistentHeaderDelegate {
@@ -162,7 +178,7 @@ class _LargeTitleDelegate extends SliverPersistentHeaderDelegate {
                   if (subtitle != null) Text(subtitle!, style: FcType.footnote.semibold.tint(c.textSecondary), maxLines: 1),
                   Semantics(
                     header: true,
-                    child: Text(title, style: FcType.title1.copyWith(fontSize: 34, height: 41 / 34).tint(c.textPrimary), maxLines: 1, overflow: TextOverflow.ellipsis),
+                    child: Text(title, style: _largeTitleStyle.tint(c.textPrimary), maxLines: largeTitleLines(context, title), overflow: TextOverflow.ellipsis),
                   ),
                 ]),
               ),
@@ -197,7 +213,7 @@ class FcDetailPage extends StatelessWidget {
         title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
         automaticallyImplyLeading: false,
         leadingWidth: Space.touch + Space.x3,
-        leading: Navigator.of(context).canPop()
+        leading: (ModalRoute.of(context)?.impliesAppBarDismissal ?? false)
             ? Padding(
                 padding: Insets.only(l: Space.x1),
                 child: FcIconButton(icon: closeIcon ? FcIcons.close : FcIcons.back, label: closeIcon ? 'Close' : 'Back', onPressed: () => Navigator.of(context).maybePop()),

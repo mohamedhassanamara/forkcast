@@ -135,7 +135,7 @@ class _ManualPasteState extends State<_ManualPaste> {
         enableSuggestions: false,
         smartQuotesType: SmartQuotesType.disabled,
         smartDashesType: SmartDashesType.disabled,
-        style: FcType.footnote.copyWith(fontFamily: 'Menlo').tint(c.textPrimary),
+        style: FcType.mono.tint(c.textPrimary),
         decoration: InputDecoration(hintText: widget.hint),
         onChanged: (_) => setState(() {}),
       ),

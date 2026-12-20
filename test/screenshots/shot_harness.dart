@@ -51,6 +51,7 @@ Future<void> loadShotFonts() async {
   for (final fam in ['CupertinoSystemText', 'CupertinoSystemDisplay', '.SF UI Text', '.SF UI Display', '.SF Pro Text', '.SF Pro Display', 'Roboto', '.AppleSystemUIFont', 'SF Pro', 'FlutterTest', 'Ahem']) {
     await load(fam, [sf]);
   }
+  await load('Menlo', ['/System/Library/Fonts/SFNSMono.ttf']);
   final flutterRoot = Platform.environment['FLUTTER_ROOT'] ?? '${Platform.environment['HOME']}/develop/flutter';
   await load('MaterialIcons', ['$flutterRoot/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf']);
   for (final style in ['Regular', 'Fill', 'Bold']) {
@@ -103,6 +104,21 @@ class Shooter {
     });
   }
 }
+
+/// An AI reply with three items, one missing its grams.
+const sampleCapture = """
+Here's your lunch:
+```json
+{"schema":"forkcast.capture.v1","meal":"lunch","items":[
+ {"name":"Grilled chicken breast","quantity":150,"unit":"g","household_measure":"1 breast","basis":"portion","confidence":0.85,"assumptions":"skinless, little oil",
+  "nutrients":{"energy_kcal":248,"protein_g":46.5,"fat_g":5.4,"carbs_g":0,"sodium_mg":110,"potassium_mg":390}},
+ {"name":"Brown rice, cooked","quantity":180,"unit":"g","basis":"portion","confidence":0.7,
+  "nutrients":{"energy_kcal":222,"protein_g":4.6,"fat_g":1.6,"carbs_g":46,"fiber_g":3.2,"magnesium_mg":77}},
+ {"name":"Side salad with vinaigrette","unit":"g","household_measure":"1 small bowl","basis":"portion","confidence":0.4,
+  "nutrients":{"energy_kcal":90,"fat_g":7,"carbs_g":5,"fiber_g":1.5}}
+]}
+```
+""";
 
 final _rootKey = GlobalKey();
 
@@ -161,7 +177,7 @@ Future<Shooter> pumpShots(
     ),
   ));
   await settle(tester, rounds: 12);
-  return Shooter(tester, db, shotsDir!);
+  return Shooter(tester, db, shotsDir ?? Directory.systemTemp.path);
 }
 
 Future<void> _seedDemo(AppDatabase db, FoodRepository foods, DateTime now) async {

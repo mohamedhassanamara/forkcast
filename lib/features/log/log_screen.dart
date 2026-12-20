@@ -316,7 +316,7 @@ class _Browse extends ConsumerWidget {
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         _ActionTile(icon: FcIcons.paste, label: 'Paste capture', sub: 'Log a meal from your AI assistant', onTap: () => unawaited(PasteFlow.fromClipboard(context, ref))),
         Gap.v8,
-        Row(children: [
+        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Expanded(child: _ActionTile(icon: FcIcons.quickAdd, label: 'Quick add', onTap: () => unawaited(showQuickAddSheet(context, ref, slot: target.slot, day: target.day)))),
           Gap.h8,
           Expanded(child: _ActionTile(icon: FcIcons.add, label: 'Create food', onTap: () => push(const CustomFoodScreen()))),
@@ -465,7 +465,7 @@ class _ActionTile extends StatelessWidget {
           : Column(mainAxisSize: MainAxisSize.min, children: [
               Icon(icon, size: Sizes.icon, color: c.textSecondary),
               Gap.v8,
-              Text(label, style: FcType.footnote.semibold.tint(c.textPrimary), maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center),
+              Text(label, style: FcType.footnote.semibold.tint(c.textPrimary), maxLines: 2, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center),
             ]),
     );
   }

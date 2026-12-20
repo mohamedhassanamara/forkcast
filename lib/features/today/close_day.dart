@@ -12,7 +12,9 @@ import 'package:material_ui/material_ui.dart';
 
 /// Close today, score it, and reveal the result.
 Future<void> closeDayAndReveal(BuildContext context, WidgetRef ref, Dashboard before) async {
-  await ref.read(dayServiceProvider).closeDay(before.today, at: ref.read(clockProvider)());
+  // Read once: the Close-day button that owns [ref] is replaced as soon as the day closes.
+  final days = ref.read(dayServiceProvider);
+  await days.closeDay(before.today, at: ref.read(clockProvider)());
   ref.read(appActionsProvider).changed();
   final after = await ref.read(dashboardProvider.future);
   if (after == null || !context.mounted) return;
@@ -24,7 +26,7 @@ Future<void> closeDayAndReveal(BuildContext context, WidgetRef ref, Dashboard be
     pageBuilder: (_, _, _) => ResultReveal(before: before, after: after),
     transitionsBuilder: (_, a, _, child) => FadeTransition(opacity: a, child: child),
   ));
-  await ref.read(dayServiceProvider).markRevealed(after.today);
+  await days.markRevealed(after.today);
 }
 
 /// Full-screen match result: badge flip, score count-up, XP bar filling,

@@ -41,7 +41,7 @@ class _FoodDetailScreenState extends ConsumerState<FoodDetailScreen> {
         final editable = !f.verified;
         String value(String key) => d.per100.containsKey(key) && n[key] != null ? Fmt.nutrient(key, n[key]) : '—';
         return FcDetailPage(
-          title: f.foodGroup == null || f.foodGroup!.isEmpty ? 'Food' : '${f.foodGroup![0].toUpperCase()}${f.foodGroup!.substring(1)}',
+          title: '', // The name is the body's headline; the bar keeps only navigation.
           actions: [
             if (editable)
               FcIconButton(

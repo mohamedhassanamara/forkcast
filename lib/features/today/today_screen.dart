@@ -29,10 +29,17 @@ class TodayScreen extends ConsumerWidget {
     return switch (dash) {
       AsyncValue(value: final Dashboard d) => _TodayBody(dash: d),
       AsyncError(:final error) => LargeTitlePage(
-          title: 'Today',
-          slivers: [SliverToBoxAdapter(child: EmptyState(art: EmptyArt.chart, title: 'Something went wrong', message: '$error'))],
-        ),
-      _ => const LargeTitlePage(title: 'Today', slivers: [SliverToBoxAdapter(child: _TodaySkeleton())]),
+        title: 'Today',
+        slivers: [
+          SliverToBoxAdapter(
+            child: EmptyState(art: EmptyArt.chart, title: 'Something went wrong', message: '$error'),
+          ),
+        ],
+      ),
+      _ => const LargeTitlePage(
+        title: 'Today',
+        slivers: [SliverToBoxAdapter(child: _TodaySkeleton())],
+      ),
     };
   }
 }
@@ -41,17 +48,19 @@ class _TodaySkeleton extends StatelessWidget {
   const _TodaySkeleton();
   @override
   Widget build(BuildContext context) => const Padding(
-        padding: Insets.screen,
-        child: Column(children: [
-          Skeleton(height: Space.x10 + Space.x5),
-          Gap.v24,
-          Skeleton(height: Sizes.ring, width: Sizes.ring, radius: Radii.pill),
-          Gap.v24,
-          Skeleton(height: Space.x10 + Space.x4),
-          Gap.v16,
-          Skeleton(height: Space.x10 * 2),
-        ]),
-      );
+    padding: Insets.screen,
+    child: Column(
+      children: [
+        Skeleton(height: Space.x10 + Space.x5),
+        Gap.v24,
+        Skeleton(height: Sizes.ring, width: Sizes.ring, radius: Radii.pill),
+        Gap.v24,
+        Skeleton(height: Space.x10 + Space.x4),
+        Gap.v16,
+        Skeleton(height: Space.x10 * 2),
+      ],
+    ),
+  );
 }
 
 class _TodayBody extends ConsumerWidget {
@@ -63,8 +72,15 @@ class _TodayBody extends ConsumerWidget {
     final d = dash;
     final name = d.profile.displayName.trim();
     final hour = d.now.hour;
-    final greet = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
-    Widget section(Widget child, {double top = Space.x8}) => SliverPadding(padding: Insets.fromLTRB(Space.screen, top, Space.screen, 0), sliver: SliverToBoxAdapter(child: child));
+    final greet = hour < 12
+        ? 'Good morning'
+        : hour < 18
+        ? 'Good afternoon'
+        : 'Good evening';
+    Widget section(Widget child, {double top = Space.x8}) => SliverPadding(
+      padding: Insets.fromLTRB(Space.screen, top, Space.screen, 0),
+      sliver: SliverToBoxAdapter(child: child),
+    );
 
     return LargeTitlePage(
       title: name.isEmpty ? greet : '$greet, $name',
@@ -82,7 +98,11 @@ class _TodayBody extends ConsumerWidget {
       bottomBar: d.dayClosed ? null : _ActionBar(dash: d),
       slivers: [
         section(_WeekStrip(dash: d), top: Space.x2),
-        if (d.underFuelNote != null) section(_Note(icon: FcIcons.heart, text: d.underFuelNote!), top: Space.x4),
+        if (d.underFuelNote != null)
+          section(
+            _Note(icon: FcIcons.heart, text: d.underFuelNote!),
+            top: Space.x4,
+          ),
         if (d.restDay)
           section(
             const _Note(icon: FcIcons.rest, text: 'Rest / sick day: your streak is protected and today is not scored. Log if you can, rest if you need.'),
@@ -94,9 +114,15 @@ class _TodayBody extends ConsumerWidget {
         if (d.quests.isNotEmpty) section(_Quests(dash: d)),
         section(const SectionHeader('Meals', padding: Insets.none)),
         for (final slot in MealSlot.values)
-          section(_Meal(slot: slot, entries: d.summary.entries.where((e) => e.mealSlot == slot).toList(), day: d.today), top: Space.x4),
+          section(
+            _Meal(slot: slot, entries: d.summary.entries.where((e) => e.mealSlot == slot).toList(), day: d.today),
+            top: Space.x4,
+          ),
         section(_Activity(dash: d)),
-        section(d.dayClosed ? _ClosedBanner(dash: d) : _CloseDayButton(dash: d), top: Space.x6),
+        section(
+          d.dayClosed ? _ClosedBanner(dash: d) : _CloseDayButton(dash: d),
+          top: Space.x6,
+        ),
       ],
     );
   }
@@ -146,27 +172,33 @@ class _WeekStrip extends ConsumerWidget {
     final monday = addDays(today, -(today.weekday - 1));
     final days = [for (var i = 0; i < 7; i++) addDays(monday, i)];
     final closed = dash.dayClosed ? MatchResult.values.asNameMap()[dash.status?.matchResult] : null;
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      DateStrip(
-        days: days,
-        selected: today,
-        today: today,
-        weekday: (d) => Fmt.weekday(d).substring(0, 1),
-        onSelect: (d) {
-          if (d.isAfter(today) || sameDay(d, today)) return;
-          ref.read(logTargetProvider.notifier).set(LogTarget(d, MealSlot.lunch));
-          ref.read(tabProvider.notifier).go(AppTab.log);
-        },
-      ),
-      Gap.v16,
-      Row(children: [
-        if (closed != null) MatchBadge(closed) else MatchBadge(dash.projection.projected, live: true),
-        Gap.h8,
-        if (dash.game.loggingStreak > 1) FcTag('${dash.game.loggingStreak}-day streak', icon: FcIcons.streak, color: c.textSecondary),
-        const Spacer(),
-        Text(dash.game.rank.label, style: FcType.footnote.tint(c.textTertiary)),
-      ]),
-    ]);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        DateStrip(
+          days: days,
+          selected: today,
+          today: today,
+          weekday: (d) => Fmt.weekday(d).substring(0, 1),
+          onSelect: (d) {
+            if (d.isAfter(today) || sameDay(d, today)) return;
+            ref.read(logTargetProvider.notifier).set(LogTarget(d, MealSlot.lunch));
+            ref.read(tabProvider.notifier).go(AppTab.log);
+          },
+        ),
+        Gap.v16,
+        Wrap(
+          spacing: Space.x2,
+          runSpacing: Space.x2,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            if (closed != null) MatchBadge(closed) else MatchBadge(dash.projection.projected, live: true),
+            if (dash.game.loggingStreak > 1) FcTag('${dash.game.loggingStreak}-day streak', icon: FcIcons.streak, color: c.textSecondary),
+            FcTag(dash.game.rank.label, icon: FcIcons.medal, color: c.textSecondary),
+          ],
+        ),
+      ],
+    );
   }
 }
 
@@ -179,11 +211,14 @@ class _Note extends StatelessWidget {
     final c = context.fc;
     return FcCard(
       color: c.surface2,
-      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Icon(icon, size: Sizes.icon - 2, color: c.textSecondary),
-        Gap.h12,
-        Expanded(child: Text(text, style: FcType.subhead.tint(c.textPrimary))),
-      ]),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, size: Sizes.icon - 2, color: c.textSecondary),
+          Gap.h12,
+          Expanded(child: Text(text, style: FcType.subhead.tint(c.textPrimary))),
+        ],
+      ),
     );
   }
 }
@@ -200,37 +235,62 @@ class _Hero extends StatelessWidget {
     final eaten = d.summary.kcal;
     final left = target - eaten;
     final over = left < 0;
-    return Column(children: [
-      Center(
-        child: MetricRing(
-          value: eaten,
-          target: target,
-          onTargetHit: Haptics.light,
-          semanticLabel: '${eaten.round()} of ${target.round()} calories eaten, ${left.round().abs()} ${over ? 'over' : 'left'}',
-          center: Column(mainAxisSize: MainAxisSize.min, children: [
-            CountUp(left.abs(), style: FcType.display.tint(c.textPrimary)),
-            Text(over ? 'kcal over' : 'kcal left', style: FcType.subhead.tint(c.textSecondary)),
-            Gap.v4,
-            Text('${Fmt.number(eaten)} of ${Fmt.number(target)}', style: FcType.footnote.tabular.tint(c.textTertiary)),
-          ]),
+    return Column(
+      children: [
+        Center(
+          child: MetricRing(
+            value: eaten,
+            target: target,
+            onTargetHit: Haptics.light,
+            semanticLabel: '${eaten.round()} of ${target.round()} calories eaten, ${left.round().abs()} ${over ? 'over' : 'left'}',
+            center: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                CountUp(left.abs(), style: FcType.display.tint(c.textPrimary)),
+                Text(over ? 'kcal over' : 'kcal left', style: FcType.subhead.tint(c.textSecondary)),
+                Gap.v4,
+                Text('${Fmt.number(eaten)} of ${Fmt.number(target)}', style: FcType.footnote.tabular.tint(c.textTertiary)),
+              ],
+            ),
+          ),
         ),
-      ),
-      Gap.v8,
-      if (!d.dayClosed) Text(d.projection.text, textAlign: TextAlign.center, style: FcType.footnote.tint(c.textSecondary)),
-      if (d.activityAdjustment != 0)
-        Padding(
-          padding: Insets.only(t: Space.x1),
-          child: Text('Includes ${d.activityAdjustment > 0 ? '+' : ''}${d.activityAdjustment.round()} kcal activity adjustment', style: FcType.caption.tint(c.textTertiary)),
+        Gap.v8,
+        if (!d.dayClosed) Text(d.projection.text, textAlign: TextAlign.center, style: FcType.footnote.tint(c.textSecondary)),
+        if (d.activityAdjustment != 0)
+          Padding(
+            padding: Insets.only(t: Space.x1),
+            child: Text('Includes ${d.activityAdjustment > 0 ? '+' : ''}${d.activityAdjustment.round()} kcal activity adjustment', style: FcType.caption.tint(c.textTertiary)),
+          ),
+        Gap.v24,
+        Builder(
+          builder: (context) {
+            final bars = [
+              MacroBar(label: 'Protein', value: d.summary.protein, target: d.targets.proteinG, color: c.protein),
+              MacroBar(label: 'Carbs', value: d.summary.totals.get(NutrientKeys.carbs), target: d.targets.carbsG, color: c.carbs),
+              MacroBar(label: 'Fat', value: d.summary.totals.get(NutrientKeys.fat), target: d.targets.fatG, color: c.fat),
+            ];
+            // Large text: one macro per row so the numbers stay whole.
+            if (MediaQuery.textScalerOf(context).scale(1) > 1.3) {
+              return Column(
+                children: [
+                  for (final b in bars)
+                    Padding(
+                      padding: Insets.only(b: Space.x3),
+                      child: b,
+                    ),
+                ],
+              );
+            }
+            return Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                for (final (i, b) in bars.indexed) ...[if (i > 0) Gap.h16, Expanded(child: b)],
+              ],
+            );
+          },
         ),
-      Gap.v24,
-      Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Expanded(child: MacroBar(label: 'Protein', value: d.summary.protein, target: d.targets.proteinG, color: c.protein)),
-        Gap.h16,
-        Expanded(child: MacroBar(label: 'Carbs', value: d.summary.totals.get(NutrientKeys.carbs), target: d.targets.carbsG, color: c.carbs)),
-        Gap.h16,
-        Expanded(child: MacroBar(label: 'Fat', value: d.summary.totals.get(NutrientKeys.fat), target: d.targets.fatG, color: c.fat)),
-      ]),
-    ]);
+      ],
+    );
   }
 }
 
@@ -240,13 +300,16 @@ class _Quests extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final done = dash.quests.where((q) => q.status.name == 'done').length;
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      SectionHeader('Quests', trailing: '$done of ${dash.quests.length}'),
-      FcCard(
-        padding: Insets.hv(Space.x4, Space.x1),
-        child: Column(children: [for (final q in dash.quests) QuestTile(quest: q)]),
-      ),
-    ]);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SectionHeader('Quests', trailing: '$done of ${dash.quests.length}'),
+        FcCard(
+          padding: Insets.hv(Space.x4, Space.x1),
+          child: Column(children: [for (final q in dash.quests) QuestTile(quest: q)]),
+        ),
+      ],
+    );
   }
 }
 
@@ -258,32 +321,36 @@ class _ActionBar extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final c = context.fc;
     return DecoratedBox(
-      decoration: BoxDecoration(color: c.bg, border: Border(top: BorderSide(color: c.border))),
+      decoration: BoxDecoration(
+        color: c.bg,
+        border: Border(top: BorderSide(color: c.border)),
+      ),
       child: Padding(
         padding: Insets.fromLTRB(Space.screen, Space.x3, Space.screen, Space.x3),
-        child: Row(children: [
-          Expanded(
-            flex: 3,
-            child: FcButton(
-              key: const Key('paste-capture'),
-              label: 'Paste capture',
-              icon: FcIcons.paste,
-              onPressed: () => unawaited(PasteFlow.fromClipboard(context, ref)),
-            ),
-          ),
-          Gap.h12,
-          Expanded(
-            flex: 2,
-            child: FcButton.secondary(
+        child: Builder(
+          builder: (context) {
+            final paste = FcButton(key: const Key('paste-capture'), label: 'Paste capture', icon: FcIcons.paste, onPressed: () => unawaited(PasteFlow.fromClipboard(context, ref)));
+            final add = FcButton.secondary(
               label: 'Add food',
               onPressed: () {
                 final now = ref.read(clockProvider)();
                 ref.read(logTargetProvider.notifier).set(LogTarget(dash.today, MealSlot.fromTime(now)));
                 ref.read(tabProvider.notifier).go(AppTab.log);
               },
-            ),
-          ),
-        ]),
+            );
+            // Large text: stack the two actions so neither label truncates.
+            if (MediaQuery.textScalerOf(context).scale(1) > 1.3) {
+              return Column(mainAxisSize: MainAxisSize.min, children: [paste, Gap.v8, add]);
+            }
+            return Row(
+              children: [
+                Expanded(flex: 3, child: paste),
+                Gap.h12,
+                Expanded(flex: 2, child: add),
+              ],
+            );
+          },
+        ),
       ),
     );
   }
@@ -325,21 +392,14 @@ class _Meal extends ConsumerWidget {
           }
           ref.read(appActionsProvider).changed();
         },
-        itemBuilder: (_) => const [
-          PopupMenuItem(value: 'copy', child: Text('Copy to tomorrow')),
-          PopupMenuItem(value: 'template', child: Text('Save as template')),
-        ],
+        itemBuilder: (_) => const [PopupMenuItem(value: 'copy', child: Text('Copy to tomorrow')), PopupMenuItem(value: 'template', child: Text('Save as template'))],
       ),
       entries: [
         for (final e in entries)
           MealEntryView(
             id: e.id,
             name: e.name,
-            meta: [
-              if (e.grams > 0) Fmt.grams(e.grams),
-              'P ${(e.nutrients[NutrientKeys.protein] ?? 0).round()} g',
-              if (e.external) 'Apple Health',
-            ].join(' · '),
+            meta: [if (e.grams > 0) Fmt.grams(e.grams), 'P ${(e.nutrients[NutrientKeys.protein] ?? 0).round()} g', if (e.external) 'Apple Health'].join(' · '),
             kcal: e.kcal,
             origin: _origin(e),
             deletable: !e.external,
@@ -350,10 +410,15 @@ class _Meal extends ConsumerWidget {
               await logs.delete(e.id);
               ref.read(appActionsProvider).changed();
               if (context.mounted) {
-                showToast(context, 'Deleted ${e.name}', action: 'Undo', onAction: () async {
-                  await logs.add(draft);
-                  ref.read(appActionsProvider).changed();
-                });
+                showToast(
+                  context,
+                  'Deleted ${e.name}',
+                  action: 'Undo',
+                  onAction: () async {
+                    await logs.add(draft);
+                    ref.read(appActionsProvider).changed();
+                  },
+                );
               }
             },
           ),
@@ -369,41 +434,57 @@ class _Activity extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.fc;
     final steps = dash.stepsToday;
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      const SectionHeader('Activity'),
-      FcCard(
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          if (steps == null)
-            Row(children: [
-              Icon(FcIcons.steps, size: Sizes.icon, color: c.textTertiary),
-              Gap.h12,
-              Expanded(child: Text('Connect Apple Health in Settings to track steps, sleep and workouts automatically.', style: FcType.subhead.tint(c.textSecondary))),
-            ])
-          else ...[
-            Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-              Text(Fmt.number(steps), style: FcType.title2.tabular.tint(c.textPrimary)),
-              Gap.h4,
-              Padding(padding: Insets.only(b: 2), child: Text('of ${Fmt.number(dash.stepGoal)} steps', style: FcType.footnote.tint(c.textTertiary))),
-            ]),
-            Gap.v8,
-            FcProgressBar(value: steps / dash.stepGoal, color: c.fiber),
-          ],
-          for (final w in dash.workoutsToday) ...[
-            Gap.v12,
-            Row(children: [
-              Icon(FcIcons.workout, size: Sizes.iconSmall + 2, color: c.textSecondary),
-              Gap.h8,
-              Expanded(
-                child: Text(
-                  '${_workoutName(w.activityType)} · ${w.end.difference(w.start).inMinutes} min${w.kcal != null ? ' · ${w.kcal!.round()} kcal' : ''}',
-                  style: FcType.subhead.tint(c.textPrimary),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const SectionHeader('Activity'),
+        FcCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (steps == null)
+                Row(
+                  children: [
+                    Icon(FcIcons.steps, size: Sizes.icon, color: c.textTertiary),
+                    Gap.h12,
+                    Expanded(child: Text('Connect Apple Health in Settings to track steps, sleep and workouts automatically.', style: FcType.subhead.tint(c.textSecondary))),
+                  ],
+                )
+              else ...[
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Text(Fmt.number(steps), style: FcType.title2.tabular.tint(c.textPrimary)),
+                    Gap.h4,
+                    Padding(
+                      padding: Insets.only(b: 2),
+                      child: Text('of ${Fmt.number(dash.stepGoal)} steps', style: FcType.footnote.tint(c.textTertiary)),
+                    ),
+                  ],
                 ),
-              ),
-            ]),
-          ],
-        ]),
-      ),
-    ]);
+                Gap.v8,
+                FcProgressBar(value: steps / dash.stepGoal, color: c.fiber),
+              ],
+              for (final w in dash.workoutsToday) ...[
+                Gap.v12,
+                Row(
+                  children: [
+                    Icon(FcIcons.workout, size: Sizes.iconSmall + 2, color: c.textSecondary),
+                    Gap.h8,
+                    Expanded(
+                      child: Text(
+                        '${_workoutName(w.activityType)} · ${w.end.difference(w.start).inMinutes} min${w.kcal != null ? ' · ${w.kcal!.round()} kcal' : ''}',
+                        style: FcType.subhead.tint(c.textPrimary),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ],
+          ),
+        ),
+      ],
+    );
   }
 
   static String _workoutName(String raw) {
@@ -418,16 +499,13 @@ class _CloseDayButton extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final c = context.fc;
-    return Column(children: [
-      FcButton.secondary(
-        key: const Key('close-day'),
-        label: 'Close day',
-        icon: FcIcons.quest,
-        onPressed: () => unawaited(closeDayAndReveal(context, ref, dash)),
-      ),
-      Gap.v8,
-      Text('Scores today and reveals your match result.', style: FcType.footnote.tint(c.textTertiary), textAlign: TextAlign.center),
-    ]);
+    return Column(
+      children: [
+        FcButton.secondary(key: const Key('close-day'), label: 'Close day', icon: FcIcons.quest, onPressed: () => unawaited(closeDayAndReveal(context, ref, dash))),
+        Gap.v8,
+        Text('Scores today and reveals your match result.', style: FcType.footnote.tint(c.textTertiary), textAlign: TextAlign.center),
+      ],
+    );
   }
 }
 
@@ -439,16 +517,13 @@ class _ClosedBanner extends StatelessWidget {
     final c = context.fc;
     final r = MatchResult.values.asNameMap()[dash.status?.matchResult] ?? MatchResult.pending;
     return FcCard(
-      child: Row(children: [
-        MatchBadge(r, large: true),
-        Gap.h12,
-        Expanded(
-          child: Text(
-            'Day closed${dash.status?.score != null ? ' · ${dash.status!.score!.round()} pts' : ''}. See you tomorrow.',
-            style: FcType.subhead.tint(c.textSecondary),
-          ),
-        ),
-      ]),
+      child: Row(
+        children: [
+          MatchBadge(r, large: true),
+          Gap.h12,
+          Expanded(child: Text('Day closed${dash.status?.score != null ? ' · ${dash.status!.score!.round()} pts' : ''}. See you tomorrow.', style: FcType.subhead.tint(c.textSecondary))),
+        ],
+      ),
     );
   }
 }

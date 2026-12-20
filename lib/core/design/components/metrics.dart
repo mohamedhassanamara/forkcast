@@ -141,7 +141,11 @@ class _MetricRingState extends State<MetricRing> with TickerProviderStateMixin {
               ),
             );
           },
-          child: Center(child: widget.center),
+          // Large text scales the centre down rather than spilling past the ring.
+          child: Padding(
+            padding: Insets.all((widget.stroke ?? widget.size * 0.075) + Space.x4),
+            child: Center(child: FittedBox(fit: BoxFit.scaleDown, child: widget.center)),
+          ),
         ),
       ),
     );

@@ -281,7 +281,7 @@ class _ItemCardState extends State<_ItemCard> {
                 style: FcType.headline.tabular.tint(c.textPrimary),
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
                 decoration: InputDecoration(
-                  hintText: 'Grams',
+                  hintText: '— g',
                   suffixText: 'g',
                   enabledBorder: missing ? OutlineInputBorder(borderRadius: Radii.chipR, borderSide: BorderSide(color: c.loss, width: 1.5)) : null,
                 ),

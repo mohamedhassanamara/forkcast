@@ -40,7 +40,7 @@ class CapturePromptScreen extends ConsumerWidget {
           Container(
             padding: Insets.card,
             decoration: BoxDecoration(color: c.surface2, borderRadius: Radii.cardR),
-            child: SelectableText(capturePrompt, style: FcType.footnote.copyWith(fontFamily: 'Menlo').tint(c.textSecondary)),
+            child: SelectableText(capturePrompt, style: FcType.mono.tint(c.textSecondary)),
           ),
           Gap.v32,
           const _History(),

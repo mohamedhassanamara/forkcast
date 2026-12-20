@@ -15,20 +15,6 @@ import 'package:material_ui/material_ui.dart';
 import '../widget/widget_helpers.dart' show settle;
 import 'shot_harness.dart';
 
-const sampleCapture = """
-Here's your lunch:
-```json
-{"schema":"forkcast.capture.v1","meal":"lunch","items":[
- {"name":"Grilled chicken breast","quantity":150,"unit":"g","household_measure":"1 breast","basis":"portion","confidence":0.85,"assumptions":"skinless, little oil",
-  "nutrients":{"energy_kcal":248,"protein_g":46.5,"fat_g":5.4,"carbs_g":0,"sodium_mg":110,"potassium_mg":390}},
- {"name":"Brown rice, cooked","quantity":180,"unit":"g","basis":"portion","confidence":0.7,
-  "nutrients":{"energy_kcal":222,"protein_g":4.6,"fat_g":1.6,"carbs_g":46,"fiber_g":3.2,"magnesium_mg":77}},
- {"name":"Side salad with vinaigrette","unit":"g","household_measure":"1 small bowl","basis":"portion","confidence":0.4,
-  "nutrients":{"energy_kcal":90,"fat_g":7,"carbs_g":5,"fiber_g":1.5}}
-]}
-```
-""";
-
 Future<void> _scrollShots(Shooter s, String base, {int pages = 3}) async {
   await s.shot('${base}_1');
   for (var i = 2; i <= pages; i++) {

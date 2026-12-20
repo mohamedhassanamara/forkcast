@@ -18,29 +18,33 @@ class SectionHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.fc;
-    return Padding(
-      padding: padding,
-      child: Row(children: [
-        Expanded(child: Semantics(header: true, child: Text(title, style: FcType.title2.tint(c.textPrimary)))),
-        if (trailing != null) Text(trailing!, style: FcType.subhead.tabular.tint(c.textSecondary)),
-        if (trailing != null && action != null) Gap.h12,
-        if (action != null)
-          Semantics(
-            button: true,
-            child: Pressable(
-              onTap: onAction,
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: Space.touch, minWidth: Space.touch),
-                child: Center(child: Text(action!, style: FcType.subhead.semibold.tint(c.accent))),
-              ),
+    final heading = Semantics(header: true, child: Text(title, style: FcType.title2.tint(c.textPrimary)));
+    final extras = [
+      if (trailing != null) Text(trailing!, style: FcType.subhead.tabular.tint(c.textSecondary)),
+      if (trailing != null && action != null) Gap.h12,
+      if (action != null)
+        Semantics(
+          button: true,
+          child: Pressable(
+            onTap: onAction,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: Space.touch, minWidth: Space.touch),
+              child: Center(widthFactor: 1, child: Text(action!, style: FcType.subhead.semibold.tint(c.accent))),
             ),
           ),
-      ]),
+        ),
+    ];
+    // Large text: the trailing bits move under the title instead of breaking it mid-word.
+    final large = MediaQuery.textScalerOf(context).scale(1) > 1.3;
+    return Padding(
+      padding: padding,
+      child: large && extras.isNotEmpty
+          ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [heading, Row(children: extras)])
+          : Row(children: [Expanded(child: heading), ...extras]),
     );
   }
 }
 
-/// Small rounded tag: icon + label in a hue, soft background.
 class FcTag extends StatelessWidget {
   const FcTag(this.label, {super.key, this.color, this.icon, this.filled = false, this.semanticLabel});
   final String label;
@@ -281,7 +285,7 @@ class FcChoiceChip extends StatelessWidget {
               ),
               child: Row(mainAxisSize: MainAxisSize.min, children: [
                 if (icon != null) ...[Icon(icon, size: Sizes.iconSmall - 2, color: selected ? c.accent : c.textSecondary), Gap.h4],
-                Text(label, style: FcType.subhead.copyWith(fontWeight: selected ? FontWeight.w600 : FontWeight.w400).tint(selected ? c.accent : c.textPrimary)),
+                Flexible(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: FcType.subhead.copyWith(fontWeight: selected ? FontWeight.w600 : FontWeight.w400).tint(selected ? c.accent : c.textPrimary))),
               ]),
             ),
           ),

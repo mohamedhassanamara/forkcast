@@ -386,7 +386,7 @@ class _EnergyChart extends StatelessWidget {
       topTitles: const AxisTitles(),
       leftTitles: const AxisTitles(),
       rightTitles: AxisTitles(
-        sideTitles: SideTitles(showTitles: true, reservedSize: Space.x8, interval: 1000, getTitlesWidget: (v, m) => v % 1000 != 0 ? const SizedBox.shrink() : SideTitleWidget(meta: m, child: Text('${(v / 1000).toStringAsFixed(0)}k', style: label))),
+        sideTitles: SideTitles(showTitles: true, reservedSize: Space.x8, interval: 1000, getTitlesWidget: (v, m) => v % 1000 != 0 ? const SizedBox.shrink() : SideTitleWidget(meta: m, child: Text(v == 0 ? '0' : '${(v / 1000).toStringAsFixed(0)}k', style: label))),
       ),
       bottomTitles: AxisTitles(
         sideTitles: SideTitles(

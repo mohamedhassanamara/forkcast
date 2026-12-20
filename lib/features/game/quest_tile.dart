@@ -39,7 +39,9 @@ class QuestTile extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final w = quest.spec;
-    final window = w.windowStart != null && w.windowEnd != null ? '${Fmt.time(w.windowStart!)}–${Fmt.time(w.windowEnd!)}' : null;
+    // Timed quest titles already carry their window (e.g. "15-min walk 13:28–13:43").
+    final titled = RegExp(r'\d:\d\d').hasMatch(w.title);
+    final window = !titled && w.windowStart != null && w.windowEnd != null ? '${Fmt.time(w.windowStart!)}–${Fmt.time(w.windowEnd!)}' : null;
     final state = _state(ref.read(clockProvider)());
     return QuestCard(
       title: w.title,
