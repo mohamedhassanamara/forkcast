@@ -1,0 +1,95 @@
+name: Website
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'website/**'
+      - 'tool/export_tokens.mjs'
+      - 'lib/core/design/**'
+      - '.github/workflows/website.yml'
+  pull_request:
+    paths:
+      - 'website/**'
+      - 'tool/export_tokens.mjs'
+      - 'lib/core/design/**'
+      - '.github/workflows/website.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: website-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: website
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: lts/*
+          cache: npm
+          cache-dependency-path: website/package-lock.json
+
+      # Design tokens come from lib/core/design/*.dart via a Node script (no Flutter needed).
+      - name: Export design tokens
+        run: npm run tokens
+
+      - name: Fail if committed tokens.css is stale
+        run: git diff --exit-code -- src/styles/tokens.css
+
+      - run: npm ci
+
+      - name: Check (astro check + tsc)
+        run: npm run check
+
+      - name: Configure Pages
+        id: pages
+        if: github.event_name != 'pull_request'
+        uses: actions/configure-pages@v5
+
+      # On main, SITE_URL/BASE_PATH come from the Pages settings (works for a
+      # project site and for a custom domain). On PRs, the defaults are used.
+      - name: Build
+        run: |
+          if [ -n "$PAGES_ORIGIN" ]; then
+            export SITE_URL="$PAGES_ORIGIN"
+            export BASE_PATH="${PAGES_BASE_PATH}/"
+          fi
+          npm run build # postbuild runs the base-path check
+        env:
+          PAGES_ORIGIN: ${{ steps.pages.outputs.origin }}
+          PAGES_BASE_PATH: ${{ steps.pages.outputs.base_path }}
+
+      # Lighthouse runs on a second build served at "/" (its static server has no base path).
+      - name: Lighthouse CI
+        run: npm run lhci
+
+      - uses: actions/upload-pages-artifact@v4
+        if: github.event_name != 'pull_request'
+        with:
+          path: website/dist
+
+  deploy:
+    needs: build
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

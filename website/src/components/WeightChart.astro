@@ -1,0 +1,37 @@
+---
+/** The engine chart: noisy weigh-ins and the smoothed trend (data generated at build time). */
+import { weightChart } from '../lib/chart';
+
+interface Props {
+  width: number;
+  height: number;
+  id: string;
+  class?: string;
+  dotRadius?: number;
+}
+const { width, height, id, class: cls, dotRadius = 3.2 } = Astro.props;
+const c = weightChart(width, height);
+---
+
+<svg class:list={['chart', cls]} viewBox={`0 0 ${c.width} ${c.height}`} role="img" aria-labelledby={`${id}-title ${id}-desc`}>
+  <title id={`${id}-title`}>Example: daily weigh-ins and the smoothed trend</title>
+  <desc id={`${id}-desc`}>
+    Sixty days of illustrative weigh-ins scattered around a smooth trend line that falls, flattens for two weeks, then falls again.
+  </desc>
+  <rect class="chart__plateau" x={c.plateauX[0]} y="4" width={c.plateauX[1] - c.plateauX[0]} height={c.height - 24} rx="8" />
+  <text class="chart__plateau-label" x={(c.plateauX[0] + c.plateauX[1]) / 2} y={c.height - 30} text-anchor="middle">plateau</text>
+  {
+    c.gridY.map((g) => (
+      <g class="chart__grid">
+        <line x1="44" x2={c.width - 12} y1={g.y} y2={g.y} />
+        <text x="36" y={g.y + 4} text-anchor="end">
+          {g.label}
+        </text>
+      </g>
+    ))
+  }
+  <g class="chart__dots">
+    {c.dots.map((d, i) => <circle cx={d.x} cy={d.y} r={dotRadius} style={`--i:${i}`} />)}
+  </g>
+  <path class="chart__trend" d={c.trend} pathLength="1" />
+</svg>

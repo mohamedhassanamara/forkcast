@@ -1,0 +1,111 @@
+---
+import '../styles/tokens.css';
+import '../styles/global.css';
+import Icon from '../components/Icon.astro';
+import { config } from '../config';
+import { url } from '../lib/url';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const { title, description = config.description } = Astro.props;
+const fullTitle = title ? `${title} · ${config.siteName}` : `${config.siteName}: ${config.tagline}`;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const ogImage = new URL(url('og.png'), Astro.site);
+const isHome = Astro.url.pathname.replace(/\/$/, '') === import.meta.env.BASE_URL.replace(/\/$/, '');
+const sectionHref = (id: string) => (isHome ? `#${id}` : `${url()}#${id}`);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#faf8f5" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0e0d0c" />
+    <link rel="icon" href={url('favicon.svg')} type="image/svg+xml" />
+    <link rel="icon" href={url('favicon-32.png')} type="image/png" sizes="32x32" />
+    <link rel="apple-touch-icon" href={url('apple-touch-icon.png')} />
+    <link rel="sitemap" href={url('sitemap-index.xml')} />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={config.siteName} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={`${config.siteName} app icon and the tagline “${config.tagline}”`} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+
+    <script is:inline>document.documentElement.classList.add('js');</script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="container site-header__inner">
+        <a class="brand" href={url()} aria-label={`${config.siteName} home`}>
+          <Icon size={32} />
+          <span class="brand__name">{config.siteName}</span>
+        </a>
+        <nav class="site-nav" aria-label="Main">
+          <ul>
+            <li class="site-nav__section"><a href={sectionHref('capture')}>Capture</a></li>
+            <li class="site-nav__section"><a href={sectionHref('engine')}>Engine</a></li>
+            <li class="site-nav__section"><a href={sectionHref('game')}>Game</a></li>
+            <li class="site-nav__section"><a href={sectionHref('health')}>Health</a></li>
+            <li><a href={url('privacy/')}>Privacy</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="container site-footer__inner">
+        <div class="site-footer__brand">
+          <a class="brand" href={url()}>
+            <Icon size={28} />
+            <span class="brand__name">{config.siteName}</span>
+          </a>
+          <p class="muted">{config.tagline}</p>
+        </div>
+        <nav aria-label="Footer">
+          <ul class="site-footer__links">
+            {config.githubUrl && <li><a href={config.githubUrl} rel="noopener">GitHub</a></li>}
+            <li><a href={url('privacy/')}>Privacy</a></li>
+            {config.testflightUrl && <li><a href={config.testflightUrl}>TestFlight</a></li>}
+          </ul>
+        </nav>
+        <div class="site-footer__credits">
+          <p>
+            Food data: <a href="https://fdc.nal.usda.gov/">USDA FoodData Central</a>, SR Legacy (April 2018), U.S. Department of Agriculture,
+            Agricultural Research Service. Public domain under{' '}<a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a>.
+          </p>
+          <p>
+            Dietary Reference Intakes: National Academies DRI reports, as summarised in the{' '}
+            <a href="https://ods.od.nih.gov/factsheets/list-all/">NIH Office of Dietary Supplements fact sheets</a>.
+          </p>
+          <p><strong>Forkcast is not medical advice.</strong> Talk to a doctor or registered dietitian about your health and diet.</p>
+          <p class="muted">Apple Health and iPhone are trademarks of Apple Inc. Forkcast is an independent project and is not affiliated with Apple.</p>
+        </div>
+      </div>
+    </footer>
+    <script>
+      import '../scripts/reveal';
+    </script>
+  </body>
+</html>

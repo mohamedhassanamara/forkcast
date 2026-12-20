@@ -1,0 +1,32 @@
+{
+  "name": "forkcast-website",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Landing website for Forkcast (static Astro site, deployed to GitHub Pages).",
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "scripts": {
+    "tokens": "node ../tool/export_tokens.mjs",
+    "dev": "npm run tokens && astro dev",
+    "prebuild": "npm run tokens",
+    "build": "astro build",
+    "postbuild": "npm run check:base",
+    "preview": "astro preview",
+    "check": "npm run tokens && astro check && tsc --noEmit",
+    "check:base": "node scripts/check-base.mjs dist",
+    "lhci:build": "BASE_PATH=/ astro build --outDir dist-lhci && node scripts/check-base.mjs dist-lhci /",
+    "lhci": "npm run lhci:build && lhci autorun"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.8",
+    "astro": "^7.5.2",
+    "sharp": "^0.35.6"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@lhci/cli": "^0.18.0",
+    "typescript": "^6.0.3"
+  }
+}
