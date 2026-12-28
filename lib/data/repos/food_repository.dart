@@ -182,8 +182,10 @@ class FoodRepository {
     invalidate();
   }
 
-  Future<void> archiveFood(int id) async {
-    await (db.update(db.foods)..where((f) => f.id.equals(id))).write(const FoodsCompanion(archived: Value(true)));
+  Future<void> archiveFood(int id) => _setArchived(id, true);
+  Future<void> unarchiveFood(int id) => _setArchived(id, false);
+  Future<void> _setArchived(int id, bool on) async {
+    await (db.update(db.foods)..where((f) => f.id.equals(id))).write(FoodsCompanion(archived: Value(on)));
     invalidate();
   }
 
@@ -339,6 +341,19 @@ class FoodRepository {
     });
     return [for (final e in scored.take(limit)) e.$2];
   }
+
+  /// Common foods for a meal, for someone with no history yet.
+  Future<List<FoodHit>> starters(MealSlot slot) async {
+    final byName = {for (final i in await _searchIndex()) if (i.hit.verified) i.hit.name: i.hit};
+    return [for (final n in _starters[slot]!) ?byName[n]];
+  }
+
+  static const _starters = {
+    MealSlot.breakfast: ['Egg, scrambled', 'Oatmeal, cooked with water', 'Whole-wheat bread', 'Greek yogurt, plain, lowfat', 'Banana', 'Coffee, brewed', 'Croissant', 'Orange juice'],
+    MealSlot.lunch: ['Chicken breast, roasted', 'White rice, cooked', 'Pasta, cooked', 'Mixed salad greens', 'Tuna, canned in water', 'Lentils, cooked', 'Pizza, cheese', 'Baguette / French bread'],
+    MealSlot.dinner: ['Salmon, farmed, cooked', 'Potatoes, boiled', 'Lean ground beef 95%, cooked', 'Broccoli, cooked', 'Pasta, cooked', 'White rice, cooked', 'Tomato-based pasta sauce', 'Pizza, cheese'],
+    MealSlot.snack: ['Apple', 'Banana', 'Almonds', 'Greek yogurt, plain, lowfat', 'Dark chocolate 70-85%', 'Cheddar', 'Hummus', 'Protein bar'],
+  };
 
   Future<List<FoodHit>> recentFoods({int limit = 12}) async {
     final rows = await db.customSelect(

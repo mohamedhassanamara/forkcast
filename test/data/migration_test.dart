@@ -63,6 +63,19 @@ void main() {
     await db.close();
   });
 
+  test('stand-in foods get plain names; own foods and logged meals keep theirs', () async {
+    final db = memoryDb();
+    const old = 'Baklava proxy (pastry, puff)';
+    for (final (id, verified) in [(901, 1), (902, 0)]) {
+      await db.customStatement("INSERT INTO foods (id, name, source, verified, created_at) VALUES ($id, '$old', 'usda', $verified, 0)");
+    }
+    await db.renameStandIns();
+    final names = {for (final f in await db.select(db.foods).get()) f.id: f.name};
+    expect(names[901], 'Puff pastry (closest to baklava)');
+    expect(names[902], old);
+    await db.close();
+  });
+
   test('when the backup cannot be written, nothing is changed', () async {
     CommonDatabase? raw;
     final db = AppDatabase(

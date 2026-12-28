@@ -81,6 +81,7 @@ class AppDatabase extends _$AppDatabase {
               await m.createTable(purchases);
               await m.createTable(ignoredSamples);
               await fixSeparateFibreCarbs();
+              await renameStandIns();
             }
           });
         },
@@ -115,6 +116,22 @@ UPDATE food_nutrients SET amount = amount + (
 WHERE nutrient_key = 'carbs_g'
   AND food_id IN (SELECT id FROM foods WHERE verified = 0)
   AND amount < (SELECT f.amount FROM food_nutrients f WHERE f.food_id = food_nutrients.food_id AND f.nutrient_key = 'fiber_g')''');
+
+  /// Bundled foods that stand in for another one now say so plainly. Only the
+  /// name in the food database changes; logged meals keep theirs.
+  Future<void> renameStandIns() async {
+    for (final MapEntry(key: old, value: name) in _standIns.entries) {
+      await customStatement('UPDATE foods SET name = ? WHERE name = ? AND verified = 1', [name, old]);
+    }
+  }
+
+  static const _standIns = {
+    'Halloumi-style (Provolone proxy)': 'Provolone (closest to halloumi)',
+    'Date syrup (molasses proxy)': 'Molasses (closest to date syrup)',
+    'Shawarma-style chicken wrap proxy (chicken sandwich)': 'Chicken sandwich (closest to a shawarma wrap)',
+    'Baklava proxy (pastry, puff)': 'Puff pastry (closest to baklava)',
+    'Chicken breast, grilled (stewed proxy)': 'Chicken breast, stewed',
+  };
 
   Future<void> _indexes() async {
     await customStatement('CREATE INDEX IF NOT EXISTS idx_log_date ON log_entries(date)');

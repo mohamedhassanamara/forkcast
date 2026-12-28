@@ -43,7 +43,10 @@ class BackupService {
         }
         counts[t.actualTableName] = rows.length;
       }
-      if (version < 2) await db.fixSeparateFibreCarbs();
+      if (version < 2) {
+        await db.fixSeparateFibreCarbs();
+        await db.renameStandIns();
+      }
       await db.customStatement("INSERT INTO food_fts(food_fts) VALUES('rebuild')");
     });
     return counts;

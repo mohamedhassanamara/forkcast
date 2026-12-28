@@ -76,7 +76,7 @@ foods:
   - {fdc: 171241, name: "Gouda", group: protein, desc: "Cheese, gouda"}
   - {fdc: 173419, name: "Edam", group: protein, desc: "Cheese, edam"}
   - {fdc: 173418, name: "Cream cheese", group: protein, desc: "Cheese, cream"}
-  - {fdc: 170850, name: "Halloumi-style (Provolone proxy)", group: protein, desc: "Cheese, provolone"}
+  - {fdc: 170850, name: "Provolone (closest to halloumi)", group: protein, desc: "Cheese, provolone"}
   - {fdc: 170853, name: "Processed cheese wedge", group: protein, desc: "Cheese, pasteurized process, American, fortified with vitamin D"}
   - {fdc: 173180, name: "Whey protein powder", group: protein, desc: "Beverages, Protein powder whey based"}
   - {fdc: 173177, name: "Whey protein isolate", group: protein, desc: "Beverages, Whey protein powder isolate"}
@@ -269,7 +269,7 @@ foods:
   - {fdc: 168833, name: "Brown sugar", group: other, desc: "Sugars, brown"}
   - {fdc: 169661, name: "Maple syrup", group: other, desc: "Syrups, maple"}
   - {fdc: 169641, name: "Jam", group: other, desc: "Jams and preserves"}
-  - {fdc: 168820, name: "Date syrup (molasses proxy)", group: other, desc: "Molasses"}
+  - {fdc: 168820, name: "Molasses (closest to date syrup)", group: other, desc: "Molasses"}
   - {fdc: 171186, name: "Harissa-style chili paste (sriracha)", group: other, desc: "Sauce, hot chile, sriracha"}
   - {fdc: 174527, name: "Hot sauce", group: other, desc: "Sauce, ready-to-serve, pepper or hot"}
   - {fdc: 168556, name: "Ketchup", group: other, desc: "Catsup"}
@@ -313,15 +313,15 @@ foods:
   - {fdc: 167575, name: "Ice cream, vanilla", group: other, desc: "Ice creams, vanilla"}
   - {fdc: 170317, name: "Pizza, cheese", group: other, desc: "Pizza, cheese topping, regular crust, frozen, cooked"}
   - {fdc: 170693, name: "Hamburger, fast food", group: other, desc: "Fast foods, hamburger; single, regular patty; plain"}
-  - {fdc: 170295, name: "Shawarma-style chicken wrap proxy (chicken sandwich)", group: other, desc: "Fast foods, chicken fillet sandwich, plain with pickles"}
-  - {fdc: 172790, name: "Baklava proxy (pastry, puff)", group: other, desc: "Puff pastry, frozen, ready-to-bake"}
+  - {fdc: 170295, name: "Chicken sandwich (closest to a shawarma wrap)", group: other, desc: "Fast foods, chicken fillet sandwich, plain with pickles"}
+  - {fdc: 172790, name: "Puff pastry (closest to baklava)", group: other, desc: "Puff pastry, frozen, ready-to-bake"}
   - {fdc: 167996, name: "Halva", group: other, desc: "Candies, halavah, plain"}
   - {fdc: 174950, name: "Cookies, butter", group: other, desc: "Cookies, butter, commercially prepared, enriched"}
   - {fdc: 174990, name: "Doughnut", group: other, desc: "Doughnuts, cake-type, plain (includes unsugared, old-fashioned)"}
   - {fdc: 174944, name: "Cake, yellow", group: other, desc: "Cake, yellow, commercially prepared, with chocolate frosting, in-store bakery"}
   - {fdc: 173630, name: "Chicken wings, roasted", group: protein, desc: "Chicken, broilers or fryers, wing, meat and skin, cooked, roasted"}
   - {fdc: 171518, name: "Rotisserie chicken, breast", group: protein, desc: "Chicken, broilers or fryers, rotisserie, original seasoning, breast, meat only, cooked"}
-  - {fdc: 171478, name: "Chicken breast, grilled (stewed proxy)", group: protein, desc: "Chicken, broilers or fryers, breast, meat only, cooked, stewed"}
+  - {fdc: 171478, name: "Chicken breast, stewed", group: protein, desc: "Chicken, broilers or fryers, breast, meat only, cooked, stewed"}
   - {fdc: 174580, name: "Turkey sausage", group: protein, desc: "Sausage, turkey, reduced fat, brown and serve, cooked"}
   - {fdc: 172936, name: "Salami", group: protein, desc: "Salami, cooked, beef and pork"}
   - {fdc: 168322, name: "Bacon, cooked", group: protein, desc: "Pork, cured, bacon, pre-sliced, cooked, pan-fried"}
