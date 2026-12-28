@@ -30,7 +30,8 @@ abstract final class PasteFlow {
     String hint = 'Paste Gemini’s reply here',
     String action = 'Read it',
   }) async {
-    final data = await Clipboard.getData(Clipboard.kTextPlain);
+    // With Apple's button in the sheet there is no need to ask for access.
+    final data = SystemPasteButton.available && !await Clipboard.hasStrings() ? null : await Clipboard.getData(Clipboard.kTextPlain);
     if (!context.mounted) return null;
     var text = data?.text?.trim() ?? '';
     if (text.isEmpty) {
@@ -154,7 +155,7 @@ class _ManualPasteState extends State<_ManualPaste> {
     final c = context.fc;
     return SheetScaffold(
       title: widget.title,
-      subtitle: 'The clipboard is empty, or iOS didn’t allow reading it. Press and hold below, then choose Paste.',
+      subtitle: SystemPasteButton.available ? 'Copy Gemini’s reply first, then tap Paste.' : 'The clipboard is empty, or iOS didn’t allow reading it. Press and hold below, then choose Paste.',
       footer: Column(mainAxisSize: MainAxisSize.min, children: [
         FcButton(key: const Key('manual-paste-review'), label: widget.action, onPressed: _text.text.trim().isEmpty ? null : () => Navigator.pop(context, _text.text)),
         Gap.v4,
@@ -166,10 +167,17 @@ class _ManualPasteState extends State<_ManualPaste> {
           },
         ),
       ]),
-      child: TextField(
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        if (SystemPasteButton.available && !TourScope.active(context)) ...[
+          SystemPasteButton(onText: (t) {
+            if (t.trim().isNotEmpty) Navigator.pop(context, t);
+          }),
+          Gap.v12,
+        ],
+        TextField(
         key: const Key('manual-paste'),
         controller: _text,
-        autofocus: true,
+        autofocus: !SystemPasteButton.available,
         autocorrect: false,
         minLines: 4,
         maxLines: 8,
@@ -177,6 +185,7 @@ class _ManualPasteState extends State<_ManualPaste> {
         decoration: InputDecoration(hintText: widget.hint),
         onChanged: (_) => setState(() {}),
       ),
+      ]),
     );
   }
 }

@@ -120,6 +120,12 @@ class _HomeShellState extends ConsumerState<HomeShell> with WidgetsBindingObserv
     unawaited(PasteFlow.fromClipboard(context, ref));
   }
 
+  void _pasted(String text) {
+    if (text.trim().isEmpty) return _paste();
+    setState(() => _clip = false);
+    unawaited(PasteFlow.fromText(context, ref, text.trim()));
+  }
+
   @override
   Widget build(BuildContext context) {
     final tab = ref.watch(tabProvider);
@@ -128,10 +134,10 @@ class _HomeShellState extends ConsumerState<HomeShell> with WidgetsBindingObserv
     final showPaste = tab == AppTab.today || _clip;
     return Scaffold(
       backgroundColor: c.bg,
-      // Fade-through between tabs without losing each tab's state.
+      // The new tab settles in without a blank frame, and keeps its state.
       body: TweenAnimationBuilder<double>(
         key: ValueKey(tab),
-        tween: Tween(begin: Motion.reduced(context) ? 1 : 0, end: 1),
+        tween: Tween(begin: Motion.reduced(context) ? 1 : .55, end: 1),
         duration: Motion.base,
         curve: Motion.emphasized,
         builder: (_, t, child) => Opacity(opacity: t, child: Transform.translate(offset: Offset(0, Space.x2 * (1 - t)), child: child)),
@@ -143,7 +149,7 @@ class _HomeShellState extends ConsumerState<HomeShell> with WidgetsBindingObserv
           AnimatedSize(
             duration: Motion.of(context, Motion.base),
             curve: Motion.emphasized,
-            child: showPaste ? _PastePill(ready: _clip, onTap: _paste, onDismiss: tab == AppTab.today ? null : () => setState(() => _clip = false)) : const SizedBox(width: double.infinity),
+            child: showPaste ? _PastePill(ready: _clip, onTap: _paste, onText: _pasted, onDismiss: tab == AppTab.today ? null : () => setState(() => _clip = false)) : const SizedBox(width: double.infinity),
           ),
           _TabBar(
             selected: tab,
@@ -160,7 +166,10 @@ class _HomeShellState extends ConsumerState<HomeShell> with WidgetsBindingObserv
 }
 
 class _PastePill extends StatelessWidget {
-  const _PastePill({required this.ready, required this.onTap, this.onDismiss});
+  const _PastePill({required this.ready, required this.onTap, required this.onText, this.onDismiss});
+
+  /// The system's Paste button delivered this text.
+  final ValueChanged<String> onText;
   final VoidCallback? onDismiss;
 
   /// There is something on the clipboard: the pill lights up.
@@ -176,7 +185,9 @@ class _PastePill extends StatelessWidget {
       child: Row(children: [
         Expanded(child: TourAnchor(
         target: TourTarget.todayPaste,
-        child: Pressable(
+        child: ready && SystemPasteButton.available && !TourScope.active(context)
+            ? SystemPasteButton(key: const Key('system-paste'), height: Sizes.button - Space.x1, onText: onText)
+            : Pressable(
           key: const Key('paste-capture'),
           onTap: onTap,
           semanticLabel: ready ? 'Paste the meal you copied' : 'Paste a meal from Gemini',

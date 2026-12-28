@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forkcast/app/app.dart';
 import 'package:forkcast/app/bootstrap.dart';
 import 'package:forkcast/app/providers.dart';
+import 'package:forkcast/core/design/components/system_paste.dart';
 import 'package:forkcast/data/db/database.dart';
 import 'package:forkcast/domain/nutrients/dri.dart';
 import 'package:material_ui/material_ui.dart';
@@ -15,6 +16,7 @@ Future<void> main() async {
   final db = AppDatabase.open();
   final dri = DriTable.fromJson(jsonDecode(await rootBundle.loadString('assets/db/dri.json')) as Map<String, dynamic>);
   await ensureFoodDb(db);
+  await SystemPasteButton.probe();
   runApp(
     ProviderScope(
       overrides: [

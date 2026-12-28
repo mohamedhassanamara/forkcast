@@ -20,6 +20,7 @@ export 'components/metrics.dart';
 export 'components/page.dart';
 export 'components/sheet.dart';
 export 'components/surfaces.dart';
+export 'components/system_paste.dart';
 export 'components/table.dart';
 export 'components/tour.dart';
 export 'components/wheels.dart';
