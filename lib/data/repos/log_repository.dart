@@ -34,7 +34,12 @@ class LogDraft {
     this.captureConfidence,
     this.captureBatchId,
     this.externalUuid,
+    this.day,
   });
+
+  /// The day this counts towards when it differs from [eatenAt]'s date: a
+  /// meal at 00:40 can belong to the evening before.
+  final DateTime? day;
 
   final String name;
   final MealSlot slot;
@@ -75,7 +80,7 @@ class LogRepository {
 
   Future<int> add(LogDraft d) async {
     final id = await db.into(db.logEntries).insert(LogEntriesCompanion.insert(
-          date: dateKey(d.eatenAt),
+          date: dateKey(d.day ?? d.eatenAt),
           slot: d.slot.name,
           eatenAt: d.eatenAt,
           loggedAt: DateTime.now(),
@@ -97,8 +102,10 @@ class LogRepository {
 
   Future<LogEntry?> get(int id) => (db.select(db.logEntries)..where((e) => e.id.equals(id))).getSingleOrNull();
 
-  /// Change grams (rescales the snapshot), slot or time.
-  Future<void> update(int id, {double? grams, MealSlot? slot, DateTime? eatenAt, String? name}) async {
+  /// Change grams (rescales the snapshot), slot or time. The entry keeps its
+  /// day unless [eatenAt] or [day] is given: re-deriving it from the stored
+  /// instant would move entries around after a time-zone change.
+  Future<void> update(int id, {double? grams, MealSlot? slot, DateTime? eatenAt, DateTime? day, String? name}) async {
     final e = await get(id);
     if (e == null || e.external) return;
     var nutrients = e.nutrients;
@@ -109,7 +116,7 @@ class LogRepository {
           grams: Value(grams ?? e.grams),
           slot: Value((slot ?? e.mealSlot).name),
           eatenAt: Value(eatenAt ?? e.eatenAt),
-          date: Value(dateKey(eatenAt ?? e.eatenAt)),
+          date: Value(day != null ? dateKey(day) : (eatenAt == null ? e.date : dateKey(eatenAt))),
           name: Value(name ?? e.name),
           nutrientsJson: Value(encodeNutrients(nutrients)),
           healthSyncState: const Value('pending'),
@@ -123,7 +130,33 @@ class LogRepository {
     // Enqueue first so the Health sample UUIDs are captured before the row
     // disappears.
     if (!e.external) await onChanged?.call(id, 'delete');
+    // Remember removed imports, or the next Health sync would bring them back.
+    if (e.externalUuid != null) {
+      await db.into(db.ignoredSamples).insertOnConflictUpdate(IgnoredSamplesCompanion.insert(uuid: e.externalUuid!));
+    }
     await (db.delete(db.logEntries)..where((x) => x.id.equals(id))).go();
+  }
+
+  /// Undo: put [entries] back exactly as they were, same id included. Works
+  /// for deleted and for edited entries. Health samples are rewritten.
+  Future<void> restore(List<LogEntry> entries) async {
+    for (final e in entries) {
+      final current = await get(e.id);
+      await db.into(db.logEntries).insertOnConflictUpdate(e.copyWith(
+            healthSyncState: e.external ? 'external' : 'pending',
+            // Samples of a deleted entry are already queued for removal.
+            healthUuidsJson: e.external ? e.healthUuidsJson : (current?.healthUuidsJson ?? '[]'),
+          ));
+      if (e.externalUuid != null) await (db.delete(db.ignoredSamples)..where((x) => x.uuid.equals(e.externalUuid!))).go();
+      if (!e.external) await onChanged?.call(e.id, 'upsert');
+    }
+  }
+
+  /// Undo for adds.
+  Future<void> deleteAll(Iterable<int> ids) async {
+    for (final id in ids) {
+      await delete(id);
+    }
   }
 
   Future<List<LogEntry>> forDay(DateTime day) => (db.select(db.logEntries)
@@ -153,23 +186,27 @@ class LogRepository {
     return DaySummary(day: dayOf(day), entries: entries, totals: NutrientTotals.of(entries.map((x) => x.nutrients)));
   }
 
-  /// Copy every entry of [slot] on [from] to [toSlot] on [to].
-  Future<int> copyMeal({required DateTime from, required MealSlot slot, required DateTime to, MealSlot? toSlot}) async {
+  /// Copy every entry of [slot] on [from] to [toSlot] on [to]. Returns the new
+  /// entry ids, for undo.
+  Future<List<int>> copyMeal({required DateTime from, required MealSlot slot, required DateTime to, MealSlot? toSlot}) async {
     final src = (await forDay(from)).where((e) => e.mealSlot == slot && !e.external).toList();
+    final ids = <int>[];
     for (final e in src) {
       final t = DateTime(to.year, to.month, to.day, e.eatenAt.hour, e.eatenAt.minute);
-      await add(LogDraft(
+      ids.add(await add(LogDraft(
         name: e.name,
         slot: toSlot ?? slot,
         eatenAt: t,
+        day: to,
+        captureConfidence: e.captureConfidence,
         grams: e.grams,
         nutrients: e.nutrients,
         foodId: e.foodId,
         recipeId: e.recipeId,
         inline: e.inline,
-      ));
+      )));
     }
-    return src.length;
+    return ids;
   }
 
   Future<int> countAll() async {

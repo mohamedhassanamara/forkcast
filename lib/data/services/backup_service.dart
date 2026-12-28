@@ -10,19 +10,7 @@ class BackupService {
 
   static const schema = 'forkcast.backup.v1';
 
-  Future<String> export() async {
-    final tables = <String, List<Map<String, Object?>>>{};
-    for (final t in db.allTables) {
-      final rows = await db.customSelect('SELECT * FROM "${t.actualTableName}"').get();
-      tables[t.actualTableName] = [for (final r in rows) r.data];
-    }
-    return jsonEncode({
-      'schema': schema,
-      'schemaVersion': db.schemaVersion,
-      'exportedAt': DateTime.now().toIso8601String(),
-      'tables': tables,
-    });
-  }
+  Future<String> export() => db.dumpTables(db.schemaVersion);
 
   /// Replace all data with the backup. Throws [FormatException] for files
   /// that are not Forkcast backups.
@@ -37,8 +25,9 @@ class BackupService {
     }
     final tables = (doc['tables'] as Map<String, dynamic>).cast<String, List<dynamic>>();
     final counts = <String, int>{};
-    await db.wipeAll();
+    // One transaction: a damaged file rolls back and the current data stays.
     await db.transaction(() async {
+      await db.wipeAll();
       for (final t in db.allTables) {
         final rows = tables[t.actualTableName];
         if (rows == null) continue;
@@ -54,6 +43,7 @@ class BackupService {
         }
         counts[t.actualTableName] = rows.length;
       }
+      if (version < 2) await db.fixSeparateFibreCarbs();
       await db.customStatement("INSERT INTO food_fts(food_fts) VALUES('rebuild')");
     });
     return counts;

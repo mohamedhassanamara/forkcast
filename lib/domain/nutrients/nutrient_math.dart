@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:forkcast/domain/nutrients/catalog.dart';
 
 /// Nutrient amounts keyed by catalog key. A `null` value means unknown,
@@ -37,21 +39,49 @@ abstract final class NutrientMath {
     return out;
   }
 
+  // Forkcast stores **total** carbohydrate, fibre included, as USDA does.
+  // European labels list carbohydrate without fibre; [totalCarbs] converts
+  // those once, on the way in.
+
+  /// Energy from macros: 4/4/9/7, with fibre at 2 kcal/g instead of 4.
   static double atwater(NutrientMap m) =>
       4 * (m[NutrientKeys.protein] ?? 0) +
-      4 * (m[NutrientKeys.carbs] ?? 0) +
+      4 * (m[NutrientKeys.carbs] ?? 0) -
+      2 * _fibreWithin(m) +
       9 * (m[NutrientKeys.fat] ?? 0) +
-      2 * (m[NutrientKeys.fiber] ?? 0) +
       7 * (m[NutrientKeys.alcohol] ?? 0);
 
-  /// Note: USDA carbohydrate is "by difference" and includes fiber, so the
-  /// fiber term is applied as -2 (4 kcal counted in carbs, fiber yields ~2).
-  static double atwaterCarbIncludesFiber(NutrientMap m) =>
-      4 * (m[NutrientKeys.protein] ?? 0) +
-      4 * (m[NutrientKeys.carbs] ?? 0) -
-      2 * (m[NutrientKeys.fiber] ?? 0) +
-      9 * (m[NutrientKeys.fat] ?? 0) +
-      7 * (m[NutrientKeys.alcohol] ?? 0);
+  static double _fibreWithin(NutrientMap m) => math.min(m[NutrientKeys.fiber] ?? 0, m[NutrientKeys.carbs] ?? 0);
+
+  /// Lowest and highest energy the macros can explain: fibre yields 0 to
+  /// 4 kcal/g depending on how fermentable it is and who printed the label.
+  static ({double lo, double hi}) energyRange(NutrientMap m) {
+    final mid = atwater(m);
+    final f = _fibreWithin(m);
+    return (lo: mid - 2 * f, hi: mid + 2 * f);
+  }
+
+  /// Whether the stated energy fits the macros. True when either is unknown.
+  static bool energyPlausible(NutrientMap m, {double tolerance = 0.15, double slack = 15}) {
+    final e = m[NutrientKeys.energy];
+    if (e == null || (m[NutrientKeys.protein] == null && m[NutrientKeys.carbs] == null && m[NutrientKeys.fat] == null)) return true;
+    final r = energyRange(m);
+    final off = e < r.lo ? r.lo - e : (e > r.hi ? e - r.hi : 0.0);
+    return off <= slack || (e > 0 && off / e <= tolerance);
+  }
+
+  /// [m] with carbohydrate as total carbohydrate. Converts when the source
+  /// says fibre is listed apart ([separate]), when there is more fibre than
+  /// carbohydrate (impossible for a total), or when only the separate reading
+  /// explains the stated energy.
+  static ({NutrientMap nutrients, bool converted}) totalCarbs(NutrientMap m, {bool separate = false}) {
+    final c = m[NutrientKeys.carbs];
+    final f = m[NutrientKeys.fiber];
+    if (c == null || f == null || f <= 0) return (nutrients: m, converted: false);
+    final added = {...m, NutrientKeys.carbs: double.parse((c + f).toStringAsFixed(4))};
+    final fits = m[NutrientKeys.energy] != null && !energyPlausible(m, tolerance: .1, slack: 10) && energyPlausible(added, tolerance: .03, slack: 3);
+    return separate || f > c || fits ? (nutrients: added, converted: true) : (nutrients: m, converted: false);
+  }
 }
 
 /// Totals with per-nutrient completeness: for every nutrient, how many of

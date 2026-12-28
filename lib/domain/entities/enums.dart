@@ -50,6 +50,7 @@ enum MealSlot {
   /// Guess a slot from the time of day.
   static MealSlot fromTime(DateTime t) {
     final m = t.hour * 60 + t.minute;
+    if (m < 4 * 60) return MealSlot.snack; // a late night, not an early breakfast
     if (m < 10 * 60 + 30) return MealSlot.breakfast;
     if (m < 15 * 60) return MealSlot.lunch;
     if (m < 17 * 60 + 30) return MealSlot.snack;

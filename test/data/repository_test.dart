@@ -132,7 +132,7 @@ void main() {
       await logs.add(LogDraft(name: 'Eggs', slot: MealSlot.breakfast, eatenAt: d, grams: 120, nutrients: const {NutrientKeys.energy: 180}));
       await logs.add(LogDraft(name: 'Toast', slot: MealSlot.breakfast, eatenAt: d, grams: 60, nutrients: const {NutrientKeys.energy: 150}));
       final n = await logs.copyMeal(from: d, slot: MealSlot.breakfast, to: DateTime(2026, 12, 2));
-      expect(n, 2);
+      expect(n, hasLength(2));
       expect((await logs.summary(DateTime(2026, 12, 2))).kcal, 330);
     });
 

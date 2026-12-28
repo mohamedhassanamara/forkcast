@@ -11,6 +11,7 @@ Rules:
 - Split the meal into separate items (e.g. bread, oil, egg, sauce are separate).
 - Values are for the portion eaten ("basis":"portion"). Base them on USDA FoodData Central-style data.
 - Include hidden calories: cooking oil, butter, sauces, dressings, sugar in drinks.
+- carbs_g is TOTAL carbohydrate, fiber included (the USDA convention). fiber_g is part of it.
 - If you cannot estimate a nutrient, use null — never guess 0.
 - Use realistic portion sizes; state your assumptions; lower "confidence" when the photo is unclear.
 - Numbers only (no units inside values).

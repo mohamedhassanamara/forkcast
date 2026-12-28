@@ -72,7 +72,30 @@ class HealthSyncService {
 
   /// Process the outbox in order. Failed items stay with an error and are
   /// retried on the next call (app foreground, after a log, pull-to-refresh).
-  Future<HealthSyncResult> flush() async {
+  /// Overlapping calls join the running flush, which then goes round once
+  /// more: two at a time would write the same meal twice.
+  Future<HealthSyncResult> flush() {
+    if (_flushing != null) {
+      _again = true;
+      return _flushing!;
+    }
+    return _flushing = _flushAll().whenComplete(() => _flushing = null);
+  }
+
+  Future<HealthSyncResult>? _flushing;
+  bool _again = false;
+
+  Future<HealthSyncResult> _flushAll() async {
+    var r = const HealthSyncResult();
+    do {
+      _again = false;
+      final x = await _flushOnce();
+      r = HealthSyncResult(written: r.written + x.written, deleted: r.deleted + x.deleted, failed: x.failed);
+    } while (_again);
+    return r;
+  }
+
+  Future<HealthSyncResult> _flushOnce() async {
     if (!await _enabled() || !await gateway.isAvailable()) return const HealthSyncResult();
     final writeNutrition = await _writeNutrition();
     final items = await (db.select(db.healthOutbox)..orderBy([(o) => OrderingTerm(expression: o.id)])).get();
@@ -89,6 +112,7 @@ class HealthSyncService {
             if (old.isNotEmpty) {
               await gateway.deleteSamples(old);
               deleted += old.length;
+              await _setLogState(e.id, 'pending', const []);
             }
             if (!writeNutrition) {
               await _setLogState(e.id, 'disabled', const []);
@@ -96,7 +120,8 @@ class HealthSyncService {
             }
             final ids = await gateway.writeNutrition(at: e.eatenAt, name: e.name, nutrients: e.nutrients);
             written += ids.length;
-            await _setLogState(e.id, 'synced', ids);
+            // Deleted while we were writing: take the samples back out.
+            if (await _setLogState(e.id, 'synced', ids) == 0) await gateway.deleteSamples(ids);
           case 'delete_log':
           case 'delete_samples':
             final payload = jsonDecode(item.payloadJson) as Map<String, dynamic>;
@@ -113,11 +138,12 @@ class HealthSyncService {
           case 'write_weight':
             final w = await (db.select(db.weightEntries)..where((x) => x.id.equals(item.entityId!))).getSingleOrNull();
             if (w == null || w.source != 'manual') break;
-            if (w.healthUuid != null) await gateway.deleteSamples([w.healthUuid!]);
+            await gateway.deleteSamples([?w.healthUuid, ?w.bodyFatUuid]);
             final id = await gateway.writeWeight(w.at, w.kg);
-            if (w.bodyFatPct != null) await gateway.writeBodyFat(w.at, w.bodyFatPct!);
-            await (db.update(db.weightEntries)..where((x) => x.id.equals(w.id)))
-                .write(WeightEntriesCompanion(healthUuid: Value(id), healthSyncState: const Value('synced')));
+            final fatId = w.bodyFatPct == null ? null : await gateway.writeBodyFat(w.at, w.bodyFatPct!);
+            final kept = await (db.update(db.weightEntries)..where((x) => x.id.equals(w.id)))
+                .write(WeightEntriesCompanion(healthUuid: Value(id), bodyFatUuid: Value(fatId), healthSyncState: const Value('synced')));
+            if (kept == 0) await gateway.deleteSamples([?id, ?fatId]);
             written++;
         }
         await (db.delete(db.healthOutbox)..where((o) => o.id.equals(item.id))).go();
@@ -137,7 +163,8 @@ class HealthSyncService {
     return HealthSyncResult(written: written, deleted: deleted, failed: failed);
   }
 
-  Future<void> _setLogState(int id, String state, List<String>? uuids) =>
+  /// Returns the number of rows updated (0 when the entry is gone).
+  Future<int> _setLogState(int id, String state, List<String>? uuids) =>
       (db.update(db.logEntries)..where((x) => x.id.equals(id))).write(LogEntriesCompanion(
             healthSyncState: Value(state),
             healthUuidsJson: uuids == null ? const Value.absent() : Value(jsonEncode(uuids)),
@@ -169,7 +196,16 @@ class HealthSyncService {
 
   /// Import everything the engine uses. [fullDays] forces a re-read window
   /// (e.g. "Resync last 30 days").
-  Future<HealthSyncResult> syncIn({DateTime? now, int? fullDays}) async {
+  /// Calls queue up behind each other so nothing is imported twice.
+  Future<HealthSyncResult> syncIn({DateTime? now, int? fullDays}) {
+    final run = _reading.then((_) => _syncIn(now: now, fullDays: fullDays));
+    _reading = run.then((_) {}, onError: (Object _) {});
+    return run;
+  }
+
+  Future<void> _reading = Future.value();
+
+  Future<HealthSyncResult> _syncIn({DateTime? now, int? fullDays}) async {
     if (!await _enabled() || !await gateway.isAvailable()) return const HealthSyncResult();
     final t = now ?? DateTime.now();
     final profile = await ProfileRepository(db).get();
@@ -253,8 +289,9 @@ class HealthSyncService {
         final from = await since('dietary', 14);
         final meals = await gateway.readExternalMeals(from, t);
         final logs = LogRepository(db);
+        final ignored = {for (final x in await db.select(db.ignoredSamples).get()) x.uuid};
         for (final m in meals) {
-          if (HealthRules.isOwnSample(m.sourceId, gateway.ownSourceId)) continue;
+          if (HealthRules.isOwnSample(m.sourceId, gateway.ownSourceId) || ignored.contains(m.uuid)) continue;
           final exists = await (db.select(db.logEntries)..where((e) => e.externalUuid.equals(m.uuid))).getSingleOrNull();
           if (exists != null) continue;
           await logs.add(LogDraft(

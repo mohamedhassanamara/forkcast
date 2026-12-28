@@ -6736,6 +6736,17 @@ class $WeightEntriesTable extends WeightEntries
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _bodyFatUuidMeta = const VerificationMeta(
+    'bodyFatUuid',
+  );
+  @override
+  late final GeneratedColumn<String> bodyFatUuid = GeneratedColumn<String>(
+    'body_fat_uuid',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   static const VerificationMeta _healthSyncStateMeta = const VerificationMeta(
     'healthSyncState',
   );
@@ -6756,6 +6767,7 @@ class $WeightEntriesTable extends WeightEntries
     bodyFatPct,
     source,
     healthUuid,
+    bodyFatUuid,
     healthSyncState,
   ];
   @override
@@ -6806,6 +6818,15 @@ class $WeightEntriesTable extends WeightEntries
         healthUuid.isAcceptableOrUnknown(data['health_uuid']!, _healthUuidMeta),
       );
     }
+    if (data.containsKey('body_fat_uuid')) {
+      context.handle(
+        _bodyFatUuidMeta,
+        bodyFatUuid.isAcceptableOrUnknown(
+          data['body_fat_uuid']!,
+          _bodyFatUuidMeta,
+        ),
+      );
+    }
     if (data.containsKey('health_sync_state')) {
       context.handle(
         _healthSyncStateMeta,
@@ -6848,6 +6869,10 @@ class $WeightEntriesTable extends WeightEntries
         DriftSqlType.string,
         data['${effectivePrefix}health_uuid'],
       ),
+      bodyFatUuid: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}body_fat_uuid'],
+      ),
       healthSyncState: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}health_sync_state'],
@@ -6870,6 +6895,9 @@ class WeightEntry extends DataClass implements Insertable<WeightEntry> {
   /// manual | health
   final String source;
   final String? healthUuid;
+
+  /// Sample id of the body-fat value written with this weigh-in (v2).
+  final String? bodyFatUuid;
   final String healthSyncState;
   const WeightEntry({
     required this.id,
@@ -6878,6 +6906,7 @@ class WeightEntry extends DataClass implements Insertable<WeightEntry> {
     this.bodyFatPct,
     required this.source,
     this.healthUuid,
+    this.bodyFatUuid,
     required this.healthSyncState,
   });
   @override
@@ -6892,6 +6921,9 @@ class WeightEntry extends DataClass implements Insertable<WeightEntry> {
     map['source'] = Variable<String>(source);
     if (!nullToAbsent || healthUuid != null) {
       map['health_uuid'] = Variable<String>(healthUuid);
+    }
+    if (!nullToAbsent || bodyFatUuid != null) {
+      map['body_fat_uuid'] = Variable<String>(bodyFatUuid);
     }
     map['health_sync_state'] = Variable<String>(healthSyncState);
     return map;
@@ -6909,6 +6941,9 @@ class WeightEntry extends DataClass implements Insertable<WeightEntry> {
       healthUuid: healthUuid == null && nullToAbsent
           ? const Value.absent()
           : Value(healthUuid),
+      bodyFatUuid: bodyFatUuid == null && nullToAbsent
+          ? const Value.absent()
+          : Value(bodyFatUuid),
       healthSyncState: Value(healthSyncState),
     );
   }
@@ -6925,6 +6960,7 @@ class WeightEntry extends DataClass implements Insertable<WeightEntry> {
       bodyFatPct: serializer.fromJson<double?>(json['bodyFatPct']),
       source: serializer.fromJson<String>(json['source']),
       healthUuid: serializer.fromJson<String?>(json['healthUuid']),
+      bodyFatUuid: serializer.fromJson<String?>(json['bodyFatUuid']),
       healthSyncState: serializer.fromJson<String>(json['healthSyncState']),
     );
   }
@@ -6938,6 +6974,7 @@ class WeightEntry extends DataClass implements Insertable<WeightEntry> {
       'bodyFatPct': serializer.toJson<double?>(bodyFatPct),
       'source': serializer.toJson<String>(source),
       'healthUuid': serializer.toJson<String?>(healthUuid),
+      'bodyFatUuid': serializer.toJson<String?>(bodyFatUuid),
       'healthSyncState': serializer.toJson<String>(healthSyncState),
     };
   }
@@ -6949,6 +6986,7 @@ class WeightEntry extends DataClass implements Insertable<WeightEntry> {
     Value<double?> bodyFatPct = const Value.absent(),
     String? source,
     Value<String?> healthUuid = const Value.absent(),
+    Value<String?> bodyFatUuid = const Value.absent(),
     String? healthSyncState,
   }) => WeightEntry(
     id: id ?? this.id,
@@ -6957,6 +6995,7 @@ class WeightEntry extends DataClass implements Insertable<WeightEntry> {
     bodyFatPct: bodyFatPct.present ? bodyFatPct.value : this.bodyFatPct,
     source: source ?? this.source,
     healthUuid: healthUuid.present ? healthUuid.value : this.healthUuid,
+    bodyFatUuid: bodyFatUuid.present ? bodyFatUuid.value : this.bodyFatUuid,
     healthSyncState: healthSyncState ?? this.healthSyncState,
   );
   WeightEntry copyWithCompanion(WeightEntriesCompanion data) {
@@ -6971,6 +7010,9 @@ class WeightEntry extends DataClass implements Insertable<WeightEntry> {
       healthUuid: data.healthUuid.present
           ? data.healthUuid.value
           : this.healthUuid,
+      bodyFatUuid: data.bodyFatUuid.present
+          ? data.bodyFatUuid.value
+          : this.bodyFatUuid,
       healthSyncState: data.healthSyncState.present
           ? data.healthSyncState.value
           : this.healthSyncState,
@@ -6986,14 +7028,23 @@ class WeightEntry extends DataClass implements Insertable<WeightEntry> {
           ..write('bodyFatPct: $bodyFatPct, ')
           ..write('source: $source, ')
           ..write('healthUuid: $healthUuid, ')
+          ..write('bodyFatUuid: $bodyFatUuid, ')
           ..write('healthSyncState: $healthSyncState')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, at, kg, bodyFatPct, source, healthUuid, healthSyncState);
+  int get hashCode => Object.hash(
+    id,
+    at,
+    kg,
+    bodyFatPct,
+    source,
+    healthUuid,
+    bodyFatUuid,
+    healthSyncState,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -7004,6 +7055,7 @@ class WeightEntry extends DataClass implements Insertable<WeightEntry> {
           other.bodyFatPct == this.bodyFatPct &&
           other.source == this.source &&
           other.healthUuid == this.healthUuid &&
+          other.bodyFatUuid == this.bodyFatUuid &&
           other.healthSyncState == this.healthSyncState);
 }
 
@@ -7014,6 +7066,7 @@ class WeightEntriesCompanion extends UpdateCompanion<WeightEntry> {
   final Value<double?> bodyFatPct;
   final Value<String> source;
   final Value<String?> healthUuid;
+  final Value<String?> bodyFatUuid;
   final Value<String> healthSyncState;
   const WeightEntriesCompanion({
     this.id = const Value.absent(),
@@ -7022,6 +7075,7 @@ class WeightEntriesCompanion extends UpdateCompanion<WeightEntry> {
     this.bodyFatPct = const Value.absent(),
     this.source = const Value.absent(),
     this.healthUuid = const Value.absent(),
+    this.bodyFatUuid = const Value.absent(),
     this.healthSyncState = const Value.absent(),
   });
   WeightEntriesCompanion.insert({
@@ -7031,6 +7085,7 @@ class WeightEntriesCompanion extends UpdateCompanion<WeightEntry> {
     this.bodyFatPct = const Value.absent(),
     required String source,
     this.healthUuid = const Value.absent(),
+    this.bodyFatUuid = const Value.absent(),
     this.healthSyncState = const Value.absent(),
   }) : at = Value(at),
        kg = Value(kg),
@@ -7042,6 +7097,7 @@ class WeightEntriesCompanion extends UpdateCompanion<WeightEntry> {
     Expression<double>? bodyFatPct,
     Expression<String>? source,
     Expression<String>? healthUuid,
+    Expression<String>? bodyFatUuid,
     Expression<String>? healthSyncState,
   }) {
     return RawValuesInsertable({
@@ -7051,6 +7107,7 @@ class WeightEntriesCompanion extends UpdateCompanion<WeightEntry> {
       if (bodyFatPct != null) 'body_fat_pct': bodyFatPct,
       if (source != null) 'source': source,
       if (healthUuid != null) 'health_uuid': healthUuid,
+      if (bodyFatUuid != null) 'body_fat_uuid': bodyFatUuid,
       if (healthSyncState != null) 'health_sync_state': healthSyncState,
     });
   }
@@ -7062,6 +7119,7 @@ class WeightEntriesCompanion extends UpdateCompanion<WeightEntry> {
     Value<double?>? bodyFatPct,
     Value<String>? source,
     Value<String?>? healthUuid,
+    Value<String?>? bodyFatUuid,
     Value<String>? healthSyncState,
   }) {
     return WeightEntriesCompanion(
@@ -7071,6 +7129,7 @@ class WeightEntriesCompanion extends UpdateCompanion<WeightEntry> {
       bodyFatPct: bodyFatPct ?? this.bodyFatPct,
       source: source ?? this.source,
       healthUuid: healthUuid ?? this.healthUuid,
+      bodyFatUuid: bodyFatUuid ?? this.bodyFatUuid,
       healthSyncState: healthSyncState ?? this.healthSyncState,
     );
   }
@@ -7096,6 +7155,9 @@ class WeightEntriesCompanion extends UpdateCompanion<WeightEntry> {
     if (healthUuid.present) {
       map['health_uuid'] = Variable<String>(healthUuid.value);
     }
+    if (bodyFatUuid.present) {
+      map['body_fat_uuid'] = Variable<String>(bodyFatUuid.value);
+    }
     if (healthSyncState.present) {
       map['health_sync_state'] = Variable<String>(healthSyncState.value);
     }
@@ -7111,6 +7173,7 @@ class WeightEntriesCompanion extends UpdateCompanion<WeightEntry> {
           ..write('bodyFatPct: $bodyFatPct, ')
           ..write('source: $source, ')
           ..write('healthUuid: $healthUuid, ')
+          ..write('bodyFatUuid: $bodyFatUuid, ')
           ..write('healthSyncState: $healthSyncState')
           ..write(')'))
         .toString();
@@ -12748,6 +12811,848 @@ class ReminderStatsCompanion extends UpdateCompanion<ReminderStat> {
   }
 }
 
+class $FoodCorrectionsTable extends FoodCorrections
+    with TableInfo<$FoodCorrectionsTable, FoodCorrection> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $FoodCorrectionsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _nameKeyMeta = const VerificationMeta(
+    'nameKey',
+  );
+  @override
+  late final GeneratedColumn<String> nameKey = GeneratedColumn<String>(
+    'name_key',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _renameMeta = const VerificationMeta('rename');
+  @override
+  late final GeneratedColumn<String> rename = GeneratedColumn<String>(
+    'rename',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _foodIdMeta = const VerificationMeta('foodId');
+  @override
+  late final GeneratedColumn<int> foodId = GeneratedColumn<int>(
+    'food_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES foods (id) ON DELETE SET NULL',
+    ),
+  );
+  static const VerificationMeta _gramsRatioMeta = const VerificationMeta(
+    'gramsRatio',
+  );
+  @override
+  late final GeneratedColumn<double> gramsRatio = GeneratedColumn<double>(
+    'grams_ratio',
+    aliasedName,
+    true,
+    type: DriftSqlType.double,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _usesMeta = const VerificationMeta('uses');
+  @override
+  late final GeneratedColumn<int> uses = GeneratedColumn<int>(
+    'uses',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    nameKey,
+    rename,
+    foodId,
+    gramsRatio,
+    uses,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'food_corrections';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<FoodCorrection> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('name_key')) {
+      context.handle(
+        _nameKeyMeta,
+        nameKey.isAcceptableOrUnknown(data['name_key']!, _nameKeyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameKeyMeta);
+    }
+    if (data.containsKey('rename')) {
+      context.handle(
+        _renameMeta,
+        rename.isAcceptableOrUnknown(data['rename']!, _renameMeta),
+      );
+    }
+    if (data.containsKey('food_id')) {
+      context.handle(
+        _foodIdMeta,
+        foodId.isAcceptableOrUnknown(data['food_id']!, _foodIdMeta),
+      );
+    }
+    if (data.containsKey('grams_ratio')) {
+      context.handle(
+        _gramsRatioMeta,
+        gramsRatio.isAcceptableOrUnknown(data['grams_ratio']!, _gramsRatioMeta),
+      );
+    }
+    if (data.containsKey('uses')) {
+      context.handle(
+        _usesMeta,
+        uses.isAcceptableOrUnknown(data['uses']!, _usesMeta),
+      );
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {nameKey};
+  @override
+  FoodCorrection map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return FoodCorrection(
+      nameKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name_key'],
+      )!,
+      rename: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}rename'],
+      ),
+      foodId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}food_id'],
+      ),
+      gramsRatio: attachedDatabase.typeMapping.read(
+        DriftSqlType.double,
+        data['${effectivePrefix}grams_ratio'],
+      ),
+      uses: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}uses'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $FoodCorrectionsTable createAlias(String alias) {
+    return $FoodCorrectionsTable(attachedDatabase, alias);
+  }
+}
+
+class FoodCorrection extends DataClass implements Insertable<FoodCorrection> {
+  /// Normalised captured name.
+  final String nameKey;
+
+  /// Name the user gave it, when changed.
+  final String? rename;
+
+  /// Verified or own food it was swapped for.
+  final int? foodId;
+
+  /// User's grams divided by the estimate, when changed.
+  final double? gramsRatio;
+  final int uses;
+  final DateTime updatedAt;
+  const FoodCorrection({
+    required this.nameKey,
+    this.rename,
+    this.foodId,
+    this.gramsRatio,
+    required this.uses,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['name_key'] = Variable<String>(nameKey);
+    if (!nullToAbsent || rename != null) {
+      map['rename'] = Variable<String>(rename);
+    }
+    if (!nullToAbsent || foodId != null) {
+      map['food_id'] = Variable<int>(foodId);
+    }
+    if (!nullToAbsent || gramsRatio != null) {
+      map['grams_ratio'] = Variable<double>(gramsRatio);
+    }
+    map['uses'] = Variable<int>(uses);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    return map;
+  }
+
+  FoodCorrectionsCompanion toCompanion(bool nullToAbsent) {
+    return FoodCorrectionsCompanion(
+      nameKey: Value(nameKey),
+      rename: rename == null && nullToAbsent
+          ? const Value.absent()
+          : Value(rename),
+      foodId: foodId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(foodId),
+      gramsRatio: gramsRatio == null && nullToAbsent
+          ? const Value.absent()
+          : Value(gramsRatio),
+      uses: Value(uses),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory FoodCorrection.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return FoodCorrection(
+      nameKey: serializer.fromJson<String>(json['nameKey']),
+      rename: serializer.fromJson<String?>(json['rename']),
+      foodId: serializer.fromJson<int?>(json['foodId']),
+      gramsRatio: serializer.fromJson<double?>(json['gramsRatio']),
+      uses: serializer.fromJson<int>(json['uses']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'nameKey': serializer.toJson<String>(nameKey),
+      'rename': serializer.toJson<String?>(rename),
+      'foodId': serializer.toJson<int?>(foodId),
+      'gramsRatio': serializer.toJson<double?>(gramsRatio),
+      'uses': serializer.toJson<int>(uses),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+    };
+  }
+
+  FoodCorrection copyWith({
+    String? nameKey,
+    Value<String?> rename = const Value.absent(),
+    Value<int?> foodId = const Value.absent(),
+    Value<double?> gramsRatio = const Value.absent(),
+    int? uses,
+    DateTime? updatedAt,
+  }) => FoodCorrection(
+    nameKey: nameKey ?? this.nameKey,
+    rename: rename.present ? rename.value : this.rename,
+    foodId: foodId.present ? foodId.value : this.foodId,
+    gramsRatio: gramsRatio.present ? gramsRatio.value : this.gramsRatio,
+    uses: uses ?? this.uses,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  FoodCorrection copyWithCompanion(FoodCorrectionsCompanion data) {
+    return FoodCorrection(
+      nameKey: data.nameKey.present ? data.nameKey.value : this.nameKey,
+      rename: data.rename.present ? data.rename.value : this.rename,
+      foodId: data.foodId.present ? data.foodId.value : this.foodId,
+      gramsRatio: data.gramsRatio.present
+          ? data.gramsRatio.value
+          : this.gramsRatio,
+      uses: data.uses.present ? data.uses.value : this.uses,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FoodCorrection(')
+          ..write('nameKey: $nameKey, ')
+          ..write('rename: $rename, ')
+          ..write('foodId: $foodId, ')
+          ..write('gramsRatio: $gramsRatio, ')
+          ..write('uses: $uses, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(nameKey, rename, foodId, gramsRatio, uses, updatedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is FoodCorrection &&
+          other.nameKey == this.nameKey &&
+          other.rename == this.rename &&
+          other.foodId == this.foodId &&
+          other.gramsRatio == this.gramsRatio &&
+          other.uses == this.uses &&
+          other.updatedAt == this.updatedAt);
+}
+
+class FoodCorrectionsCompanion extends UpdateCompanion<FoodCorrection> {
+  final Value<String> nameKey;
+  final Value<String?> rename;
+  final Value<int?> foodId;
+  final Value<double?> gramsRatio;
+  final Value<int> uses;
+  final Value<DateTime> updatedAt;
+  final Value<int> rowid;
+  const FoodCorrectionsCompanion({
+    this.nameKey = const Value.absent(),
+    this.rename = const Value.absent(),
+    this.foodId = const Value.absent(),
+    this.gramsRatio = const Value.absent(),
+    this.uses = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  FoodCorrectionsCompanion.insert({
+    required String nameKey,
+    this.rename = const Value.absent(),
+    this.foodId = const Value.absent(),
+    this.gramsRatio = const Value.absent(),
+    this.uses = const Value.absent(),
+    required DateTime updatedAt,
+    this.rowid = const Value.absent(),
+  }) : nameKey = Value(nameKey),
+       updatedAt = Value(updatedAt);
+  static Insertable<FoodCorrection> custom({
+    Expression<String>? nameKey,
+    Expression<String>? rename,
+    Expression<int>? foodId,
+    Expression<double>? gramsRatio,
+    Expression<int>? uses,
+    Expression<DateTime>? updatedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (nameKey != null) 'name_key': nameKey,
+      if (rename != null) 'rename': rename,
+      if (foodId != null) 'food_id': foodId,
+      if (gramsRatio != null) 'grams_ratio': gramsRatio,
+      if (uses != null) 'uses': uses,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  FoodCorrectionsCompanion copyWith({
+    Value<String>? nameKey,
+    Value<String?>? rename,
+    Value<int?>? foodId,
+    Value<double?>? gramsRatio,
+    Value<int>? uses,
+    Value<DateTime>? updatedAt,
+    Value<int>? rowid,
+  }) {
+    return FoodCorrectionsCompanion(
+      nameKey: nameKey ?? this.nameKey,
+      rename: rename ?? this.rename,
+      foodId: foodId ?? this.foodId,
+      gramsRatio: gramsRatio ?? this.gramsRatio,
+      uses: uses ?? this.uses,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (nameKey.present) {
+      map['name_key'] = Variable<String>(nameKey.value);
+    }
+    if (rename.present) {
+      map['rename'] = Variable<String>(rename.value);
+    }
+    if (foodId.present) {
+      map['food_id'] = Variable<int>(foodId.value);
+    }
+    if (gramsRatio.present) {
+      map['grams_ratio'] = Variable<double>(gramsRatio.value);
+    }
+    if (uses.present) {
+      map['uses'] = Variable<int>(uses.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FoodCorrectionsCompanion(')
+          ..write('nameKey: $nameKey, ')
+          ..write('rename: $rename, ')
+          ..write('foodId: $foodId, ')
+          ..write('gramsRatio: $gramsRatio, ')
+          ..write('uses: $uses, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $PurchasesTable extends Purchases
+    with TableInfo<$PurchasesTable, Purchase> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $PurchasesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _itemIdMeta = const VerificationMeta('itemId');
+  @override
+  late final GeneratedColumn<String> itemId = GeneratedColumn<String>(
+    'item_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _priceMeta = const VerificationMeta('price');
+  @override
+  late final GeneratedColumn<int> price = GeneratedColumn<int>(
+    'price',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _boughtAtMeta = const VerificationMeta(
+    'boughtAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> boughtAt = GeneratedColumn<DateTime>(
+    'bought_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [itemId, price, boughtAt];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'purchases';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<Purchase> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('item_id')) {
+      context.handle(
+        _itemIdMeta,
+        itemId.isAcceptableOrUnknown(data['item_id']!, _itemIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_itemIdMeta);
+    }
+    if (data.containsKey('price')) {
+      context.handle(
+        _priceMeta,
+        price.isAcceptableOrUnknown(data['price']!, _priceMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_priceMeta);
+    }
+    if (data.containsKey('bought_at')) {
+      context.handle(
+        _boughtAtMeta,
+        boughtAt.isAcceptableOrUnknown(data['bought_at']!, _boughtAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_boughtAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {itemId};
+  @override
+  Purchase map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return Purchase(
+      itemId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}item_id'],
+      )!,
+      price: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}price'],
+      )!,
+      boughtAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}bought_at'],
+      )!,
+    );
+  }
+
+  @override
+  $PurchasesTable createAlias(String alias) {
+    return $PurchasesTable(attachedDatabase, alias);
+  }
+}
+
+class Purchase extends DataClass implements Insertable<Purchase> {
+  final String itemId;
+  final int price;
+  final DateTime boughtAt;
+  const Purchase({
+    required this.itemId,
+    required this.price,
+    required this.boughtAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['item_id'] = Variable<String>(itemId);
+    map['price'] = Variable<int>(price);
+    map['bought_at'] = Variable<DateTime>(boughtAt);
+    return map;
+  }
+
+  PurchasesCompanion toCompanion(bool nullToAbsent) {
+    return PurchasesCompanion(
+      itemId: Value(itemId),
+      price: Value(price),
+      boughtAt: Value(boughtAt),
+    );
+  }
+
+  factory Purchase.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return Purchase(
+      itemId: serializer.fromJson<String>(json['itemId']),
+      price: serializer.fromJson<int>(json['price']),
+      boughtAt: serializer.fromJson<DateTime>(json['boughtAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'itemId': serializer.toJson<String>(itemId),
+      'price': serializer.toJson<int>(price),
+      'boughtAt': serializer.toJson<DateTime>(boughtAt),
+    };
+  }
+
+  Purchase copyWith({String? itemId, int? price, DateTime? boughtAt}) =>
+      Purchase(
+        itemId: itemId ?? this.itemId,
+        price: price ?? this.price,
+        boughtAt: boughtAt ?? this.boughtAt,
+      );
+  Purchase copyWithCompanion(PurchasesCompanion data) {
+    return Purchase(
+      itemId: data.itemId.present ? data.itemId.value : this.itemId,
+      price: data.price.present ? data.price.value : this.price,
+      boughtAt: data.boughtAt.present ? data.boughtAt.value : this.boughtAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('Purchase(')
+          ..write('itemId: $itemId, ')
+          ..write('price: $price, ')
+          ..write('boughtAt: $boughtAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(itemId, price, boughtAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is Purchase &&
+          other.itemId == this.itemId &&
+          other.price == this.price &&
+          other.boughtAt == this.boughtAt);
+}
+
+class PurchasesCompanion extends UpdateCompanion<Purchase> {
+  final Value<String> itemId;
+  final Value<int> price;
+  final Value<DateTime> boughtAt;
+  final Value<int> rowid;
+  const PurchasesCompanion({
+    this.itemId = const Value.absent(),
+    this.price = const Value.absent(),
+    this.boughtAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  PurchasesCompanion.insert({
+    required String itemId,
+    required int price,
+    required DateTime boughtAt,
+    this.rowid = const Value.absent(),
+  }) : itemId = Value(itemId),
+       price = Value(price),
+       boughtAt = Value(boughtAt);
+  static Insertable<Purchase> custom({
+    Expression<String>? itemId,
+    Expression<int>? price,
+    Expression<DateTime>? boughtAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (itemId != null) 'item_id': itemId,
+      if (price != null) 'price': price,
+      if (boughtAt != null) 'bought_at': boughtAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  PurchasesCompanion copyWith({
+    Value<String>? itemId,
+    Value<int>? price,
+    Value<DateTime>? boughtAt,
+    Value<int>? rowid,
+  }) {
+    return PurchasesCompanion(
+      itemId: itemId ?? this.itemId,
+      price: price ?? this.price,
+      boughtAt: boughtAt ?? this.boughtAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (itemId.present) {
+      map['item_id'] = Variable<String>(itemId.value);
+    }
+    if (price.present) {
+      map['price'] = Variable<int>(price.value);
+    }
+    if (boughtAt.present) {
+      map['bought_at'] = Variable<DateTime>(boughtAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PurchasesCompanion(')
+          ..write('itemId: $itemId, ')
+          ..write('price: $price, ')
+          ..write('boughtAt: $boughtAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $IgnoredSamplesTable extends IgnoredSamples
+    with TableInfo<$IgnoredSamplesTable, IgnoredSample> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $IgnoredSamplesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _uuidMeta = const VerificationMeta('uuid');
+  @override
+  late final GeneratedColumn<String> uuid = GeneratedColumn<String>(
+    'uuid',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [uuid];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'ignored_samples';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<IgnoredSample> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('uuid')) {
+      context.handle(
+        _uuidMeta,
+        uuid.isAcceptableOrUnknown(data['uuid']!, _uuidMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_uuidMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {uuid};
+  @override
+  IgnoredSample map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return IgnoredSample(
+      uuid: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}uuid'],
+      )!,
+    );
+  }
+
+  @override
+  $IgnoredSamplesTable createAlias(String alias) {
+    return $IgnoredSamplesTable(attachedDatabase, alias);
+  }
+}
+
+class IgnoredSample extends DataClass implements Insertable<IgnoredSample> {
+  final String uuid;
+  const IgnoredSample({required this.uuid});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['uuid'] = Variable<String>(uuid);
+    return map;
+  }
+
+  IgnoredSamplesCompanion toCompanion(bool nullToAbsent) {
+    return IgnoredSamplesCompanion(uuid: Value(uuid));
+  }
+
+  factory IgnoredSample.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return IgnoredSample(uuid: serializer.fromJson<String>(json['uuid']));
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{'uuid': serializer.toJson<String>(uuid)};
+  }
+
+  IgnoredSample copyWith({String? uuid}) =>
+      IgnoredSample(uuid: uuid ?? this.uuid);
+  IgnoredSample copyWithCompanion(IgnoredSamplesCompanion data) {
+    return IgnoredSample(uuid: data.uuid.present ? data.uuid.value : this.uuid);
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('IgnoredSample(')
+          ..write('uuid: $uuid')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => uuid.hashCode;
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is IgnoredSample && other.uuid == this.uuid);
+}
+
+class IgnoredSamplesCompanion extends UpdateCompanion<IgnoredSample> {
+  final Value<String> uuid;
+  final Value<int> rowid;
+  const IgnoredSamplesCompanion({
+    this.uuid = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  IgnoredSamplesCompanion.insert({
+    required String uuid,
+    this.rowid = const Value.absent(),
+  }) : uuid = Value(uuid);
+  static Insertable<IgnoredSample> custom({
+    Expression<String>? uuid,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (uuid != null) 'uuid': uuid,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  IgnoredSamplesCompanion copyWith({Value<String>? uuid, Value<int>? rowid}) {
+    return IgnoredSamplesCompanion(
+      uuid: uuid ?? this.uuid,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (uuid.present) {
+      map['uuid'] = Variable<String>(uuid.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('IgnoredSamplesCompanion(')
+          ..write('uuid: $uuid, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   late final $UserProfilesTable userProfiles = $UserProfilesTable(this);
@@ -12782,6 +13687,11 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     this,
   );
   late final $ReminderStatsTable reminderStats = $ReminderStatsTable(this);
+  late final $FoodCorrectionsTable foodCorrections = $FoodCorrectionsTable(
+    this,
+  );
+  late final $PurchasesTable purchases = $PurchasesTable(this);
+  late final $IgnoredSamplesTable ignoredSamples = $IgnoredSamplesTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -12813,6 +13723,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     captureBatches,
     healthSyncStates,
     reminderStats,
+    foodCorrections,
+    purchases,
+    ignoredSamples,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -12843,6 +13756,13 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('meal_template_items', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'foods',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('food_corrections', kind: UpdateKind.update)],
     ),
   ]);
 }

@@ -2,6 +2,7 @@ import 'package:forkcast/domain/capture/aliases.dart';
 import 'package:forkcast/domain/capture/capture_prompt.dart';
 import 'package:forkcast/domain/capture/parser.dart';
 import 'package:forkcast/domain/nutrients/catalog.dart';
+import 'package:forkcast/domain/nutrients/nutrient_math.dart';
 import 'package:forkcast/domain/nutrients/units.dart';
 
 /// Template the user copies (to fill by hand or hand to an AI with a photo of
@@ -9,9 +10,10 @@ import 'package:forkcast/domain/nutrients/units.dart';
 final String foodJsonTemplate = '''
 Fill in this JSON for one food from its nutrition label (or best USDA-style estimate).
 Reply with ONLY the JSON. Use null for anything not listed — never guess 0.
+"carb_convention" is "excluding_fiber" when the label lists fiber apart from carbohydrate (European labels), else "total".
 "basis" is "per_100g" or "per_serving"; for per_serving also give "serving_g".
 
-{"schema":"forkcast.food.v1","name":"","brand":null,"basis":"per_100g","serving_g":null,"nutrients":{${capturePromptNutrientKeys.map((k) => '"$k":null').join(',')}}}
+{"schema":"forkcast.food.v1","name":"","brand":null,"basis":"per_100g","serving_g":null,"carb_convention":"total","nutrients":{${capturePromptNutrientKeys.map((k) => '"$k":null').join(',')}}}
 ''';
 
 class FoodJson {
@@ -84,6 +86,14 @@ FoodJson parseFoodJson(String input) {
       continue;
     }
     nutrients[r.key] = v;
+  }
+  final total = NutrientMath.totalCarbs(
+    nutrients,
+    separate: carbsExcludeFibre(m['carb_convention'] ?? m['carbs_basis']) || source.keys.any((k) => normalizeKey(k).startsWith('net_carb')),
+  );
+  if (total.converted) {
+    nutrients[NutrientKeys.carbs] = total.nutrients[NutrientKeys.carbs]!;
+    warnings.add('Carbohydrate was listed without fiber; Forkcast stores the total.');
   }
   if (nutrients.isEmpty) throw const FoodJsonException('No nutrient values found in the JSON.');
   return FoodJson(name: str(m['name']), brand: str(m['brand']), perServing: perServing, servingG: servingG, nutrients: nutrients, warnings: warnings);

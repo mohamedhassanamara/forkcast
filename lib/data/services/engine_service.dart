@@ -442,6 +442,19 @@ class EngineService {
       final st = statuses[k];
       final closed = st?.markedComplete ?? false;
       if (d == today && !closed) continue;
+      // Matches start the day after joining. Before that only days the user
+      // really logged count; weigh-ins imported from Health reach back months
+      // and must not turn into a wall of losses.
+      final ownLogs = s?.entries.any((e) => !e.external) ?? false;
+      final joined = dayOf(p.createdAt);
+      final played = closed || (st?.restDay ?? false) || (d == joined ? (intakeByKey[k]?.complete ?? false) : ownLogs);
+      if (!d.isAfter(joined) && !played) {
+        if (st?.matchResult != null) {
+          await (db.update(db.dayStatuses)..where((x) => x.date.equals(k)))
+              .write(const DayStatusesCompanion(matchResult: Value(null), score: Value(null), scoreJson: Value(null)));
+        }
+        continue;
+      }
       final dayTarget = targetOn(k);
       final dayTargets = NutrientTargets.build(dri: dri, sex: sex, age: p.ageOnDay(d), kcal: dayTarget);
       final totals = s?.totals ?? NutrientTotals.empty;

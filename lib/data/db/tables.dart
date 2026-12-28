@@ -186,6 +186,9 @@ class WeightEntries extends Table {
   /// manual | health
   TextColumn get source => text()();
   TextColumn get healthUuid => text().nullable()();
+
+  /// Sample id of the body-fat value written with this weigh-in (v2).
+  TextColumn get bodyFatUuid => text().nullable()();
   TextColumn get healthSyncState => text().withDefault(const Constant('pending'))();
 }
 
@@ -361,4 +364,44 @@ class ReminderStats extends Table {
 
   @override
   Set<Column<Object>> get primaryKey => {type};
+}
+
+/// What the user changed on a captured item, so the next capture of the same
+/// thing can suggest it (v2).
+class FoodCorrections extends Table {
+  /// Normalised captured name.
+  TextColumn get nameKey => text()();
+
+  /// Name the user gave it, when changed.
+  TextColumn get rename => text().nullable()();
+
+  /// Verified or own food it was swapped for.
+  IntColumn get foodId => integer().nullable().references(Foods, #id, onDelete: KeyAction.setNull)();
+
+  /// User's grams divided by the estimate, when changed.
+  RealColumn get gramsRatio => real().nullable()();
+  IntColumn get uses => integer().withDefault(const Constant(1))();
+  DateTimeColumn get updatedAt => dateTime()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {nameKey};
+}
+
+/// Shop purchases (v2). Coins themselves are derived by replaying the game;
+/// only spending is stored.
+class Purchases extends Table {
+  TextColumn get itemId => text()();
+  IntColumn get price => integer()();
+  DateTimeColumn get boughtAt => dateTime()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {itemId};
+}
+
+/// Imported Health samples the user removed; never import them again (v2).
+class IgnoredSamples extends Table {
+  TextColumn get uuid => text()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {uuid};
 }

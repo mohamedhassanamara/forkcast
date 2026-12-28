@@ -112,7 +112,7 @@ abstract final class ReminderPlanner {
       if (ignores >= ignoreThreshold) {
         adaptations[t] = 'You skipped the last $ignores ${t.label.toLowerCase()} reminders, so they now come every other day.';
         // Every other day.
-        return day.difference(DateTime(2000)).inDays.isEven;
+        return daysBetween(DateTime(2000), day).isEven;
       }
       return true;
     }
@@ -146,7 +146,9 @@ abstract final class ReminderPlanner {
       }
     }
     if (on(ReminderType.closeDay) && !i.dayClosed) {
-      final m = math.min(21 * 60 + 30, i.sleepMinute - 90);
+      // A bedtime of 00:30 belongs to the following night.
+      final bed = i.sleepMinute <= i.wakeMinute ? i.sleepMinute + 24 * 60 : i.sleepMinute;
+      final m = math.min(21 * 60 + 30, bed - 90);
       add(60, ReminderType.closeDay, 0, m, 'Close your day', 'Log anything missing and see today’s match result.', 'today?close=1');
     }
     if (on(ReminderType.checkIn) && i.isCheckInDay) {

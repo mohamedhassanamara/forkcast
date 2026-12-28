@@ -119,6 +119,8 @@ abstract final class TargetEngine {
       notes.add('Calories held at your safety floor (${floor.round()} kcal); expected loss is slower (${effective.abs().toStringAsFixed(2)} kg/week).');
     }
     kcal = (kcal / 10).roundToDouble() * 10;
+    // Tidy numbers, but never tidied to below the safety floor.
+    if (kcal < floor) kcal = (floor / 10).ceilToDouble() * 10;
 
     // Protein basis.
     var basis = i.weightKg;
