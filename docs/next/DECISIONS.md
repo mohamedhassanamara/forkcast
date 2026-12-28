@@ -40,3 +40,10 @@
 - **The GitHub button** uses the repository that runs the workflow. It pointed at a placeholder before.
 - **Scroll scenes use CSS timelines**, with a play-once fallback. Without JavaScript or with Reduce Motion, everything is simply in place.
 - **Videos load only near the screen** and have a pause button.
+
+## 12. Tempo (after the report)
+- **Tempo replaces the "From Gemini" tab.** It has its own photo prompt and keeps each dish whole. Its foods are offered for 24 hours after they are saved, then disappear from every list and search.
+- **What was logged stays in the diary.** The food's row is hidden, not deleted, so meals and recipes made with it keep working. No schema change.
+- **"Keep for good"** on the review moves a food to My foods instead.
+- **My foods now also lists foods kept from an AI chat.** They used to be only under "From Gemini".
+- **The website says "your favorite AI chat"**; no product is named, in words or in recordings.

@@ -15,7 +15,7 @@ class SourceBadge extends StatelessWidget {
     if (recipe) return ds.FoodOrigin.recipe;
     if (verified) return ds.FoodOrigin.verified;
     return switch (source) {
-      'ai_capture' => ds.FoodOrigin.ai,
+      'ai_capture' || 'tempo' => ds.FoodOrigin.ai,
       'external' => ds.FoodOrigin.health,
       _ => ds.FoodOrigin.custom,
     };

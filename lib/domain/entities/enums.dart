@@ -58,4 +58,4 @@ enum MealSlot {
   }
 }
 
-enum FoodSource { usda, ciqual, custom, aiCapture, external }
+enum FoodSource { usda, ciqual, custom, aiCapture, tempo, external }

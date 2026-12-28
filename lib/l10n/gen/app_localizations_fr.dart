@@ -335,7 +335,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get tFoodBadgesBody =>
-      'Les aliments vérifiés ont des valeurs mesurées, d\'autres viennent de Gemini. My foods regroupe les vôtres.';
+      'Les aliments vérifiés ont des valeurs mesurées. My foods regroupe ceux que vous avez créés ou gardés, et ceux de Tempo partent après 24 heures.';
 
   @override
   String get tFoodCookedTitle => 'Pesez le plat fini';

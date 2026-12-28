@@ -199,6 +199,32 @@ void main() {
     expect(find.byType(MomentScreen), findsOneWidget, reason: 'three days logged in a row');
   });
 
+  testWidgets('Tempo: the photo answer is logged and waits in its tab with the time left', (tester) async {
+    final app = await pumpForkcast(tester);
+    String? copied;
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+      if (call.method == 'Clipboard.setData') copied = (call.arguments as Map)['text'] as String;
+      if (call.method == 'Clipboard.getData') return {'text': '{"schema":"forkcast.capture.v1","items":[{"name":"Street kafteji","quantity":350,"unit":"g","confidence":0.8,"nutrients":{"energy_kcal":520,"protein_g":18,"fat_g":30,"carbs_g":45}}]}'};
+      if (call.method == 'Clipboard.hasStrings') return {'value': true};
+      return null;
+    });
+    addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null));
+    await tapAndSettle(tester, find.bySemanticsLabel('Add food').first);
+    expect(find.text('From Gemini'), findsNothing);
+    await tester.drag(find.text('Verified'), const Offset(-250, 0));
+    await settle(tester);
+    await tapAndSettle(tester, find.text('Tempo'));
+    await tapAndSettle(tester, find.byKey(const Key('tempo-copy')));
+    expect(copied, contains('ONE PHOTO'));
+    await tapAndSettle(tester, find.byKey(const Key('tempo-paste')));
+    expect(find.text('Keep this food for good'), findsOneWidget);
+    await tapAndSettle(tester, find.byKey(const Key('capture-save')));
+    await settle(tester, rounds: 10);
+    expect(await tester.runAsync(() => LogRepository(app.db).forDay(dayOf(testNow))), hasLength(1));
+    expect(find.text('Street kafteji'), findsWidgets);
+    expect(find.textContaining('h left'), findsOneWidget);
+  });
+
   testWidgets('create food: copy template, paste JSON fills the form, save', (tester) async {
     final app = await pumpForkcast(tester);
     String? copied;

@@ -113,8 +113,11 @@ class ParsedCapture {
     this.meal,
     this.eatenAt,
     this.notes,
+    this.tempo = false,
   });
 
+  /// The reply answers the Tempo prompt: its foods are kept for a day only.
+  final bool tempo;
   final MealSlot? meal;
   final DateTime? eatenAt;
   final String? notes;
@@ -146,6 +149,7 @@ class CaptureResult {
   bool get hasErrors => errors.isNotEmpty;
   bool get isEmpty => captures.every((c) => c.items.isEmpty) && foods.isEmpty;
   bool get ok => !hasErrors && !isEmpty;
+  bool get tempo => captures.any((c) => c.tempo);
 
   int get itemCount =>
       captures.fold(0, (a, c) => a + c.items.length) + foods.length;

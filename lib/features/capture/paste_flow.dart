@@ -15,10 +15,10 @@ import 'package:material_ui/material_ui.dart';
 
 /// Paste → parse → review. Every paste is stored as a capture batch.
 abstract final class PasteFlow {
-  static Future<void> fromClipboard(BuildContext context, WidgetRef ref, {LogTarget? target}) async {
+  static Future<void> fromClipboard(BuildContext context, WidgetRef ref, {LogTarget? target, bool tempo = false}) async {
     final text = await readClipboardOrAsk(context);
     if (text == null || !context.mounted) return;
-    await fromText(context, ref, text, target: target);
+    await fromText(context, ref, text, target: target, tempo: tempo);
   }
 
   /// Clipboard text, or — when the clipboard is empty or iOS paste access is
@@ -40,7 +40,7 @@ abstract final class PasteFlow {
     return text.isEmpty ? null : text;
   }
 
-  static Future<void> fromText(BuildContext context, WidgetRef ref, String text, {LogTarget? target}) async {
+  static Future<void> fromText(BuildContext context, WidgetRef ref, String text, {LogTarget? target, bool tempo = false}) async {
     final capture = ref.read(captureServiceProvider);
     final now = ref.read(clockProvider)();
     var raw = text;
@@ -66,7 +66,7 @@ abstract final class PasteFlow {
     );
     if (!context.mounted) return;
     await Navigator.of(context).push(MaterialPageRoute<void>(
-      builder: (_) => CaptureReviewScreen(batchId: batchId, result: result, items: items),
+      builder: (_) => CaptureReviewScreen(batchId: batchId, result: result, items: items, tempo: tempo || result.tempo),
       fullscreenDialog: true,
     ));
   }

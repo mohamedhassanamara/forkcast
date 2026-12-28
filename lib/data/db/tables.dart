@@ -49,7 +49,7 @@ class Foods extends Table {
   TextColumn get name => text()();
   TextColumn get brand => text().nullable()();
 
-  /// usda | ciqual | custom | ai_capture | external
+  /// usda | ciqual | custom | ai_capture | tempo | external
   TextColumn get source => text()();
   TextColumn get sourceRef => text().nullable()();
   TextColumn get foodGroup => text().nullable()();

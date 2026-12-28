@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forkcast/app/navigation.dart';
 import 'package:forkcast/app/providers.dart';
@@ -8,6 +9,7 @@ import 'package:forkcast/core/format.dart';
 import 'package:forkcast/data/db/database.dart';
 import 'package:forkcast/data/repos/food_repository.dart';
 import 'package:forkcast/data/repos/log_repository.dart';
+import 'package:forkcast/domain/capture/capture_prompt.dart';
 import 'package:forkcast/domain/engine/dates.dart';
 import 'package:forkcast/domain/entities/enums.dart';
 import 'package:forkcast/domain/nutrients/catalog.dart';
@@ -138,7 +140,7 @@ class _LogScreenState extends ConsumerState<LogScreen> {
         FoodFilter.all => 'All',
         FoodFilter.verified => 'Verified',
         FoodFilter.mine => 'My foods',
-        FoodFilter.ai => 'From Gemini',
+        FoodFilter.tempo => 'Tempo',
         FoodFilter.recipes => 'Recipes',
       };
 
@@ -254,7 +256,11 @@ class _LogScreenState extends ConsumerState<LogScreen> {
                     ),
                   ),
                 if (!_browsing) ...[
+                  if (_filter == FoodFilter.tempo && _query.text.trim().isEmpty)
+                    _pad(_TempoIntro(empty: hits?.isEmpty ?? true, onPaste: () => unawaited(PasteFlow.fromClipboard(context, ref, target: _target, tempo: true)))),
                   if (hits == null)
+                    const SliverToBoxAdapter()
+                  else if (hits.isEmpty && _filter == FoodFilter.tempo && _query.text.trim().isEmpty)
                     const SliverToBoxAdapter()
                   else if (hits.isEmpty)
                     SliverToBoxAdapter(child: _NoMatch(query: _query.text.trim(), onCreate: () => _push(CustomFoodScreen(initialName: _query.text.trim()))))
@@ -266,7 +272,7 @@ class _LogScreenState extends ConsumerState<LogScreen> {
                         itemBuilder: (_, i) => TourAnchor(
                           target: TourTarget.logFirstResult,
                           enabled: i == 0,
-                          child: FoodHitTile(hit: hits[i], onTap: () => unawaited(_open(hits[i])), onAdd: hits[i].lastGrams == null ? null : () => unawaited(_addAgain(hits[i]))),
+                          child: FoodHitTile(hit: hits[i], now: now, onTap: () => unawaited(_open(hits[i])), onAdd: hits[i].lastGrams == null ? null : () => unawaited(_addAgain(hits[i]))),
                         ),
                       ),
                     ),
@@ -285,7 +291,7 @@ class _LogScreenState extends ConsumerState<LogScreen> {
                       padding: Insets.screen,
                       sliver: SliverList.list(children: [
                         for (final h in shelf.now)
-                          FoodHitTile(hit: h, onTap: () => unawaited(_open(h)), onAdd: h.lastGrams == null ? null : () => unawaited(_addAgain(h))),
+                          FoodHitTile(hit: h, now: now, onTap: () => unawaited(_open(h)), onAdd: h.lastGrams == null ? null : () => unawaited(_addAgain(h))),
                       ]),
                     ),
                   ] else if (_starters.isNotEmpty) ...[
@@ -352,6 +358,46 @@ class _LateNight extends StatelessWidget {
         Expanded(child: Text('Past midnight. Still part of ${Fmt.weekdayLong(day)}?', style: FcType.subhead.tint(context.fc.textPrimary))),
         FcButton.secondary(label: 'Yes', size: FcButtonSize.small, expand: false, onPressed: onYesterday),
       ]);
+}
+
+/// What Tempo is, and the two steps to fill it.
+class _TempoIntro extends StatefulWidget {
+  const _TempoIntro({required this.empty, required this.onPaste});
+  final bool empty;
+  final VoidCallback onPaste;
+  @override
+  State<_TempoIntro> createState() => _TempoIntroState();
+}
+
+class _TempoIntroState extends State<_TempoIntro> {
+  bool _copied = false;
+
+  Future<void> _copy() async {
+    // The tour's practice copy never touches the real clipboard.
+    if (!TourScope.active(context)) await Clipboard.setData(const ClipboardData(text: tempoPrompt));
+    Haptics.success();
+    if (mounted) setState(() => _copied = true);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.fc;
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Text('Here for a day', style: FcType.title1.tint(c.textPrimary)),
+      Gap.v4,
+      Text(
+        _copied
+            ? 'Copied. Send it to your AI chat with one photo of your food, then come back with the answer.'
+            : 'For food you won’t have again soon. Take a photo, let your AI chat read it, and it stays here for 24 hours. What you log stays in your diary.',
+        style: FcType.body.tint(c.textSecondary),
+      ),
+      Gap.v16,
+      FcButton(key: const Key('tempo-copy'), label: _copied ? 'Copy it again' : 'Copy photo prompt', icon: _copied ? FcIcons.check : FcIcons.copy, onPressed: () => unawaited(_copy())),
+      Gap.v8,
+      FcButton.secondary(key: const Key('tempo-paste'), label: 'Paste the answer', icon: FcIcons.paste, onPressed: widget.onPaste),
+      if (!widget.empty) Gap.v12,
+    ]);
+  }
 }
 
 /// The other ways in, side by side.
@@ -425,8 +471,11 @@ class _Usual extends StatelessWidget {
 /// A food in a list: what it looks like, its name, and either the amount you
 /// had last time (one tap to repeat) or its energy per 100 g.
 class FoodHitTile extends StatelessWidget {
-  const FoodHitTile({required this.hit, required this.onTap, super.key, this.onAdd, this.onEdit});
+  const FoodHitTile({required this.hit, required this.onTap, super.key, this.onAdd, this.onEdit, this.now});
   final FoodHit hit;
+
+  /// Needed to say how long a Tempo food has left.
+  final DateTime? now;
   final VoidCallback onTap;
   final VoidCallback? onAdd;
   final VoidCallback? onEdit;
@@ -436,7 +485,9 @@ class FoodHitTile extends StatelessWidget {
     final c = context.fc;
     final kcal = hit.kcalPer100;
     final last = hit.lastGrams;
+    final left = now == null ? null : hit.leavesAt?.difference(now!);
     final meta = [
+      if (left != null) '${left.inHours > 0 ? '${left.inHours} h' : '${left.inMinutes} min'} left',
       if (kcal == null) 'calories unknown' else if (last != null) '${Fmt.grams(last)} · ${Fmt.kcal(kcal * last / 100)}' else '${kcal.round()} kcal per 100 g',
       ?hit.brand,
     ].join(' · ');

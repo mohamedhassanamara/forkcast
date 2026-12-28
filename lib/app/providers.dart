@@ -32,7 +32,7 @@ final developerModeProvider = Provider<bool>((ref) => false);
 // ---- Repositories & services --------------------------------------------------
 
 final healthSyncProvider = Provider((ref) => HealthSyncService(ref.watch(dbProvider), ref.watch(healthGatewayProvider)));
-final foodRepoProvider = Provider((ref) => FoodRepository(ref.watch(dbProvider)));
+final foodRepoProvider = Provider((ref) => FoodRepository(ref.watch(dbProvider), clock: ref.watch(clockProvider)));
 final logRepoProvider = Provider((ref) {
   final health = ref.watch(healthSyncProvider);
   final foods = ref.watch(foodRepoProvider);

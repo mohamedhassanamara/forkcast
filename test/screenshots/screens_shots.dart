@@ -1,4 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:forkcast/app/providers.dart';
+import 'package:forkcast/domain/entities/enums.dart';
+import 'package:forkcast/domain/nutrients/catalog.dart';
 import 'package:forkcast/features/capture/capture_prompt_screen.dart';
 import 'package:forkcast/features/foods/custom_food_screen.dart';
 import 'package:forkcast/features/foods/food_detail_screen.dart';
@@ -101,6 +104,11 @@ void screenShots(Brightness mode) {
       await s.shot('${m}_03_log_add_sheet');
     });
 
+    testWidgets('tempo $m', skip: skip, (tester) async {
+      final s = await pumpShots(tester, data: ShotData.demo, brightness: mode);
+      await _tempo(s, m);
+    });
+
     testWidgets('capture review $m', skip: skip, (tester) async {
       final s = await pumpShots(tester, data: ShotData.demo, brightness: mode);
       s.clipboard(sampleCapture);
@@ -201,6 +209,34 @@ void screenShots(Brightness mode) {
     });
 }
 
+/// Tempo empty, its review, and with foods waiting.
+Future<void> _tempo(Shooter s, String m) async {
+  final tester = s.tester;
+  s.clipboard(sampleCapture);
+  await tester.tap(find.byKey(const Key('today-add-food')));
+  await settle(tester);
+  final chip = find.text('Tempo');
+  await tester.drag(find.text('Verified'), const Offset(-60, 0));
+  await settle(tester);
+  await tester.tap(chip);
+  await settle(tester);
+  await s.shot('${m}_12_tempo_empty');
+  await tester.runAsync(() async {
+    final foods = s.container.read(foodRepoProvider);
+    for (final (name, kcal) in [('Couscous with lamb', 165.0), ('Lemon tart, one slice', 310.0)]) {
+      await foods.createFood(name: name, source: FoodSource.tempo, per100: {NutrientKeys.energy: kcal, NutrientKeys.protein: 8});
+    }
+  });
+  s.container.read(appActionsProvider).changed();
+  await settle(tester, rounds: 10);
+  await s.shot('${m}_12_tempo');
+  await tester.tap(find.byKey(const Key('tempo-paste')));
+  await settle(tester, rounds: 10);
+  await tester.scrollUntilVisible(find.byType(Switch), 200, scrollable: find.byType(Scrollable).last);
+  await settle(tester);
+  await s.shot('${m}_12_tempo_review');
+}
+
 void largeTextShots() {
   setUpAll(loadShotFonts);
   final skip = !shotsEnabled;
@@ -214,5 +250,9 @@ void largeTextShots() {
     await settle(tester, rounds: 8);
     await s.popAll();
     await _scrollShots(s, 'xl_07_game', pages: 2);
+  });
+
+  testWidgets('large text, tempo', skip: skip, (tester) async {
+    await _tempo(await pumpShots(tester, data: ShotData.demo, textScale: 1.8), 'xl');
   });
 }

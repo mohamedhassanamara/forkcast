@@ -20,7 +20,10 @@ import 'package:material_ui/material_ui.dart';
 
 /// A pasted meal, set on the plate food by food. Nothing is stored until Save.
 class CaptureReviewScreen extends ConsumerStatefulWidget {
-  const CaptureReviewScreen({required this.batchId, required this.result, required this.items, super.key});
+  const CaptureReviewScreen({required this.batchId, required this.result, required this.items, super.key, this.tempo = false});
+
+  /// Foods stay findable for 24 hours unless kept for good.
+  final bool tempo;
   final int batchId;
   final CaptureResult result;
   final List<ReviewItem> items;
@@ -69,7 +72,7 @@ class _CaptureReviewScreenState extends ConsumerState<CaptureReviewScreen> {
     final service = ref.read(captureServiceProvider);
     final logs = ref.read(logRepoProvider);
     final app = ref.read(appActionsProvider);
-    final r = await service.save(widget.batchId, _items);
+    final r = await service.save(widget.batchId, _items, tempo: widget.tempo);
     app.changed();
     Haptics.success();
     Sounds.play(Sfx.chime);
@@ -83,7 +86,7 @@ class _CaptureReviewScreenState extends ConsumerState<CaptureReviewScreen> {
     final toast = Toaster.of(context);
     Navigator.of(context).pop();
     toast.show(
-      [if (r.logged > 0) 'Added ${plural(r.logged, 'food')}', if (r.foodsCreated > 0) 'saved ${plural(r.foodsCreated, 'new food')}'].join(', '),
+      [if (r.logged > 0) 'Added ${plural(r.logged, 'food')}', if (r.foodsCreated > 0) 'saved ${plural(r.foodsCreated, 'new food')}', if (r.tempo > 0) 'in Tempo for 24 hours'].join(', '),
       icon: FcIcons.check,
       action: r.ids.isEmpty ? null : 'Undo',
       onAction: () => unawaited(logs.deleteAll(r.ids).then((_) => app.changed())),
@@ -184,8 +187,8 @@ class _CaptureReviewScreenState extends ConsumerState<CaptureReviewScreen> {
                       child: Row(children: [
                         Expanded(
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                            Text(fresh.length == 1 ? 'Keep this food' : 'Keep these ${fresh.length} foods', style: FcType.headline.tint(c.textPrimary)),
-                            Text('So you can find them by name next time.', style: FcType.footnote.tint(c.textSecondary)),
+                            Text('${fresh.length == 1 ? 'Keep this food' : 'Keep these ${fresh.length} foods'}${widget.tempo ? ' for good' : ''}', style: FcType.headline.tint(c.textPrimary)),
+                            Text(widget.tempo ? 'Otherwise ${fresh.length == 1 ? 'it leaves' : 'they leave'} Tempo in 24 hours. What you log stays in your diary.' : 'So you can find them by name next time.', style: FcType.footnote.tint(c.textSecondary)),
                           ]),
                         ),
                         Switch(

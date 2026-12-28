@@ -662,7 +662,7 @@ abstract class AppLocalizations {
   /// No description provided for @tFoodBadgesBody.
   ///
   /// In en, this message translates to:
-  /// **'Verified foods have measured values, others came from Gemini. My foods are the ones you made.'**
+  /// **'Verified foods have measured values. My foods are the ones you made or kept, and Tempo foods leave after 24 hours.'**
   String get tFoodBadgesBody;
 
   /// No description provided for @tFoodCookedTitle.

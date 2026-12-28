@@ -94,7 +94,7 @@
   "tCapDoneTitle": "La boucle est bouclée",
   "tCapDoneBody": "Photo, copier, coller, enregistrer. Une bonne saisie ne demande qu'un geste.",
   "tFoodBadgesTitle": "D'où viennent les aliments",
-  "tFoodBadgesBody": "Les aliments vérifiés ont des valeurs mesurées, d'autres viennent de Gemini. My foods regroupe les vôtres.",
+  "tFoodBadgesBody": "Les aliments vérifiés ont des valeurs mesurées. My foods regroupe ceux que vous avez créés ou gardés, et ceux de Tempo partent après 24 heures.",
   "tFoodCookedTitle": "Pesez le plat fini",
   "tFoodCookedBody": "L'eau s'évapore ou s'absorbe, le poids cuit change donc. Avec lui, chaque portion pesée est juste.",
   "tFoodIngredientsTitle": "Ajoutez les ingrédients",
