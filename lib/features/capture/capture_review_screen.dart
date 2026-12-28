@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forkcast/app/providers.dart';
@@ -6,15 +7,18 @@ import 'package:forkcast/core/design/design.dart';
 import 'package:forkcast/core/format.dart';
 import 'package:forkcast/data/services/capture_service.dart';
 import 'package:forkcast/domain/capture/capture_models.dart';
+import 'package:forkcast/domain/engine/dates.dart';
 import 'package:forkcast/domain/entities/enums.dart';
 import 'package:forkcast/domain/nutrients/catalog.dart';
 import 'package:forkcast/domain/nutrients/nutrient_math.dart';
+import 'package:forkcast/features/foods/food_picker.dart';
+import 'package:forkcast/features/log/amount_editor.dart';
 import 'package:forkcast/features/tour/tour_anchor.dart';
 import 'package:forkcast/features/tour/tour_content.dart';
 import 'package:forkcast/features/tour/tour_entry.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Review parsed AI items before anything is saved.
+/// A pasted meal, set on the plate food by food. Nothing is stored until Save.
 class CaptureReviewScreen extends ConsumerStatefulWidget {
   const CaptureReviewScreen({required this.batchId, required this.result, required this.items, super.key});
   final int batchId;
@@ -26,35 +30,63 @@ class CaptureReviewScreen extends ConsumerStatefulWidget {
 }
 
 class _CaptureReviewScreenState extends ConsumerState<CaptureReviewScreen> {
+  /// How many foods have landed so far.
+  int _served = 0;
+  Timer? _serve;
   bool _saving = false;
   bool _done = false;
+  ReviewItem? _open;
 
   List<ReviewItem> get _items => widget.items;
-  bool get _missingGrams => _items.any((i) => (i.logIt || i.saveAsFood) && (i.grams ?? 0) <= 0);
+  static bool needsGrams(ReviewItem i) => (i.logIt || i.saveAsFood) && (i.grams ?? 0) <= 0;
+  bool get _blocked => _items.any(needsGrams);
 
-  NutrientTotals get _totals => NutrientTotals.of(_items.where((i) => i.logIt && (i.grams ?? 0) > 0).map((i) => i.nutrients));
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_served > 0 || _serve != null) return;
+    if (Motion.reduced(context)) {
+      _served = _items.length;
+      return;
+    }
+    _serve = Timer.periodic(Motion.serve, (t) {
+      if (!mounted || _served >= _items.length) return t.cancel();
+      setState(() => _served++);
+      Haptics.light();
+      Sounds.play(Sfx.plate, volume: .7);
+    });
+  }
+
+  @override
+  void dispose() {
+    _serve?.cancel();
+    super.dispose();
+  }
 
   Future<void> _save() async {
+    if (_saving) return;
     setState(() => _saving = true);
-    final r = await ref.read(captureServiceProvider).save(widget.batchId, _items);
-    ref.read(appActionsProvider).changed();
-    if (!mounted) return;
+    final service = ref.read(captureServiceProvider);
+    final logs = ref.read(logRepoProvider);
+    final app = ref.read(appActionsProvider);
+    final r = await service.save(widget.batchId, _items);
+    app.changed();
     Haptics.success();
+    Sounds.play(Sfx.chime);
+    if (!mounted) return;
     setState(() {
       _saving = false;
       _done = true;
     });
-    await Future<void>.delayed(Motion.of(context, Motion.slow));
+    await Future<void>.delayed(Motion.of(context, Motion.base));
     if (!mounted) return;
-    final nav = Navigator.of(context);
-    nav.pop();
-    showToast(
-      nav.context,
-      [
-        if (r.logged > 0) 'Logged ${r.logged} item${r.logged == 1 ? '' : 's'}',
-        if (r.foodsCreated > 0) 'saved ${r.foodsCreated} food${r.foodsCreated == 1 ? '' : 's'}',
-      ].join(' · '),
+    final toast = Toaster.of(context);
+    Navigator.of(context).pop();
+    toast.show(
+      [if (r.logged > 0) 'Added ${plural(r.logged, 'food')}', if (r.foodsCreated > 0) 'saved ${plural(r.foodsCreated, 'new food')}'].join(', '),
       icon: FcIcons.check,
+      action: r.ids.isEmpty ? null : 'Undo',
+      onAction: () => unawaited(logs.deleteAll(r.ids).then((_) => app.changed())),
     );
   }
 
@@ -63,315 +95,252 @@ class _CaptureReviewScreenState extends ConsumerState<CaptureReviewScreen> {
     if (mounted) Navigator.pop(context);
   }
 
+  void _changed() => setState(() {});
+
   @override
   Widget build(BuildContext context) {
     final c = context.fc;
-    final globalIssues = widget.result.issues.where((i) => i.itemIndex == null).toList();
-    final totals = _totals;
+    final served = _items.take(_served).toList();
+    final on = [for (final i in served) if (i.logIt && (i.grams ?? 0) > 0) i];
+    final totals = NutrientTotals.of(on.map((i) => i.nutrients));
     final logging = _items.where((i) => i.logIt).length;
     final saving = _items.where((i) => i.saveAsFood).length;
-    final warnCount = widget.result.allIssues.where((i) => i.level != IssueLevel.info).length;
-    final n = _items.length;
-    return Scaffold(
-      backgroundColor: c.bg,
-      appBar: AppBar(
-        automaticallyImplyLeading: false,
-        leadingWidth: Space.touch + Space.x3,
-        leading: Padding(padding: Insets.only(l: Space.x1), child: FcIconButton(icon: FcIcons.close, label: 'Discard', onPressed: _discard)),
-        title: const Text('Review capture'),
-        actions: const [TourHelpButton(TourHelpTopic.captureReview), Gap.h4],
-      ),
-      body: ListView(
-        padding: Insets.fromLTRB(Space.screen, Space.x2, Space.screen, Space.x10),
-        children: [
-          // Calm summary: what's about to happen.
-          Text('$n item${n == 1 ? '' : 's'} · ${warnCount == 0 ? 'no warnings' : '$warnCount warning${warnCount == 1 ? '' : 's'}'}', style: FcType.subhead.tint(c.textSecondary)),
-          Gap.v4,
-          Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-            CountUp(totals.get(NutrientKeys.energy), style: FcType.display.tint(c.textPrimary)),
-            Gap.h8,
-            Padding(padding: Insets.only(b: Space.x1 + 2), child: Text('kcal', style: FcType.body.tint(c.textSecondary))),
-          ]),
-          Gap.v8,
-          _MacroLine(n: {for (final k in [NutrientKeys.protein, NutrientKeys.carbs, NutrientKeys.fat]) k: totals.get(k)}),
-          if (globalIssues.isNotEmpty) ...[
-            Gap.v16,
-            for (final i in globalIssues) Padding(padding: Insets.only(b: Space.x2), child: _Issue(i)),
-          ],
-          Gap.v24,
-          for (var idx = 0; idx < _items.length; idx++) ...[
-            _Stagger(index: idx, child: _ItemCard(key: ValueKey(idx), item: _items[idx], onChanged: () => setState(() {}))),
-            Gap.v12,
-          ],
-        ],
-      ),
-      bottomNavigationBar: StickyActionBar(
-        child: TourAnchor(
-          target: TourTarget.reviewSave,
-          child: FcButton(
-          key: const Key('capture-save'),
-          loading: _saving,
-          done: _done,
-          onPressed: _saving || _missingGrams || (logging == 0 && saving == 0) ? null : _save,
-          label: _missingGrams
-              ? 'Enter grams for highlighted items'
-              : logging > 0
-                  ? 'Log $logging item${logging == 1 ? '' : 's'} · ${CountUp.format(totals.get(NutrientKeys.energy), 0)} kcal${saving > 0 ? ' · save $saving' : ''}'
-                  : 'Save $saving food${saving == 1 ? '' : 's'}',
-        ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Fades and lifts each card in turn (fade only under Reduce Motion).
-class _Stagger extends StatefulWidget {
-  const _Stagger({required this.index, required this.child});
-  final int index;
-  final Widget child;
-  @override
-  State<_Stagger> createState() => _StaggerState();
-}
-
-class _StaggerState extends State<_Stagger> with SingleTickerProviderStateMixin {
-  late final AnimationController _c = AnimationController(vsync: this, duration: Motion.slow + Motion.stagger * (widget.index + 1));
-
-  @override
-  void initState() {
-    super.initState();
-    _c.forward();
-  }
-
-  @override
-  void dispose() {
-    _c.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final reduced = Motion.reduced(context);
-    final start = 1 - Motion.slow.inMilliseconds / _c.duration!.inMilliseconds;
-    final a = CurvedAnimation(parent: _c, curve: Interval(start, 1, curve: Motion.emphasized));
-    return AnimatedBuilder(
-      animation: a,
-      builder: (_, child) => Opacity(
-        opacity: a.value,
-        child: reduced ? child : Transform.translate(offset: Offset(0, Space.x6 * (1 - a.value)), child: child),
-      ),
-      child: widget.child,
-    );
-  }
-}
-
-class _MacroLine extends StatelessWidget {
-  const _MacroLine({required this.n});
-  final Map<String, double?> n;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.fc;
-    Widget m(String label, String key, Color color) => Padding(
-          padding: Insets.only(r: Space.x4),
-          child: Row(mainAxisSize: MainAxisSize.min, children: [
-            Container(width: Space.x2, height: Space.x2, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
-            Gap.h4,
-            Text('$label ', style: FcType.footnote.tint(c.textSecondary)),
-            Text(Fmt.nutrient(key, n[key]), style: FcType.footnote.semibold.tabular.tint(c.textPrimary)),
-          ]),
-        );
-    return Wrap(runSpacing: Space.x1, children: [
-      m('Protein', NutrientKeys.protein, c.protein),
-      m('Carbs', NutrientKeys.carbs, c.carbs),
-      m('Fat', NutrientKeys.fat, c.fat),
-    ]);
-  }
-}
-
-class _Issue extends StatelessWidget {
-  const _Issue(this.issue);
-  final CaptureIssue issue;
-  @override
-  Widget build(BuildContext context) {
-    final c = context.fc;
-    if (issue.level != IssueLevel.info) return WarningChip(issue.message);
-    return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Icon(FcIcons.info, size: Sizes.iconSmall, color: c.textTertiary),
-      Gap.h8,
-      Expanded(child: Text(issue.message, style: FcType.footnote.tint(c.textSecondary))),
-    ]);
-  }
-}
-
-class _ItemCard extends StatefulWidget {
-  const _ItemCard({required this.item, required this.onChanged, super.key});
-  final ReviewItem item;
-  final VoidCallback onChanged;
-
-  @override
-  State<_ItemCard> createState() => _ItemCardState();
-}
-
-class _ItemCardState extends State<_ItemCard> {
-  late final _name = TextEditingController(text: widget.item.name);
-  late final _grams = TextEditingController(text: widget.item.grams == null ? '' : widget.item.grams!.round().toString());
-
-  @override
-  void dispose() {
-    _name.dispose();
-    _grams.dispose();
-    super.dispose();
-  }
-
-  ReviewItem get it => widget.item;
-
-  void _changed() {
-    widget.onChanged();
-    setState(() {});
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.fc;
-    final n = it.nutrients;
-    final missing = (it.grams ?? 0) <= 0;
-    final conf = it.source.confidence;
-    final measure = [if (it.source.quantity != null) '${_qty(it.source.quantity!)} ${it.source.unit ?? ''}'.trim(), ?it.source.householdMeasure].join(' · ');
-    final active = it.logIt || it.saveAsFood;
-    return AnimatedOpacity(
-      duration: Motion.base,
-      opacity: active ? 1 : 0.55,
-      child: FcCard(
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Expanded(
-              child: TextField(
-                controller: _name,
-                style: FcType.headline.tint(c.textPrimary),
-                maxLines: null,
-                decoration: InputDecoration(
-                  filled: false,
-                  isDense: true,
-                  contentPadding: Insets.v(Space.x1),
-                  border: InputBorder.none,
-                  enabledBorder: InputBorder.none,
-                  focusedBorder: InputBorder.none,
-                  hintText: 'Name',
-                ),
-                onChanged: (v) => it.name = v.trim().isEmpty ? it.source.name : v.trim(),
-              ),
-            ),
-            if (conf != null) ...[
-              Gap.h8,
-              Padding(padding: Insets.only(t: Space.x1), child: TourAnchor(target: TourTarget.reviewConfidence, enabled: conf < 0.5, child: ConfidenceBadge(conf))),
-            ],
-          ]),
-          if (measure.isNotEmpty) Text(measure, style: FcType.footnote.tint(c.textTertiary)),
-          Gap.v12,
-          Row(children: [
-            Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
-                  Text(CountUp.format(n[NutrientKeys.energy] ?? 0, 0), style: FcType.title2.tabular.tint(c.textPrimary)),
-                  Gap.h4,
-                  Text('kcal', style: FcType.footnote.tint(c.textSecondary)),
-                ]),
-                Text(
-                  'P ${(n[NutrientKeys.protein] ?? 0).round()} · C ${(n[NutrientKeys.carbs] ?? 0).round()} · F ${(n[NutrientKeys.fat] ?? 0).round()} g',
-                  style: FcType.footnote.tabular.tint(c.textSecondary),
-                ),
+    final attention = _items.where(_Food.attention).length;
+    final slots = {for (final i in _items) if (i.logIt) i.slot};
+    // Foods that are not in the database yet, offered to be kept.
+    final fresh = [for (final i in _items) if (i.logIt && !i.useVerified && i.per100 != null) i];
+    final global = [for (final i in widget.result.issues) if (i.itemIndex == null && i.level != IssueLevel.info) i];
+    return PopScope(
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop && !_done && !_saving) unawaited(ref.read(captureServiceProvider).setBatchResult(widget.batchId, 'discarded'));
+      },
+      child: Scaffold(
+        backgroundColor: c.bg,
+        body: SafeArea(
+          bottom: false,
+          child: Column(children: [
+            Padding(
+              padding: Insets.h(Space.x2),
+              child: Row(children: [
+                FcIconButton(icon: FcIcons.close, label: 'Discard this meal', onPressed: () => unawaited(_discard())),
+                const Spacer(),
+                const TourHelpButton(TourHelpTopic.captureReview),
               ]),
             ),
-            SizedBox(
-              width: Space.x10 * 2 + Space.x5,
-              child: TextField(
-                controller: _grams,
-                textAlign: TextAlign.end,
-                style: FcType.headline.tabular.tint(c.textPrimary),
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                decoration: InputDecoration(
-                  hintText: '— g',
-                  suffixText: 'g',
-                  enabledBorder: missing ? OutlineInputBorder(borderRadius: Radii.chipR, borderSide: BorderSide(color: c.loss, width: 1.5)) : null,
+            Expanded(
+              child: ListView(padding: Insets.fromLTRB(Space.screen, 0, Space.screen, Space.x10), children: [
+                Center(
+                  child: PlateView(
+                    items: [for (final i in on) PlateItem(id: identityHashCode(i), art: FoodArt.of(i.name), weight: i.nutrients[NutrientKeys.energy] ?? 0)],
+                    progress: _items.isEmpty ? 0 : _served / _items.length,
+                    size: math.min(Sizes.plate - Space.x10, MediaQuery.sizeOf(context).width - Space.x20),
+                    semanticLabel: 'Plate with ${plural(on.length, 'food')}',
+                  ),
                 ),
-                onChanged: (v) {
-                  it.grams = double.tryParse(v.replaceAll(',', '.'));
-                  _changed();
-                },
-              ),
+                Gap.v12,
+                CountUp(totals.get(NutrientKeys.energy), textAlign: TextAlign.center, duration: Motion.slow, style: FcType.hero.tint(c.textPrimary)),
+                Text(
+                  'kcal · ${totals.get(NutrientKeys.protein).round()} g protein · ${totals.get(NutrientKeys.carbs).round()} g carbs · ${totals.get(NutrientKeys.fat).round()} g fat',
+                  textAlign: TextAlign.center,
+                  style: FcType.subhead.tabular.tint(c.textSecondary),
+                ),
+                Gap.v12,
+                Text(
+                  attention == 0 ? 'Looks good. Save when you’re ready.' : '${plural(attention, 'food')} worth a look.',
+                  textAlign: TextAlign.center,
+                  style: FcType.headline.tint(attention == 0 ? c.win : c.warning),
+                ),
+                for (final i in global) Padding(padding: Insets.only(t: Space.x3), child: WarningChip(i.message)),
+                Gap.v20,
+                if (logging > 0 && slots.length == 1)
+                  FcSegmented<MealSlot>(
+                    values: MealSlot.values,
+                    selected: slots.first,
+                    label: (s) => s.label,
+                    onChanged: (s) => setState(() {
+                      for (final i in _items) {
+                        i.slot = s;
+                      }
+                    }),
+                  ),
+                Gap.v8,
+                for (final i in served)
+                  RiseIn(
+                    key: ObjectKey(i),
+                    child: _Food(
+                      item: i,
+                      open: _open == i,
+                      slotShown: slots.length > 1,
+                      onToggle: () => setState(() => _open = _open == i ? null : i),
+                      onChanged: _changed,
+                      firstMatch: _items.where((x) => x.match != null).firstOrNull == i,
+                    ),
+                  ),
+                if (fresh.isNotEmpty) ...[
+                  Gap.v16,
+                  TourAnchor(
+                    target: TourTarget.reviewSaveFood,
+                    child: MergeSemantics(
+                      child: Row(children: [
+                        Expanded(
+                          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                            Text(fresh.length == 1 ? 'Keep this food' : 'Keep these ${fresh.length} foods', style: FcType.headline.tint(c.textPrimary)),
+                            Text('So you can find them by name next time.', style: FcType.footnote.tint(c.textSecondary)),
+                          ]),
+                        ),
+                        Switch.adaptive(
+                          value: fresh.every((i) => i.saveAsFood),
+                          onChanged: (v) => setState(() {
+                            for (final i in fresh) {
+                              i.saveAsFood = v;
+                            }
+                          }),
+                        ),
+                      ]),
+                    ),
+                  ),
+                ],
+              ]),
             ),
           ]),
-          if (it.source.assumptions != null) ...[
-            Gap.v8,
-            Text('Assumed: ${it.source.assumptions}', style: FcType.footnote.tint(c.textTertiary)),
-          ],
-          if (it.source.issues.isNotEmpty) ...[
-            Gap.v12,
-            for (final i in it.source.issues)
-              Padding(
-                padding: Insets.only(b: Space.x2),
-                child: TourAnchor(target: TourTarget.reviewWarning, enabled: i.code == IssueCode.atwaterMismatch, child: _Issue(i)),
-              ),
-          ],
-          if (it.match != null) ...[Gap.v12, TourAnchor(target: TourTarget.reviewMatch, child: _MatchDiff(item: it, onChanged: _changed))],
-          Gap.v12,
-          Divider(height: Elevation.hairline, color: c.border),
-          Gap.v4,
-          // IntrinsicWidth: FcChoiceChip centres its label and would otherwise fill the Wrap's width.
-          Wrap(spacing: Space.x2, runSpacing: Space.x2, crossAxisAlignment: WrapCrossAlignment.center, children: [
-            Padding(padding: Insets.only(r: Space.x4), child: _SlotMenu(slot: it.slot, onChanged: (s) => setState(() => it.slot = s))),
-            IntrinsicWidth(
-              child: FcChoiceChip(label: 'Log', icon: it.logIt ? FcIcons.check : null, selected: it.logIt, onTap: () {
-                it.logIt = !it.logIt;
-                _changed();
-              }),
+        ),
+        bottomNavigationBar: StickyActionBar(
+          child: TourAnchor(
+            target: TourTarget.reviewSave,
+            child: FcButton(
+              key: const Key('capture-save'),
+              loading: _saving,
+              done: _done,
+              onPressed: _saving || _blocked || (logging == 0 && saving == 0) ? null : () => unawaited(_save()),
+              label: _blocked
+                  ? 'Add the missing weight first'
+                  : logging > 0
+                      ? 'Add to ${slots.length == 1 ? slots.first.label.toLowerCase() : 'my day'}'
+                      : 'Save ${plural(saving, 'food')}',
             ),
-            TourAnchor(
-              target: TourTarget.reviewSaveFood,
-              child: IntrinsicWidth(
-              child: FcChoiceChip(label: 'Save as food', icon: it.saveAsFood ? FcIcons.check : null, selected: it.saveAsFood, onTap: () {
-                it.saveAsFood = !it.saveAsFood;
-                _changed();
-              }),
-            ),
-            ),
-          ]),
-        ]),
+          ),
+        ),
       ),
     );
   }
 }
 
-class _SlotMenu extends StatelessWidget {
-  const _SlotMenu({required this.slot, required this.onChanged});
-  final MealSlot slot;
-  final ValueChanged<MealSlot> onChanged;
+/// One food of the capture. Quiet when it is fine; says what is unclear when
+/// it is not; opens into an editor.
+class _Food extends ConsumerWidget {
+  const _Food({required this.item, required this.open, required this.onToggle, required this.onChanged, required this.slotShown, required this.firstMatch});
+  final ReviewItem item;
+  final bool open;
+  final bool slotShown;
+  final bool firstMatch;
+  final VoidCallback onToggle;
+  final VoidCallback onChanged;
+
+  static List<CaptureIssue> issues(ReviewItem i) => [
+        for (final x in i.source.issues)
+          if (x.level != IssueLevel.info && x.code != IssueCode.lowConfidence && x.code != IssueCode.missingGrams && !(i.useVerified && x.code == IssueCode.atwaterMismatch)) x,
+      ];
+  static bool rough(ReviewItem i) => (i.source.confidence ?? 1) < .5;
+  static bool attention(ReviewItem i) => (i.logIt || i.saveAsFood) && (_CaptureReviewScreenState.needsGrams(i) || issues(i).isNotEmpty || rough(i));
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final c = context.fc;
+    final it = item;
+    final n = it.nutrients;
+    final g = it.grams ?? 0;
+    final active = it.logIt || it.saveAsFood;
+    final missing = _CaptureReviewScreenState.needsGrams(it);
+    final fix = it.correction;
+    final measure = it.source.householdMeasure ?? (it.source.quantity == null ? null : '${_qty(it.source.quantity!)} ${it.source.unit ?? ''}'.trim());
+    final suggest = fix?.gramsRatio != null && it.source.grams != null && (it.grams ?? 0) == it.source.grams ? (it.source.grams! * fix!.gramsRatio! / 5).round() * 5.0 : null;
+    return AnimatedOpacity(
+      duration: Motion.base,
+      opacity: active ? 1 : .5,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Pressable(
+          onTap: onToggle,
+          scale: .985,
+          semanticLabel: '${it.name}, ${missing ? 'weight missing' : '${Fmt.grams(g)}, ${Fmt.kcal(n[NutrientKeys.energy] ?? 0)}'}. ${open ? 'Close' : 'Edit'}',
+          child: Padding(
+            padding: Insets.v(Space.x2),
+            child: Row(children: [
+              FoodGlyph(FoodArt.of(it.name), size: Space.x12),
+              Gap.h12,
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(it.name, style: FcType.headline.tint(c.textPrimary), maxLines: 2, overflow: TextOverflow.ellipsis),
+                  Text(
+                    [if (missing) 'weight missing' else Fmt.grams(g), ?measure, if (slotShown) it.slot.label, if (!it.logIt) it.saveAsFood ? 'saved, not eaten' : 'left out'].join(' · '),
+                    style: FcType.footnote.tabular.tint(missing ? c.warning : c.textSecondary),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ]),
+              ),
+              Gap.h8,
+              CountUp(n[NutrientKeys.energy] ?? 0, duration: Motion.base, style: FcType.title2.tint(c.textPrimary)),
+              Gap.h4,
+              AnimatedRotation(turns: open ? .5 : 0, duration: Motion.base, child: Icon(FcIcons.down, size: Sizes.iconSmall, color: c.textTertiary)),
+            ]),
+          ),
+        ),
+        // What is unclear, in one line each.
+        if (active) ...[
+          if (missing && !open) _Line(icon: FcIcons.warning, color: c.warning, text: 'How much was it?', action: 'Set weight', onTap: onToggle),
+          for (final (i, x) in issues(it).indexed) TourAnchor(target: TourTarget.reviewWarning, enabled: i == 0, child: _Line(icon: FcIcons.warning, color: c.warning, text: x.message, action: open ? null : 'Check', onTap: onToggle)),
+          if (rough(it))
+            TourAnchor(
+              target: TourTarget.reviewConfidence,
+              child: _Line(icon: FcIcons.ai, color: c.ai, text: 'Gemini wasn’t sure about this one (${Fmt.pct(it.source.confidence!)}).', action: open ? null : 'Check', onTap: onToggle),
+            ),
+          if (suggest != null && suggest > 0)
+            _Line(icon: FcIcons.undo, color: c.textSecondary, text: 'Last time you changed this amount.', action: 'Use ${suggest.round()} g', onTap: () {
+              it.grams = suggest;
+              onChanged();
+            }),
+          if (it.match != null)
+            TourAnchor(target: TourTarget.reviewMatch, enabled: firstMatch, child: _Swap(item: it, remembered: fix?.foodId != null && fix!.foodId == it.match!.id, onChanged: onChanged)),
+        ],
+        AnimatedSize(
+          duration: Motion.of(context, Motion.base),
+          curve: Motion.emphasized,
+          alignment: Alignment.topCenter,
+          child: open ? _Editor(item: it, onChanged: onChanged) : const SizedBox(width: double.infinity),
+        ),
+      ]),
+    );
+  }
+}
+
+class _Line extends StatelessWidget {
+  const _Line({required this.icon, required this.color, required this.text, this.action, this.onTap});
+  final IconData icon;
+  final Color color;
+  final String text;
+  final String? action;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final c = context.fc;
-    return PopupMenuButton<MealSlot>(
-      tooltip: 'Meal',
-      initialValue: slot,
-      onSelected: onChanged,
-      itemBuilder: (_) => [for (final s in MealSlot.values) PopupMenuItem(value: s, child: Text(s.label))],
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: Space.touch),
-        child: Row(mainAxisSize: MainAxisSize.min, children: [
-          Text(slot.label, style: FcType.subhead.semibold.tint(c.textPrimary)),
-          Gap.h4,
-          Icon(FcIcons.down, size: Sizes.iconSmall, color: c.textSecondary),
-        ]),
-      ),
+    return Padding(
+      padding: Insets.only(l: Space.x2),
+      child: Row(children: [
+        Icon(icon, size: Sizes.icon - 2, color: color),
+        Gap.h12,
+        Expanded(child: Padding(padding: Insets.v(Space.x2), child: Text(text, style: FcType.subhead.tint(c.textPrimary)))),
+        if (action != null) FcButton.tertiary(label: action!, onPressed: onTap),
+      ]),
     );
   }
 }
 
-/// AI values vs the matched verified food, side by side.
-class _MatchDiff extends StatelessWidget {
-  const _MatchDiff({required this.item, required this.onChanged});
+/// Estimate or verified food: one switch, and what it changes.
+class _Swap extends StatelessWidget {
+  const _Swap({required this.item, required this.remembered, required this.onChanged});
   final ReviewItem item;
+  final bool remembered;
   final VoidCallback onChanged;
 
   @override
@@ -381,62 +350,127 @@ class _MatchDiff extends StatelessWidget {
     final g = item.grams ?? item.source.grams ?? 100;
     final ai = item.source.portionFor(g);
     final ver = NutrientMath.scalePer100(m.per100, g);
-    const keys = [NutrientKeys.energy, NutrientKeys.protein, NutrientKeys.carbs, NutrientKeys.fat, NutrientKeys.fiber];
-    Widget column(String title, IconData icon, Color hue, NutrientMap values, bool selected) => Expanded(
-          child: AnimatedContainer(
-            duration: Motion.base,
-            padding: Insets.all(Space.x3),
-            decoration: BoxDecoration(
-              color: selected ? c.surface2 : Colors.transparent,
-              borderRadius: Radii.chipR,
-              border: Border.all(color: selected ? hue.withValues(alpha: 0.6) : Colors.transparent),
-            ),
+    final from = item.useVerified ? ver : ai;
+    final to = item.useVerified ? ai : ver;
+    String delta(String key, String unit) {
+      final a = from[key];
+      final b = to[key];
+      if (a == null || b == null) return '';
+      return '${a.round()} → ${b.round()} $unit';
+    }
+
+    final known = [for (final k in ver.entries) if (k.value != null) k.key].length - [for (final k in ai.entries) if (k.value != null) k.key].length;
+    return Padding(
+      padding: Insets.only(l: Space.x2),
+      child: Row(children: [
+        Icon(FcIcons.verified, size: Sizes.icon - 2, color: item.useVerified ? c.verified : c.textSecondary),
+        Gap.h12,
+        Expanded(
+          child: Padding(
+            padding: Insets.v(Space.x2),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Row(children: [
-                Icon(icon, size: Sizes.iconSmall - 2, color: hue),
-                Gap.h4,
-                Flexible(child: Text(title, style: FcType.footnote.semibold.tint(selected ? c.textPrimary : c.textSecondary), maxLines: 1, overflow: TextOverflow.ellipsis)),
-              ]),
-              Gap.v8,
-              for (final k in keys)
-                Padding(
-                  padding: Insets.v(2),
-                  child: Row(children: [
-                    Expanded(child: Text(NutrientCatalog.byKey[k]!.shortName, style: FcType.caption.tint(c.textTertiary), maxLines: 1)),
-                    Text(k == NutrientKeys.energy ? CountUp.format(values[k] ?? 0, 0) : Fmt.nutrient(k, values[k]), style: FcType.footnote.tabular.copyWith(fontWeight: selected ? FontWeight.w600 : FontWeight.w400).tint(selected ? c.textPrimary : c.textSecondary)),
-                  ]),
+              Text(item.useVerified ? (remembered ? 'Like last time: ${m.name}' : 'Using ${m.name}') : 'Verified: ${m.name}', style: FcType.subhead.tint(c.textPrimary), maxLines: 2, overflow: TextOverflow.ellipsis),
+              if (!item.useVerified)
+                Text(
+                  [delta(NutrientKeys.energy, 'kcal'), delta(NutrientKeys.protein, 'g protein'), if (known > 0) '+$known known nutrients'].where((s) => s.isNotEmpty).join(' · '),
+                  style: FcType.footnote.tabular.tint(c.textSecondary),
                 ),
             ]),
           ),
-        );
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Divider(height: Elevation.hairline, color: c.border),
-        Gap.v8,
-        Padding(
-          padding: Insets.only(b: Space.x1),
-          child: Row(children: [
-            Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('Use verified values?', style: FcType.subhead.semibold.tint(c.textPrimary)),
-                Text(m.name, style: FcType.footnote.tint(c.textSecondary), maxLines: 2, overflow: TextOverflow.ellipsis),
-              ]),
-            ),
-            Switch.adaptive(
-              value: item.useVerified,
-              onChanged: (v) {
-                Haptics.tap();
-                item.useVerified = v;
-                onChanged();
-              },
-            ),
-          ]),
         ),
-        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          column('AI estimate', FcIcons.ai, c.ai, ai, !item.useVerified),
-          Gap.h8,
-          column('Verified', FcIcons.verified, c.verified, ver, item.useVerified),
+        FcButton.tertiary(
+          label: item.useVerified ? 'Undo' : 'Swap',
+          onPressed: () {
+            Haptics.light();
+            Sounds.play(Sfx.tick);
+            item.useVerified = !item.useVerified;
+            onChanged();
+          },
+        ),
+      ]),
+    );
+  }
+}
+
+class _Editor extends ConsumerStatefulWidget {
+  const _Editor({required this.item, required this.onChanged});
+  final ReviewItem item;
+  final VoidCallback onChanged;
+  @override
+  ConsumerState<_Editor> createState() => _EditorState();
+}
+
+class _EditorState extends ConsumerState<_Editor> {
+  late final _name = TextEditingController(text: widget.item.name);
+
+  @override
+  void dispose() {
+    _name.dispose();
+    super.dispose();
+  }
+
+  Future<void> _pick() async {
+    final hit = await pickFood(context, query: widget.item.source.name, hint: 'Find the right food');
+    if (hit == null) return;
+    final d = await ref.read(foodRepoProvider).detail(hit.id);
+    if (d == null || !mounted) return;
+    widget.item
+      ..match = (id: hit.id, name: d.food.name, per100: d.per100, score: 1)
+      ..useVerified = true;
+    widget.onChanged();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final it = widget.item;
+    final c = context.fc;
+    return Container(
+      margin: Insets.only(b: Space.x4),
+      padding: Insets.all(Space.x4),
+      decoration: BoxDecoration(color: c.surface1, borderRadius: Radii.cardR),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        TextField(
+          controller: _name,
+          decoration: const InputDecoration(labelText: 'Name'),
+          onChanged: (v) {
+            it.name = v.trim().isEmpty ? it.source.name : v.trim();
+            widget.onChanged();
+          },
+        ),
+        Gap.v16,
+        AmountEditor(
+          grams: it.grams ?? 0,
+          nutrients: it.nutrients,
+          onChanged: (g) {
+            it.grams = g <= 0 ? null : g;
+            widget.onChanged();
+          },
+        ),
+        if (it.source.assumptions != null) ...[Gap.v8, Text('Gemini assumed: ${it.source.assumptions}', style: FcType.footnote.tint(c.textSecondary))],
+        Gap.v12,
+        FcSegmented<MealSlot>(
+          values: MealSlot.values,
+          selected: it.slot,
+          label: (s) => s.label,
+          onChanged: (s) {
+            it.slot = s;
+            widget.onChanged();
+          },
+        ),
+        Gap.v8,
+        Wrap(alignment: WrapAlignment.spaceBetween, children: [
+          FcButton.tertiary(label: 'Choose another food', icon: FcIcons.search, onPressed: () => unawaited(_pick())),
+          FcButton.tertiary(
+            label: it.logIt ? 'Leave out' : 'Put back',
+            icon: it.logIt ? FcIcons.close : FcIcons.add,
+            onPressed: () {
+              it.logIt = !it.logIt;
+              widget.onChanged();
+            },
+          ),
         ]),
-      ]);
+      ]),
+    );
   }
 }
 

@@ -1,9 +1,9 @@
 import 'package:flutter/semantics.dart' show CustomSemanticsAction;
+import 'package:forkcast/core/design/art/food_art.dart';
 import 'package:forkcast/core/design/colors.dart';
 import 'package:forkcast/core/design/components/basics.dart';
 import 'package:forkcast/core/design/components/buttons.dart';
 import 'package:forkcast/core/design/components/metrics.dart';
-import 'package:forkcast/core/design/components/surfaces.dart';
 import 'package:forkcast/core/design/icons.dart';
 import 'package:forkcast/core/design/motion.dart';
 import 'package:forkcast/core/design/spacing.dart';
@@ -18,6 +18,7 @@ class MealEntryView {
     required this.meta,
     required this.kcal,
     this.origin,
+    this.art,
     this.deletable = true,
     this.onTap,
     this.onDelete,
@@ -28,6 +29,7 @@ class MealEntryView {
   final String meta;
   final double kcal;
   final FoodOrigin? origin;
+  final FoodArt? art;
   final bool deletable;
   final VoidCallback? onTap;
   final VoidCallback? onDelete;
@@ -66,13 +68,13 @@ class _MealSectionState extends State<MealSection> {
     final kcal = widget.entries.fold<double>(0, (a, e) => a + e.kcal);
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Padding(
-        padding: Insets.only(l: Space.x1),
+        padding: Insets.none,
         child: Row(children: [
           Expanded(
             child: Semantics(
               header: true,
               child: Text.rich(TextSpan(children: [
-                TextSpan(text: widget.title, style: FcType.headline.tint(c.textPrimary)),
+                TextSpan(text: widget.title, style: FcType.title2.tint(widget.entries.isEmpty ? c.textTertiary : c.textPrimary)),
                 if (widget.entries.isNotEmpty) TextSpan(text: '   ${CountUp.format(kcal, 0)} kcal', style: FcType.subhead.tabular.tint(c.textSecondary)),
               ])),
             ),
@@ -81,37 +83,13 @@ class _MealSectionState extends State<MealSection> {
           FcIconButton(icon: FcIcons.add, label: 'Add to ${widget.title}', onPressed: widget.onAdd, color: c.accent),
         ]),
       ),
-      if (widget.entries.isEmpty)
-        Pressable(
-          onTap: widget.onAdd,
-          semanticLabel: 'Add ${widget.title.toLowerCase()}',
-          child: Container(
-            constraints: const BoxConstraints(minHeight: Space.touch + Space.x1),
-            padding: Insets.h(Space.x4),
-            alignment: Alignment.centerLeft,
-            decoration: BoxDecoration(color: c.surface1, borderRadius: Radii.cardR, boxShadow: Elevation.soft(c.shadow)),
-            child: Text('Nothing logged', style: FcType.subhead.tint(c.textTertiary)),
-          ),
-        )
-      else
-        DecoratedBox(
-          decoration: BoxDecoration(color: c.surface1, borderRadius: Radii.cardR, boxShadow: Elevation.soft(c.shadow)),
-          child: ClipRRect(
-            borderRadius: Radii.cardR,
-            child: Column(children: [
-              for (var i = 0; i < widget.entries.length; i++) ...[
-                if (i > 0) Padding(padding: Insets.only(l: Space.x4), child: Divider(height: Elevation.hairline, color: c.border)),
-                _Fresh(fresh: _fresh.contains(widget.entries[i].id), child: EntryRow(entry: widget.entries[i])),
-              ],
-            ]),
-          ),
-        ),
+      for (final e in widget.entries) _Fresh(key: ValueKey(e.id), fresh: _fresh.contains(e.id), child: EntryRow(entry: e)),
     ]);
   }
 }
 
 class _Fresh extends StatelessWidget {
-  const _Fresh({required this.fresh, required this.child});
+  const _Fresh({required this.fresh, required this.child, super.key});
   final bool fresh;
   final Widget child;
 
@@ -141,14 +119,16 @@ class EntryRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.fc;
     final row = Material(
-      color: c.surface1,
+      color: c.bg,
       child: InkWell(
         onTap: entry.onTap,
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: Space.touch + Space.x3),
           child: Padding(
-            padding: Insets.hv(Space.x4, Space.x2 + 2),
+            padding: Insets.v(Space.x2),
             child: Row(children: [
+              ExcludeSemantics(child: FoodGlyph(entry.art ?? FoodArt.of(entry.name))),
+              Gap.h12,
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
                   Row(children: [
@@ -159,7 +139,7 @@ class EntryRow extends StatelessWidget {
                 ]),
               ),
               Gap.h12,
-              Text(CountUp.format(entry.kcal, 0), style: FcType.subhead.semibold.tabular.tint(c.textPrimary)),
+              Text(CountUp.format(entry.kcal, 0), style: FcType.headline.tabular.tint(c.textPrimary)),
             ]),
           ),
         ),
@@ -169,16 +149,16 @@ class EntryRow extends StatelessWidget {
     return Dismissible(
       key: ValueKey('entry-${entry.id}'),
       direction: DismissDirection.endToStart,
-      background: ColoredBox(
-        color: c.loss,
+      background: DecoratedBox(
+        decoration: BoxDecoration(color: c.loss, borderRadius: Radii.cardR),
         child: Align(
           alignment: Alignment.centerRight,
           child: Padding(
             padding: Insets.only(r: Space.x5),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
-              const Icon(FcIcons.delete, color: Colors.white, size: Sizes.icon),
+              Icon(FcIcons.delete, color: c.bg, size: Sizes.icon),
               Gap.h4,
-              Text('Delete', style: FcType.subhead.semibold.tint(Colors.white)),
+              Text('Delete', style: FcType.subhead.semibold.tint(c.bg)),
             ]),
           ),
         ),

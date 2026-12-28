@@ -2,7 +2,7 @@ import 'dart:math' as math;
 
 /// How often and when a food was eaten, for ranking.
 class FoodUse {
-  const FoodUse({this.count = 0, this.nearNow = 0, this.daysSince});
+  const FoodUse({this.count = 0, this.nearNow = 0, this.daysSince, this.lastGrams});
 
   /// Times in the last 90 days.
   final int count;
@@ -10,6 +10,7 @@ class FoodUse {
   /// Of those, how many within about two hours of the current time of day.
   final int nearNow;
   final int? daysSince;
+  final double? lastGrams;
 }
 
 /// Search that answers every keystroke: prefix first, then words, then small

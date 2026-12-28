@@ -72,7 +72,15 @@ class Dashboard {
     required this.tdeeExplanation,
     required this.activityAdjustment,
     this.purchases = const [],
+    this.results = const {},
+    this.usual,
   });
+
+  /// Match result per day (yyyymmdd) of every scored day.
+  final Map<int, MatchResult> results;
+
+  /// What the user usually has around now, when it is not logged yet.
+  final ({MealSlot slot, UsualMeal meal})? usual;
 
   final UserProfile profile;
   final DateTime today;
@@ -660,9 +668,6 @@ class EngineService {
     todaysQuests = await (db.select(db.quests)..where((q) => q.date.equals(dateKey(today)))).get();
 
     // Gap fixer (evenings, or weak 7-day averages).
-    final familiar = (await foods.foodUseCounts(today: today)).keys.toSet();
-    final verified = await foods.verifiedFoods();
-    final groups = await _foodGroups();
     final weekRatio = <String, double>{};
     for (final n in NutrientCatalog.codex) {
       final target = nutrientTargets[n.key]?.value ?? 0;
@@ -677,7 +682,7 @@ class EngineService {
     final gaps = GapFixer.find(
       intake: summary.totals.totals,
       targets: {for (final e in nutrientTargets.entries) e.key: e.value.value},
-      foods: [for (final f in verified) GapFood(id: f.id, name: f.name, per100: f.per100, group: groups[f.id], familiar: familiar.contains(f.id))],
+      foods: await gapFoods(today),
       threshold: evening ? 0.6 : 0.0,
       weekAverageRatio: weekRatio,
     );
@@ -728,7 +733,27 @@ class EngineService {
       tdeeExplanation: tdeeExplanation,
       activityAdjustment: activityAdj,
       purchases: await db.select(db.purchases).get(),
+      results: {
+        for (final s in await db.select(db.dayStatuses).get())
+          if (s.matchResult != null && (s.date != dateKey(today) || s.markedComplete)) s.date: MatchResult.values.byName(s.matchResult!),
+      },
+      usual: await _usual(t, summary),
     );
+  }
+
+  Future<({MealSlot slot, UsualMeal meal})?> _usual(DateTime now, DaySummary summary) async {
+    final slot = MealSlot.fromTime(now);
+    if (slot == MealSlot.snack || summary.slots.contains(slot)) return null;
+    final meal = await logs.usualMeal(slot, dayOf(now));
+    return meal == null ? null : (slot: slot, meal: meal);
+  }
+
+  /// Verified foods to suggest from, the ones the user already eats marked.
+  Future<List<GapFood>> gapFoods(DateTime today) async {
+    final familiar = (await foods.foodUseCounts(today: today)).keys.toSet();
+    final verified = await foods.verifiedFoods();
+    final groups = await _foodGroups();
+    return [for (final f in verified) GapFood(id: f.id, name: f.name, per100: f.per100, group: groups[f.id], familiar: familiar.contains(f.id))];
   }
 
   Future<Map<int, String?>> _foodGroups() async {

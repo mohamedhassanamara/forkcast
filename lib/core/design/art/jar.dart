@@ -80,7 +80,8 @@ class _JarPainter extends CustomPainter {
         ..close();
       canvas
         ..drawPath(liquid, Paint()..color = color.withValues(alpha: unknown ? .38 : 1))
-        ..drawRect(Rect.fromLTRB(76, top, 100, 130), Paint()..color = FoodInk.ink.withValues(alpha: unknown ? .05 : .12))
+        ..clipPath(liquid)
+        ..drawRect(Rect.fromLTRB(76, top - 6, 100, 130), Paint()..color = FoodInk.ink.withValues(alpha: unknown ? .05 : .12))
         ..restore();
     }
     if (unknown) {

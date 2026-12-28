@@ -196,8 +196,8 @@ class FcSegmented<T> extends StatelessWidget {
     final c = context.fc;
     final index = values.indexOf(selected);
     return Container(
-      padding: Insets.all(2),
-      decoration: BoxDecoration(color: c.surface2, borderRadius: Radii.chipR),
+      padding: Insets.all(Space.x1),
+      decoration: BoxDecoration(color: c.surface2, borderRadius: Radii.pillR),
       child: LayoutBuilder(builder: (context, box) {
         final w = box.maxWidth / values.length;
         return Stack(children: [
@@ -210,9 +210,8 @@ class FcSegmented<T> extends StatelessWidget {
             width: w,
             child: DecoratedBox(
               decoration: BoxDecoration(
-                color: c.isDark ? c.border : c.surface1,
-                borderRadius: Radii.circular(Radii.chip - 2),
-                boxShadow: Elevation.soft(c.shadow),
+                color: c.textPrimary,
+                borderRadius: Radii.pillR,
               ),
             ),
           ),
@@ -231,11 +230,11 @@ class FcSegmented<T> extends StatelessWidget {
                       onChanged(v);
                     },
                     child: ConstrainedBox(
-                      constraints: const BoxConstraints(minHeight: Space.x8 + 2),
+                      constraints: const BoxConstraints(minHeight: Space.x10),
                       child: Center(
                         child: Padding(
                           padding: Insets.v(Space.x1 + 2),
-                          child: Text(label(v), style: FcType.footnote.semibold.tint(v == selected ? c.textPrimary : c.textSecondary), maxLines: 1, overflow: TextOverflow.ellipsis),
+                          child: Text(label(v), style: FcType.subhead.semibold.tint(v == selected ? c.bg : c.textSecondary), maxLines: 1, overflow: TextOverflow.ellipsis),
                         ),
                       ),
                     ),
@@ -279,13 +278,12 @@ class FcChoiceChip extends StatelessWidget {
               duration: Motion.fast,
               padding: Insets.hv(Space.x3 + 2, Space.x2 - 1),
               decoration: BoxDecoration(
-                color: selected ? c.accentSoft : c.surface2,
+                color: selected ? c.textPrimary : c.surface2,
                 borderRadius: Radii.pillR,
-                border: Border.all(color: selected ? c.accent.withValues(alpha: 0.6) : Colors.transparent),
               ),
               child: Row(mainAxisSize: MainAxisSize.min, children: [
-                if (icon != null) ...[Icon(icon, size: Sizes.iconSmall - 2, color: selected ? c.accent : c.textSecondary), Gap.h4],
-                Flexible(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: FcType.subhead.copyWith(fontWeight: selected ? FontWeight.w600 : FontWeight.w400).tint(selected ? c.accent : c.textPrimary))),
+                if (icon != null) ...[Icon(icon, size: Sizes.iconSmall - 2, color: selected ? c.bg : c.textSecondary), Gap.h4],
+                Flexible(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: FcType.subhead.copyWith(fontWeight: selected ? FontWeight.w600 : FontWeight.w500).tint(selected ? c.bg : c.textPrimary))),
               ]),
             ),
           ),
@@ -469,17 +467,29 @@ class _MiniRing extends CustomPainter {
   bool shouldRepaint(covariant _MiniRing old) => old.v != v || old.color != color || old.dotted != dotted;
 }
 
+/// Shows toasts after the widget that started an action is gone (a closed
+/// sheet, a removed row).
+class Toaster {
+  Toaster.of(BuildContext context) : _messenger = ScaffoldMessenger.of(context), _c = context.fc;
+  final ScaffoldMessengerState _messenger;
+  final ForkcastColors _c;
+
+  void show(String message, {String? action, VoidCallback? onAction, IconData? icon}) => _messenger
+    ..hideCurrentSnackBar()
+    ..showSnackBar(_toast(_c, message, action: action, onAction: onAction, icon: icon));
+}
+
 /// Toast: short confirmation above the tab bar, optional action.
 void showToast(BuildContext context, String message, {String? action, VoidCallback? onAction, IconData? icon}) {
-  final c = context.fc;
-  ScaffoldMessenger.of(context)
-    ..hideCurrentSnackBar()
-    ..showSnackBar(SnackBar(
-      duration: Motion.toast,
+  Toaster.of(context).show(message, action: action, onAction: onAction, icon: icon);
+}
+
+SnackBar _toast(ForkcastColors c, String message, {String? action, VoidCallback? onAction, IconData? icon}) => SnackBar(
+      duration: action == null ? Motion.toast : Motion.toastWithAction,
+      persist: false,
       content: Row(children: [
         if (icon != null) ...[Icon(icon, size: Sizes.iconSmall + 2, color: c.bg), Gap.h8],
-        Expanded(child: Text(message)),
+        Expanded(child: Text(message, maxLines: 2, overflow: TextOverflow.ellipsis)),
       ]),
       action: action == null ? null : SnackBarAction(label: action, onPressed: onAction ?? () {}),
-    ));
-}
+    );

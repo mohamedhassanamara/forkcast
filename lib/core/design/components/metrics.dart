@@ -8,7 +8,8 @@ import 'package:material_ui/material_ui.dart';
 
 /// A number that counts from its previous value to the new one.
 class CountUp extends StatelessWidget {
-  const CountUp(this.value, {super.key, this.style, this.decimals = 0, this.prefix = '', this.suffix = '', this.duration});
+  const CountUp(this.value, {super.key, this.style, this.decimals = 0, this.prefix = '', this.suffix = '', this.duration, this.textAlign});
+  final TextAlign? textAlign;
   final double value;
   final TextStyle? style;
   final int decimals;

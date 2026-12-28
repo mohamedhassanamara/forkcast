@@ -79,6 +79,11 @@ abstract final class FcIcons {
   static const boss = IconData(0xe7ae, fontFamily: 'PhosphorRegular');
   static const sword = IconData(0xe5ba, fontFamily: 'PhosphorRegular');
   static const xp = IconData(0xe2de, fontFamily: 'PhosphorFill');
+  static const pantry = IconData(0xe7e0, fontFamily: 'PhosphorRegular');
+  static const pantryOn = IconData(0xe7e0, fontFamily: 'PhosphorFill');
+  static const coin = IconData(0xe60e, fontFamily: 'PhosphorFill');
+  static const shop = IconData(0xe470, fontFamily: 'PhosphorRegular');
+  static const sound = IconData(0xe44a, fontFamily: 'PhosphorRegular');
   static const carrot = IconData(0xed38, fontFamily: 'PhosphorRegular');
   static const appearance = IconData(0xe18c, fontFamily: 'PhosphorRegular');
   static const text = IconData(0xe6ee, fontFamily: 'PhosphorRegular');

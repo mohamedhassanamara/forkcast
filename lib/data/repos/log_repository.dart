@@ -234,7 +234,8 @@ class LogRepository {
     UsualMeal? best;
     void consider(List<LogEntry> entries, int days, int last) {
       final b = best;
-      if (days < 2) return;
+      // A spoon of oil on its own is not a meal.
+      if (days < 2 || entries.fold<double>(0, (a, e) => a + e.kcal) < 100) return;
       // Prefer the whole meal; among equals the more recent one.
       final score = days * 10 + entries.length * 4;
       final bScore = b == null ? -1 : b.days * 10 + b.entries.length * 4;
@@ -253,9 +254,11 @@ class LogRepository {
     for (final m in meals.values) {
       consider(byDay[m.last]!, m.length, m.last);
     }
-    for (final f in foods.entries) {
-      if (f.value.length < 3) continue;
-      consider([byDay[f.value.last]!.firstWhere((x) => key(x) == f.key)], f.value.length, f.value.last);
+    // Nothing repeats exactly: the foods that are there on most days.
+    final core = [for (final f in foods.entries) if (f.value.length >= 3 && f.value.length >= byDay.length * .4) f]..sort((a, b) => b.value.length.compareTo(a.value.length));
+    if (best == null && core.isNotEmpty) {
+      final entries = [for (final f in core.take(5)) byDay[f.value.last]!.firstWhere((x) => key(x) == f.key)];
+      consider(entries, core.first.value.length, core.first.value.last);
     }
     return best;
   }

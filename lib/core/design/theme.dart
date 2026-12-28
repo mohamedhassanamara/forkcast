@@ -7,8 +7,8 @@ import 'package:material_ui/material_ui.dart';
 
 /// Builds the Material theme from the Ember tokens, tuned to feel native on iOS.
 abstract final class FcTheme {
-  static ThemeData dark() => build(ForkcastColors.dark);
-  static ThemeData light() => build(ForkcastColors.light);
+  static ThemeData dark([AppSkin skin = AppSkin.ember]) => build(skin.colors(Brightness.dark));
+  static ThemeData light([AppSkin skin = AppSkin.ember]) => build(skin.colors(Brightness.light));
 
   static ThemeData build(ForkcastColors c) {
     final scheme = ColorScheme(
@@ -186,7 +186,8 @@ abstract final class FcTheme {
         backgroundColor: c.textPrimary,
         contentTextStyle: FcType.subhead.tint(c.bg),
         actionTextColor: c.isDark ? ForkcastColors.light.accent : ForkcastColors.dark.accent,
-        shape: const RoundedRectangleBorder(borderRadius: Radii.cardR),
+        shape: const StadiumBorder(),
+        insetPadding: Insets.fromLTRB(Space.x4, 0, Space.x4, Space.x3),
         elevation: 0,
       ),
       tooltipTheme: TooltipThemeData(

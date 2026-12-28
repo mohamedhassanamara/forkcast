@@ -1,22 +1,26 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:forkcast/app/navigation.dart';
 import 'package:forkcast/app/providers.dart';
+import 'package:forkcast/app/ui_prefs.dart';
 import 'package:forkcast/core/design/design.dart';
 import 'package:forkcast/core/format.dart';
-import 'package:forkcast/data/db/database.dart';
-import 'package:forkcast/data/repos/log_repository.dart';
 import 'package:forkcast/data/services/engine_service.dart';
+import 'package:forkcast/domain/companion/companion.dart';
 import 'package:forkcast/domain/engine/dates.dart';
 import 'package:forkcast/domain/engine/day_scoring.dart';
-import 'package:forkcast/domain/entities/enums.dart';
 import 'package:forkcast/domain/nutrients/catalog.dart';
-import 'package:forkcast/features/capture/paste_flow.dart';
 import 'package:forkcast/features/game/quest_tile.dart';
+import 'package:forkcast/features/log/log_actions.dart';
+import 'package:forkcast/features/pantry/pantry_screen.dart';
+import 'package:forkcast/features/settings/settings_screen.dart';
 import 'package:forkcast/features/today/close_day.dart';
 import 'package:forkcast/features/today/coach.dart';
+import 'package:forkcast/features/today/day_screen.dart';
 import 'package:forkcast/features/today/entry_sheets.dart';
+import 'package:forkcast/features/today/meal_list.dart';
+import 'package:forkcast/features/today/next_up.dart';
 import 'package:forkcast/features/today/weight_sheet.dart';
 import 'package:forkcast/features/tour/tour_anchor.dart';
 import 'package:forkcast/features/tour/tour_entry.dart';
@@ -26,47 +30,24 @@ class TodayScreen extends ConsumerWidget {
   const TodayScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final dash = ref.watch(dashboardProvider);
-    return switch (dash) {
-      AsyncValue(value: final Dashboard d) => _TodayBody(dash: d),
-      AsyncError(:final error) => LargeTitlePage(
-        title: 'Today',
-        slivers: [
-          SliverToBoxAdapter(
-            child: EmptyState(
-              art: EmptyArt.chart,
-              title: 'Something went wrong',
-              message: '$error',
-            ),
+  Widget build(BuildContext context, WidgetRef ref) => switch (ref.watch(dashboardProvider)) {
+        AsyncValue(value: final Dashboard d) => _TodayBody(dash: d),
+        AsyncError(:final error) => LargeTitlePage(
+            title: 'Today',
+            slivers: [SliverToBoxAdapter(child: EmptyState(art: EmptyArt.chart, title: 'Today could not be worked out', message: 'Your log is safe. Pull down or restart the app to try again.\n\n$error'))],
           ),
-        ],
-      ),
-      _ => const LargeTitlePage(
-        title: 'Today',
-        slivers: [SliverToBoxAdapter(child: _TodaySkeleton())],
-      ),
-    };
-  }
+        _ => const _TodaySkeleton(),
+      };
 }
 
+/// The empty table while the first numbers are worked out.
 class _TodaySkeleton extends StatelessWidget {
   const _TodaySkeleton();
   @override
-  Widget build(BuildContext context) => const Padding(
-    padding: Insets.screen,
-    child: Column(
-      children: [
-        Skeleton(height: Space.x10 + Space.x5),
-        Gap.v24,
-        Skeleton(height: Sizes.ring, width: Sizes.ring, radius: Radii.pill),
-        Gap.v24,
-        Skeleton(height: Space.x10 + Space.x4),
-        Gap.v16,
-        Skeleton(height: Space.x10 * 2),
-      ],
-    ),
-  );
+  Widget build(BuildContext context) => ColoredBox(
+        color: context.fc.bg,
+        child: const SafeArea(child: Center(child: PlateView(items: [], progress: 0))),
+      );
 }
 
 class _TodayBody extends ConsumerWidget {
@@ -75,89 +56,82 @@ class _TodayBody extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final c = context.fc;
     final d = dash;
-    final name = d.profile.displayName.trim();
-    final hour = d.now.hour;
-    final greet = hour < 12
-        ? 'Good morning'
-        : hour < 18
-        ? 'Good afternoon'
-        : 'Good evening';
-    Widget section(Widget child, {double top = Space.x8}) => SliverPadding(
-      padding: Insets.fromLTRB(Space.screen, top, Space.screen, 0),
-      sliver: SliverToBoxAdapter(child: child),
-    );
-
-    return LargeTitlePage(
-      title: name.isEmpty ? greet : '$greet, $name',
-      subtitle: Fmt.day(d.today).toUpperCase(),
+    final top = MediaQuery.paddingOf(context).top;
+    var order = 0;
+    Widget section(Widget child, {double top = Space.x10}) => SliverPadding(
+          padding: Insets.fromLTRB(Space.screen, top, Space.screen, 0),
+          sliver: SliverToBoxAdapter(child: RiseIn(order: math.min(order++, 6), child: child)),
+        );
+    // Quests wait for the first meal: one thing at a time.
+    final showQuests = d.quests.isNotEmpty && (d.summary.entries.isNotEmpty || d.game.closedDays > 0);
+    return RefreshIndicator.adaptive(
+      color: c.accent,
+      edgeOffset: top,
       onRefresh: () => ref.read(appActionsProvider).foreground(),
-      actions: [
-        FcIconButton(
-          icon: FcIcons.scale,
-          label: d.weighedInToday ? 'Weighed in today' : 'Weigh in',
-          color: d.weighedInToday ? context.fc.textTertiary : null,
-          onPressed: () => unawaited(showWeightSheet(context, ref)),
-        ),
-        TourAnchor(
-          target: TourTarget.todayDayMenu,
-          child: _DayMenu(dash: d),
-        ),
-      ],
-      bottomBar: d.dayClosed ? null : _ActionBar(dash: d),
-      slivers: [
-        section(_WeekStrip(dash: d), top: Space.x2),
-        const SliverPadding(
-          padding: Insets.screen,
-          sliver: SliverToBoxAdapter(child: TourHint()),
-        ),
-        if (d.underFuelNote != null)
-          section(
-            _Note(icon: FcIcons.heart, text: d.underFuelNote!),
-            top: Space.x4,
+      child: CustomScrollView(
+        scrollCacheExtent: FcBuildAhead.of(context) ? const ScrollCacheExtent.pixels(FcBuildAhead.extent) : null,
+        physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
+        slivers: [
+          SliverPersistentHeader(pinned: true, delegate: _BarDelegate(top: top, color: c.bg, height: Space.touch * MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 1.5), child: _TopBar(dash: d))),
+          SliverPadding(
+            padding: Insets.fromLTRB(Space.screen, Space.x1, Space.screen, 0),
+            sliver: SliverToBoxAdapter(child: _Week(dash: d)),
           ),
-        if (d.restDay)
-          section(
-            const _Note(
-              icon: FcIcons.rest,
-              text: 'Rest / sick day: your streak is protected and today is not scored. Log if you can, rest if you need.',
-            ),
-            top: Space.x4,
-          ),
-        section(_Hero(dash: d), top: Space.x6),
-        section(
-          TourAnchor(
-            target: TourTarget.todayMicros,
-            child: MicroStrip(dash: d),
-          ),
-        ),
-        section(CoachCard(dash: d), top: Space.x6),
-        if (d.quests.isNotEmpty)
-          section(
-            TourAnchor(
-              target: TourTarget.todayQuests,
-              child: _Quests(dash: d),
-            ),
-          ),
-        section(const SectionHeader('Meals', padding: Insets.none)),
-        for (final slot in MealSlot.values)
-          section(
-            _Meal(
-              slot: slot,
-              entries: d.summary.entries
-                  .where((e) => e.mealSlot == slot)
-                  .toList(),
-              day: d.today,
-            ),
-            top: Space.x4,
-          ),
-        section(_Activity(dash: d)),
-        section(
-          d.dayClosed ? _ClosedBanner(dash: d) : _CloseDayButton(dash: d),
-          top: Space.x6,
-        ),
-      ],
+          const SliverPadding(padding: Insets.screen, sliver: SliverToBoxAdapter(child: TourHint())),
+          section(_Hero(dash: d), top: Space.x6),
+          section(_FigCorner(dash: d), top: Space.x8),
+          section(TourAnchor(target: TourTarget.todayMicros, child: JarShelfPreview(dash: d))),
+          if (showQuests) section(TourAnchor(target: TourTarget.todayQuests, child: _Quests(dash: d))),
+          section(MealList(entries: d.summary.entries, day: d.today)),
+          section(_Steps(dash: d), top: Space.x6),
+          section(d.dayClosed ? _Closed(dash: d) : _CloseDay(dash: d)),
+          const SliverToBoxAdapter(child: Gap.v40),
+        ],
+      ),
     );
+  }
+}
+
+class _BarDelegate extends SliverPersistentHeaderDelegate {
+  _BarDelegate({required this.top, required this.color, required this.height, required this.child});
+  final double top;
+  final Color color;
+  final double height;
+  final Widget child;
+
+  @override
+  double get minExtent => top + height;
+  @override
+  double get maxExtent => top + height;
+  @override
+  Widget build(BuildContext context, double shrinkOffset, bool overlapsContent) =>
+      ColoredBox(color: color, child: Padding(padding: Insets.fromLTRB(Space.screen, top, Space.x2, 0), child: child));
+  @override
+  bool shouldRebuild(covariant _BarDelegate old) => true;
+}
+
+class _TopBar extends ConsumerWidget {
+  const _TopBar({required this.dash});
+  final Dashboard dash;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final c = context.fc;
+    return Row(children: [
+      Expanded(
+        child: Semantics(header: true, child: Text(Fmt.weekdayDate(dash.today), style: FcType.title2.tint(c.textPrimary), maxLines: 1, overflow: TextOverflow.ellipsis)),
+      ),
+      FcIconButton(
+        icon: FcIcons.scale,
+        label: dash.weighedInToday ? 'Weighed in today. Weigh in again' : 'Weigh in',
+        color: dash.weighedInToday ? c.win : c.textPrimary,
+        onPressed: () => unawaited(showWeightSheet(context, ref)),
+      ),
+      TourAnchor(target: TourTarget.todayDayMenu, child: _DayMenu(dash: dash)),
+      FcIconButton(icon: FcIcons.settings, label: 'Settings', onPressed: () => unawaited(openSettings(context))),
+    ]);
   }
 }
 
@@ -166,122 +140,76 @@ class _DayMenu extends ConsumerWidget {
   final Dashboard dash;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final c = context.fc;
-    return PopupMenuButton<String>(
-      tooltip: 'Day options',
-      icon: Icon(FcIcons.more, color: c.textPrimary),
-      onSelected: (v) async {
-        final days = ref.read(dayServiceProvider);
-        if (v == 'rest') {
-          final ok = await days.setRestDay(dash.today, !dash.restDay);
-          if (!ok && context.mounted) {
-            showToast(context, 'You’ve used all 3 rest days this month.');
+  Widget build(BuildContext context, WidgetRef ref) => PopupMenuButton<String>(
+        tooltip: 'Day options',
+        icon: Icon(FcIcons.more, color: context.fc.textPrimary),
+        onSelected: (v) async {
+          final days = ref.read(dayServiceProvider);
+          final app = ref.read(appActionsProvider);
+          final toast = Toaster.of(context);
+          switch (v) {
+            case 'quick':
+              return showQuickAddSheet(context, ref, day: dash.today);
+            case 'rest':
+              if (!await days.setRestDay(dash.today, !dash.restDay)) toast.show('You’ve used all 3 rest days this month.');
+            case 'reopen':
+              await days.reopenDay(dash.today);
           }
-        } else if (v == 'reopen') {
-          await days.reopenDay(dash.today);
-        } else if (v == 'quick') {
-          if (context.mounted) {
-            unawaited(showQuickAddSheet(context, ref, day: dash.today));
-          }
-          return;
-        }
-        ref.read(appActionsProvider).changed();
-      },
-      itemBuilder: (_) => [
-        const PopupMenuItem(value: 'quick', child: Text('Quick add calories')),
-        PopupMenuItem(
-          value: 'rest',
-          child: Text(
-            dash.restDay ? 'Undo rest / sick day' : 'Mark rest / sick day',
-          ),
-        ),
-        if (dash.dayClosed)
-          const PopupMenuItem(value: 'reopen', child: Text('Reopen day')),
-      ],
-    );
-  }
+          app.changed();
+        },
+        itemBuilder: (_) => [
+          const PopupMenuItem(value: 'quick', child: Text('Quick calories')),
+          PopupMenuItem(value: 'rest', child: Text(dash.restDay ? 'Not a rest day after all' : 'Rest or sick day')),
+          if (dash.dayClosed) const PopupMenuItem(value: 'reopen', child: Text('Reopen today')),
+        ],
+      );
 }
 
-/// This week; tapping a past day opens Log for that day.
-class _WeekStrip extends ConsumerWidget {
-  const _WeekStrip({required this.dash});
+/// This week as seven small plates, each stamped with its result.
+class _Week extends StatelessWidget {
+  const _Week({required this.dash});
   final Dashboard dash;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final c = context.fc;
-    final today = dash.today;
-    final monday = addDays(today, -(today.weekday - 1));
-    final days = [for (var i = 0; i < 7; i++) addDays(monday, i)];
-    final closed = dash.dayClosed
-        ? MatchResult.values.asNameMap()[dash.status?.matchResult]
-        : null;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        DateStrip(
-          days: days,
-          selected: today,
-          today: today,
-          weekday: (d) => Fmt.weekday(d).substring(0, 1),
-          onSelect: (d) {
-            if (d.isAfter(today) || sameDay(d, today)) return;
-            ref
-                .read(logTargetProvider.notifier)
-                .set(LogTarget(d, MealSlot.lunch));
-            ref.read(tabProvider.notifier).go(AppTab.log);
-          },
-        ),
-        Gap.v16,
-        Wrap(
-          spacing: Space.x2,
-          runSpacing: Space.x2,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            TourAnchor(
-              target: TourTarget.todayMatch,
-              child: closed != null
-                  ? MatchBadge(closed)
-                  : MatchBadge(dash.projection.projected, live: true),
-            ),
-            if (dash.game.loggingStreak > 1)
-              FcTag(
-                '${dash.game.loggingStreak}-day streak',
-                icon: FcIcons.streak,
-                color: c.textSecondary,
-              ),
-            FcTag(
-              dash.game.rank.label,
-              icon: FcIcons.medal,
-              color: c.textSecondary,
-            ),
-          ],
-        ),
-      ],
-    );
-  }
-}
-
-class _Note extends StatelessWidget {
-  const _Note({required this.icon, required this.text});
-  final IconData icon;
-  final String text;
-  @override
   Widget build(BuildContext context) {
     final c = context.fc;
-    return FcCard(
-      color: c.surface2,
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(icon, size: Sizes.icon - 2, color: c.textSecondary),
-          Gap.h12,
+    final today = dash.today;
+    final monday = addDays(today, 1 - today.weekday);
+    return MediaQuery.withClampedTextScaling(
+      maxScaleFactor: 1.4,
+      child: Row(children: [
+        for (var i = 0; i < 7; i++)
           Expanded(
-            child: Text(text, style: FcType.subhead.tint(c.textPrimary)),
+            child: Builder(builder: (context) {
+              final day = addDays(monday, i);
+              final isToday = sameDay(day, today);
+              final future = day.isAfter(today);
+              final r = dash.results[dateKey(day)];
+              final ink = isToday ? c.textPrimary : c.textSecondary;
+              return Pressable(
+                onTap: future || isToday ? null : () => unawaited(openDay(context, day)),
+                semanticLabel: '${Fmt.day(day)}${r == null ? '' : ', ${r.label}'}${isToday ? ', today' : ''}',
+                child: SizedBox(
+                  height: Space.touch + Space.x4,
+                  child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                    Text(Fmt.weekday(day).substring(0, 1), style: FcType.footnote.semibold.tint(future ? c.textTertiary : ink)),
+                    Gap.v4,
+                    Container(
+                      width: Space.x6 + 2,
+                      height: Space.x6 + 2,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: r == null ? Colors.transparent : c.soft(MatchBadge.colorOf(c, r)),
+                        border: r == null ? Border.all(color: isToday ? c.textPrimary : c.border, width: isToday ? 2.5 : 1.5) : null,
+                      ),
+                      child: r == null ? null : Icon(MatchBadge.iconOf(r), size: Sizes.iconSmall - 1, color: MatchBadge.colorOf(c, r)),
+                    ),
+                  ]),
+                ),
+              );
+            }),
           ),
-        ],
-      ),
+      ]),
     );
   }
 }
@@ -298,107 +226,129 @@ class _Hero extends StatelessWidget {
     final eaten = d.summary.kcal;
     final left = target - eaten;
     final over = left < 0;
-    return Column(
-      children: [
-        Center(
-          child: TourAnchor(
-            target: TourTarget.todayRing,
-            child: MetricRing(
-              value: eaten,
-              target: target,
-              onTargetHit: Haptics.light,
-              semanticLabel:
-                  '${eaten.round()} of ${target.round()} calories eaten, ${left.round().abs()} ${over ? 'over' : 'left'}',
-              center: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  CountUp(
-                    left.abs(),
-                    style: FcType.display.tint(c.textPrimary),
-                  ),
-                  Text(
-                    over ? 'kcal over' : 'kcal left',
-                    style: FcType.subhead.tint(c.textSecondary),
-                  ),
-                  Gap.v4,
-                  Text(
-                    '${Fmt.number(eaten)} of ${Fmt.number(target)}',
-                    style: FcType.footnote.tabular.tint(c.textTertiary),
-                  ),
-                ],
-              ),
-            ),
+    final size = math.min(Sizes.plate, MediaQuery.sizeOf(context).width - Space.screen * 2);
+    return Column(children: [
+      TourAnchor(
+        target: TourTarget.todayRing,
+        child: Column(children: [
+          PlateView(
+            items: plateItems(d.summary.entries),
+            progress: target <= 0 ? 0 : eaten / target,
+            overBy: target <= 0 ? 0 : (eaten - target) / target,
+            size: size,
+            semanticLabel: 'Your plate today: ${d.summary.entries.isEmpty ? 'empty' : plural(d.summary.entries.length, 'food')}. ${eaten.round()} of ${target.round()} calories.',
           ),
-        ),
-        Gap.v8,
-        if (!d.dayClosed)
-          TourAnchor(
-            target: TourTarget.todayProjection,
-            child: Text(
-              d.projection.text,
-              textAlign: TextAlign.center,
-              style: FcType.footnote.tint(c.textSecondary),
-            ),
-          ),
-        if (d.activityAdjustment != 0)
-          Padding(
-            padding: Insets.only(t: Space.x1),
-            child: Text(
-              'Includes ${d.activityAdjustment > 0 ? '+' : ''}${d.activityAdjustment.round()} kcal activity adjustment',
-              style: FcType.caption.tint(c.textTertiary),
-            ),
-          ),
-        Gap.v24,
+          Gap.v16,
+          CountUp(left.abs(), style: FcType.hero.tint(c.textPrimary)),
+          Text(over ? 'kcal over your target' : 'kcal left today', style: FcType.headline.tint(c.textSecondary)),
+        ]),
+      ),
+      Gap.v8,
+      if (!d.dayClosed)
         TourAnchor(
-          target: TourTarget.todayMacros,
-          child: Builder(
-            builder: (context) {
-              final bars = [
-                MacroBar(
-                  label: 'Protein',
-                  value: d.summary.protein,
-                  target: d.targets.proteinG,
-                  color: c.protein,
-                ),
-                MacroBar(
-                  label: 'Carbs',
-                  value: d.summary.totals.get(NutrientKeys.carbs),
-                  target: d.targets.carbsG,
-                  color: c.carbs,
-                ),
-                MacroBar(
-                  label: 'Fat',
-                  value: d.summary.totals.get(NutrientKeys.fat),
-                  target: d.targets.fatG,
-                  color: c.fat,
-                ),
-              ];
-              // Large text: one macro per row so the numbers stay whole.
-              if (MediaQuery.textScalerOf(context).scale(1) > 1.3) {
-                return Column(
-                  children: [
-                    for (final b in bars)
-                      Padding(
-                        padding: Insets.only(b: Space.x3),
-                        child: b,
-                      ),
-                  ],
-                );
-              }
-              return Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  for (final (i, b) in bars.indexed) ...[
-                    if (i > 0) Gap.h16,
-                    Expanded(child: b),
-                  ],
-                ],
-              );
-            },
+          target: TourTarget.todayProjection,
+          child: TourAnchor(
+            target: TourTarget.todayMatch,
+            child: Text(d.projection.text, textAlign: TextAlign.center, style: FcType.subhead.tint(c.textSecondary)),
           ),
         ),
-      ],
-    );
+      if (d.activityAdjustment != 0)
+        Text('Includes ${d.activityAdjustment > 0 ? '+' : ''}${d.activityAdjustment.round()} kcal for activity', style: FcType.footnote.tint(c.textSecondary)),
+      Gap.v32,
+      TourAnchor(
+        target: TourTarget.todayMacros,
+        child: MacroTrio(items: [
+          (label: 'Protein', value: d.summary.protein, target: d.targets.proteinG, color: c.protein),
+          (label: 'Carbs', value: d.summary.totals.get(NutrientKeys.carbs), target: d.targets.carbsG, color: c.carbs),
+          (label: 'Fat', value: d.summary.totals.get(NutrientKeys.fat), target: d.targets.fatG, color: c.fat),
+        ]),
+      ),
+    ]);
+  }
+}
+
+/// Fig and the one thing worth doing now.
+class _FigCorner extends ConsumerStatefulWidget {
+  const _FigCorner({required this.dash});
+  final Dashboard dash;
+  @override
+  ConsumerState<_FigCorner> createState() => _FigCornerState();
+}
+
+class _FigCornerState extends ConsumerState<_FigCorner> {
+  FigLine? _tapped;
+
+  @override
+  void didUpdateWidget(_FigCorner old) {
+    super.didUpdateWidget(old);
+    if (old.dash.summary.entries.length != widget.dash.summary.entries.length) _tapped = null;
+  }
+
+  void _tap() {
+    final today = widget.dash.today;
+    final n = ref.read(uiPrefsProvider.notifier);
+    final l = n.line(FigSituation.tapped, today, fresh: true);
+    if (l == null) return;
+    n.remember(l, today);
+    setState(() => _tapped = l);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final d = widget.dash;
+    final prefs = ref.watch(uiPrefsProvider);
+    final next = NextUp.of(d);
+    Widget says(String text, {String? detail, FigMood mood = FigMood.idle, Widget? action, VoidCallback? onTap}) => FigSays(
+          text: _tapped?.text ?? text,
+          detail: _tapped == null ? detail : null,
+          mood: _tapped == null ? mood : FigMood.happy,
+          outfit: prefs.outfit,
+          showFig: prefs.companion,
+          action: action,
+          onTap: onTap,
+          onFigTap: _tap,
+        );
+    Widget button(String label, VoidCallback onTap, {IconData? icon}) =>
+        Align(alignment: Alignment.centerLeft, child: FcButton(label: label, icon: icon, size: FcButtonSize.small, expand: false, onPressed: onTap));
+
+    switch (next) {
+      case NextNote(:final text):
+        return says(text, mood: FigMood.happy);
+      case NextWalk(:final quest):
+        final end = quest.spec.windowEnd!;
+        final left = math.max(1, end.difference(d.now).inMinutes);
+        return says('Walking weather. $left min to go.', detail: 'Keep moving until ${Fmt.time(end)}. Apple Health ticks it off for you.', mood: FigMood.cheer);
+      case NextUsual(:final slot, :final meal):
+        final names = meal.entries.map((e) => e.name.split(',').first).take(3).join(', ');
+        return says('Your usual ${slot.label.toLowerCase()}?', detail: '$names · ${Fmt.kcal(meal.kcal)}', mood: FigMood.curious, action: button('Add it', () => unawaited(LogActions(ref, context).logUsual(meal, slot, d.today)), icon: FcIcons.add));
+      case NextAdvice(:final advice):
+        return says(advice.title, detail: advice.why, onTap: () => unawaited(showCoachSheet(context, d)));
+      case NextGap(:final gap):
+        final s = gap.suggestions.first;
+        final name = NutrientCatalog.byKey[gap.key]!.name;
+        return says(
+          '$name is running low.',
+          detail: '${s.grams.round()} g ${s.name.split(',').first.toLowerCase()} adds ${Fmt.nutrient(gap.key, s.amount)} for ${s.kcal.round()} kcal.',
+          mood: FigMood.curious,
+          action: TourAnchor(target: TourTarget.todayGapFix, child: button('Add ${s.grams.round()} g', () => unawaited(addSuggestion(context, ref, s, d.today)), icon: FcIcons.add)),
+        );
+      case NextChat(:final situation):
+        final notifier = ref.read(uiPrefsProvider.notifier);
+        final l = notifier.line(situation, d.today);
+        if (l == null && _tapped == null) {
+          return prefs.companion ? Align(alignment: Alignment.centerLeft, child: FigView(outfit: prefs.outfit, size: Sizes.fig, onTap: _tap)) : const SizedBox.shrink();
+        }
+        if (l != null) WidgetsBinding.instance.addPostFrameCallback((_) => notifier.remember(l, d.today));
+        return says(
+          l?.text ?? '',
+          mood: switch (situation) {
+            FigSituation.lateNight || FigSituation.restDay || FigSituation.dayClosed => FigMood.sleepy,
+            FigSituation.walkDone || FigSituation.streakGoing || FigSituation.jarFilled => FigMood.celebrate,
+            FigSituation.morningEmpty || FigSituation.middayEmpty || FigSituation.eveningEmpty => FigMood.curious,
+            _ => FigMood.happy,
+          },
+        );
+    }
   }
 }
 
@@ -408,336 +358,85 @@ class _Quests extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final done = dash.quests.where((q) => q.status.name == 'done').length;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        SectionHeader('Quests', trailing: '$done of ${dash.quests.length}'),
-        FcCard(
-          padding: Insets.hv(Space.x4, Space.x1),
-          child: Column(
-            children: [for (final q in dash.quests) QuestTile(quest: q)],
-          ),
-        ),
-      ],
-    );
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      SectionHeader('Quests', trailing: '$done of ${dash.quests.length}', padding: Insets.none),
+      for (final q in dash.quests) QuestTile(quest: q),
+    ]);
   }
 }
 
-class _ActionBar extends ConsumerWidget {
-  const _ActionBar({required this.dash});
+class _Steps extends StatelessWidget {
+  const _Steps({required this.dash});
   final Dashboard dash;
 
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final c = context.fc;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: c.bg,
-        border: Border(top: BorderSide(color: c.border)),
-      ),
-      child: Padding(
-        padding: Insets.fromLTRB(
-          Space.screen,
-          Space.x3,
-          Space.screen,
-          Space.x3,
-        ),
-        child: Builder(
-          builder: (context) {
-            final paste = TourAnchor(
-              target: TourTarget.todayPaste,
-              child: FcButton(
-                key: const Key('paste-capture'),
-                label: 'Paste capture',
-                icon: FcIcons.paste,
-                onPressed: () =>
-                    unawaited(PasteFlow.fromClipboard(context, ref)),
-              ),
-            );
-            final add = TourAnchor(
-              target: TourTarget.todayAddFood,
-              child: FcButton.secondary(
-                key: const Key('today-add-food'),
-                label: 'Add food',
-                onPressed: () {
-                  final now = ref.read(clockProvider)();
-                  ref
-                      .read(logTargetProvider.notifier)
-                      .set(LogTarget(dash.today, MealSlot.fromTime(now)));
-                  ref.read(tabProvider.notifier).go(AppTab.log);
-                },
-              ),
-            );
-            // Large text: stack the two actions so neither label truncates.
-            if (MediaQuery.textScalerOf(context).scale(1) > 1.3) {
-              return Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [paste, Gap.v8, add],
-              );
-            }
-            return Row(
-              children: [
-                Expanded(flex: 3, child: paste),
-                Gap.h12,
-                Expanded(flex: 2, child: add),
-              ],
-            );
-          },
-        ),
-      ),
-    );
-  }
-}
-
-class _Meal extends ConsumerWidget {
-  const _Meal({required this.slot, required this.entries, required this.day});
-  final MealSlot slot;
-  final List<LogEntry> entries;
-  final DateTime day;
-
-  static FoodOrigin? _origin(LogEntry e) {
-    if (e.external) return FoodOrigin.health;
-    if (e.captureConfidence != null) return FoodOrigin.ai;
-    if (e.recipeId != null) return FoodOrigin.recipe;
-    if (e.inline || e.foodId == null) return FoodOrigin.custom;
-    return null;
+  static String _workout(String raw) {
+    final s = raw.replaceAll('_', ' ').replaceAllMapped(RegExp('([a-z])([A-Z])'), (m) => '${m[1]} ${m[2]}').toLowerCase();
+    return s.isEmpty ? 'Workout' : s[0].toUpperCase() + s.substring(1);
   }
 
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final c = context.fc;
-    return MealSection(
-      title: slot.label,
-      onAdd: () {
-        ref.read(logTargetProvider.notifier).set(LogTarget(day, slot));
-        ref.read(tabProvider.notifier).go(AppTab.log);
-      },
-      menu: PopupMenuButton<String>(
-        tooltip: '${slot.label} options',
-        icon: Icon(FcIcons.more, color: c.textSecondary),
-        onSelected: (v) async {
-          if (v == 'copy') {
-            final n = await ref
-                .read(logRepoProvider)
-                .copyMeal(
-                  from: day,
-                  slot: slot,
-                  to: day.add(const Duration(days: 1)),
-                );
-            if (context.mounted) {
-              showToast(
-                context,
-                'Copied $n item(s) to tomorrow',
-                icon: FcIcons.copy,
-              );
-            }
-          } else if (v == 'template') {
-            await ref
-                .read(foodRepoProvider)
-                .saveTemplate(
-                  '${slot.label} · ${Fmt.shortDay(day)}',
-                  slot,
-                  entries,
-                );
-            if (context.mounted) {
-              showToast(
-                context,
-                'Saved as a meal template',
-                icon: FcIcons.template,
-              );
-            }
-          }
-          ref.read(appActionsProvider).changed();
-        },
-        itemBuilder: (_) => const [
-          PopupMenuItem(value: 'copy', child: Text('Copy to tomorrow')),
-          PopupMenuItem(value: 'template', child: Text('Save as template')),
-        ],
-      ),
-      entries: [
-        for (final e in entries)
-          MealEntryView(
-            id: e.id,
-            name: e.name,
-            meta: [
-              if (e.grams > 0) Fmt.grams(e.grams),
-              'P ${(e.nutrients[NutrientKeys.protein] ?? 0).round()} g',
-              if (e.external) 'Apple Health',
-            ].join(' · '),
-            kcal: e.kcal,
-            origin: _origin(e),
-            deletable: !e.external,
-            onTap: () => unawaited(showEditEntrySheet(context, ref, e)),
-            onDelete: () async {
-              final logs = ref.read(logRepoProvider);
-              final draft = LogDraft(
-                name: e.name,
-                slot: e.mealSlot,
-                eatenAt: e.eatenAt,
-                grams: e.grams,
-                nutrients: e.nutrients,
-                foodId: e.foodId,
-                recipeId: e.recipeId,
-                inline: e.inline,
-              );
-              await logs.delete(e.id);
-              ref.read(appActionsProvider).changed();
-              if (context.mounted) {
-                showToast(
-                  context,
-                  'Deleted ${e.name}',
-                  action: 'Undo',
-                  onAction: () async {
-                    await logs.add(draft);
-                    ref.read(appActionsProvider).changed();
-                  },
-                );
-              }
-            },
-          ),
-      ],
-    );
-  }
-}
-
-class _Activity extends StatelessWidget {
-  const _Activity({required this.dash});
-  final Dashboard dash;
   @override
   Widget build(BuildContext context) {
     final c = context.fc;
     final steps = dash.stepsToday;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        const SectionHeader('Activity'),
-        FcCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              if (steps == null)
-                Row(
-                  children: [
-                    Icon(
-                      FcIcons.steps,
-                      size: Sizes.icon,
-                      color: c.textTertiary,
-                    ),
-                    Gap.h12,
-                    Expanded(
-                      child: Text(
-                        'Connect Apple Health in Settings to track steps, sleep and workouts automatically.',
-                        style: FcType.subhead.tint(c.textSecondary),
-                      ),
-                    ),
-                  ],
-                )
-              else ...[
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Text(
-                      Fmt.number(steps),
-                      style: FcType.title2.tabular.tint(c.textPrimary),
-                    ),
-                    Gap.h4,
-                    Padding(
-                      padding: Insets.only(b: 2),
-                      child: Text(
-                        'of ${Fmt.number(dash.stepGoal)} steps',
-                        style: FcType.footnote.tint(c.textTertiary),
-                      ),
-                    ),
-                  ],
-                ),
-                Gap.v8,
-                FcProgressBar(value: steps / dash.stepGoal, color: c.fiber),
-              ],
-              for (final w in dash.workoutsToday) ...[
-                Gap.v12,
-                Row(
-                  children: [
-                    Icon(
-                      FcIcons.workout,
-                      size: Sizes.iconSmall + 2,
-                      color: c.textSecondary,
-                    ),
-                    Gap.h8,
-                    Expanded(
-                      child: Text(
-                        '${_workoutName(w.activityType)} · ${w.end.difference(w.start).inMinutes} min${w.kcal != null ? ' · ${w.kcal!.round()} kcal' : ''}',
-                        style: FcType.subhead.tint(c.textPrimary),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ],
-          ),
-        ),
+    if (steps == null && dash.workoutsToday.isEmpty) return const SizedBox.shrink();
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      if (steps != null) ...[
+        Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
+          CountUp(steps.toDouble(), style: FcType.title1.tint(c.textPrimary)),
+          Gap.h8,
+          Expanded(child: Text('of ${Fmt.number(dash.stepGoal)} steps', style: FcType.subhead.tint(c.textSecondary))),
+        ]),
+        Gap.v8,
+        FcProgressBar(value: steps / dash.stepGoal, color: c.fiber, height: Sizes.barThick),
       ],
-    );
-  }
-
-  static String _workoutName(String raw) {
-    final s = raw
-        .replaceAll('_', ' ')
-        .replaceAllMapped(RegExp('([a-z])([A-Z])'), (m) => '${m[1]} ${m[2]}')
-        .toLowerCase();
-    return s.isEmpty ? 'Workout' : s[0].toUpperCase() + s.substring(1);
+      for (final w in dash.workoutsToday) ...[
+        Gap.v12,
+        Row(children: [
+          Icon(FcIcons.workout, size: Sizes.icon, color: c.textSecondary),
+          Gap.h8,
+          Expanded(child: Text('${_workout(w.activityType)} · ${w.end.difference(w.start).inMinutes} min${w.kcal != null ? ' · ${w.kcal!.round()} kcal' : ''}', style: FcType.subhead.tint(c.textPrimary))),
+        ]),
+      ],
+    ]);
   }
 }
 
-class _CloseDayButton extends ConsumerWidget {
-  const _CloseDayButton({required this.dash});
+class _CloseDay extends ConsumerWidget {
+  const _CloseDay({required this.dash});
   final Dashboard dash;
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final c = context.fc;
-    return Column(
-      children: [
-        TourAnchor(
-          target: TourTarget.todayCloseDay,
-          child: FcButton.secondary(
-            key: const Key('close-day'),
-            label: 'Close day',
-            icon: FcIcons.quest,
-            onPressed: () => unawaited(closeDayAndReveal(context, ref, dash)),
-          ),
-        ),
+    final evening = dash.now.hour >= 18;
+    void close() => unawaited(closeDayAndReveal(context, ref, dash));
+    return TourAnchor(
+      target: TourTarget.todayCloseDay,
+      child: Column(children: [
+        const ClocheView(size: Sizes.fig + Space.x5),
+        Gap.v12,
+        if (evening)
+          FcButton(key: const Key('close-day'), label: 'Close the day', onPressed: close)
+        else
+          FcButton.secondary(key: const Key('close-day'), label: 'Close the day', onPressed: close),
         Gap.v8,
-        Text(
-          'Scores today and reveals your match result.',
-          style: FcType.footnote.tint(c.textTertiary),
-          textAlign: TextAlign.center,
-        ),
-      ],
+        Text('Done eating? Lift the lid on today’s result.', style: FcType.footnote.tint(c.textSecondary), textAlign: TextAlign.center),
+      ]),
     );
   }
 }
 
-class _ClosedBanner extends StatelessWidget {
-  const _ClosedBanner({required this.dash});
+class _Closed extends StatelessWidget {
+  const _Closed({required this.dash});
   final Dashboard dash;
   @override
   Widget build(BuildContext context) {
     final c = context.fc;
-    final r =
-        MatchResult.values.asNameMap()[dash.status?.matchResult] ??
-        MatchResult.pending;
-    return FcCard(
-      child: Row(
-        children: [
-          MatchBadge(r, large: true),
-          Gap.h12,
-          Expanded(
-            child: Text(
-              'Day closed${dash.status?.score != null ? ' · ${dash.status!.score!.round()} pts' : ''}. See you tomorrow.',
-              style: FcType.subhead.tint(c.textSecondary),
-            ),
-          ),
-        ],
-      ),
-    );
+    final r = MatchResult.values.asNameMap()[dash.status?.matchResult] ?? MatchResult.pending;
+    final score = dash.status?.score;
+    return Column(children: [
+      MatchBadge(r, large: true),
+      Gap.v8,
+      Text('Today is closed${score != null ? ' with ${score.round()} points' : ''}. See you tomorrow.', textAlign: TextAlign.center, style: FcType.subhead.tint(c.textSecondary)),
+    ]);
   }
 }

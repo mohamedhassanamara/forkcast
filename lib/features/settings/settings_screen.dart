@@ -4,9 +4,9 @@ import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:forkcast/app/appearance.dart';
 import 'package:forkcast/app/bootstrap.dart';
 import 'package:forkcast/app/providers.dart';
+import 'package:forkcast/app/ui_prefs.dart';
 import 'package:forkcast/core/design/design.dart';
 import 'package:forkcast/features/capture/capture_prompt_screen.dart';
 import 'package:forkcast/features/settings/about_screen.dart';
@@ -21,6 +21,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
+Future<void> openSettings(BuildContext context) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const SettingsScreen()));
+
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
 
@@ -34,9 +36,9 @@ class SettingsScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final c = context.fc;
     final dev = ref.watch(developerModeProvider);
-    final mode = ref.watch(appearanceProvider);
+    final prefs = ref.watch(uiPrefsProvider);
+    void change(UiPrefs Function(UiPrefs) f) => unawaited(ref.read(uiPrefsProvider.notifier).change(f));
     final health = ref.watch(profileProvider).value?.healthEnabled ?? false;
     final l = AppLocalizations.of(context);
     return LargeTitlePage(
@@ -46,11 +48,10 @@ class SettingsScreen extends ConsumerWidget {
           padding: Insets.screenList,
           sliver: SliverList.list(children: [
             FcGroup(header: 'You', children: [
-              FcRow(icon: FcIcons.person, iconColor: c.protein, title: 'Profile & goals', subtitle: 'Body, goal rate, protein, check-in day, units', onTap: () => _push(context, const ProfileScreen())),
-              FcRow(icon: FcIcons.bell, iconColor: c.warning, title: 'Reminders', subtitle: 'Adaptive, quiet hours respected', onTap: () => _push(context, const RemindersScreen())),
+              FcRow(icon: FcIcons.person, title: 'Profile & goals', subtitle: 'Body, goal rate, protein, check-in day, units', onTap: () => _push(context, const ProfileScreen())),
+              FcRow(icon: FcIcons.bell, title: 'Reminders', subtitle: 'Adaptive, quiet hours respected', onTap: () => _push(context, const RemindersScreen())),
               FcRow(
                 icon: FcIcons.health,
-                iconColor: c.loss,
                 title: 'Apple Health',
                 subtitle: 'Permissions, sync status, resync',
                 value: health ? 'On' : 'Off',
@@ -58,40 +59,30 @@ class SettingsScreen extends ConsumerWidget {
               ),
             ]),
             Gap.v24,
-            FcGroup(header: 'Appearance', children: [
+            FcGroup(header: 'Look and sound', children: [
               Padding(
                 padding: Insets.card,
-                child: Row(children: [
-                  Container(
-                    width: Space.x8,
-                    height: Space.x8,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(color: c.soft(c.textSecondary), borderRadius: Radii.chipR),
-                    child: Icon(FcIcons.appearance, size: Sizes.iconSmall + 2, color: c.textSecondary),
-                  ),
-                  Gap.h12,
-                  Expanded(
-                    child: FcSegmented<ThemeMode>(
-                      values: const [ThemeMode.system, ThemeMode.light, ThemeMode.dark],
-                      selected: mode,
-                      label: _modeLabel,
-                      onChanged: (m) => unawaited(ref.read(appearanceProvider.notifier).set(m)),
-                    ),
-                  ),
-                ]),
+                child: FcSegmented<ThemeMode>(
+                  values: const [ThemeMode.system, ThemeMode.light, ThemeMode.dark],
+                  selected: prefs.themeMode,
+                  label: _modeLabel,
+                  onChanged: (m) => change((p) => p.copyWith(themeMode: m)),
+                ),
               ),
+              _SwitchRow(icon: FcIcons.sound, title: 'Sounds', subtitle: 'Follows the Silent switch', value: prefs.sound, onChanged: (v) => change((p) => p.copyWith(sound: v))),
+              _SwitchRow(icon: FcIcons.heart, title: 'Fig', subtitle: 'Your kitchen companion', value: prefs.companion, onChanged: (v) => change((p) => p.copyWith(companion: v))),
             ]),
             Gap.v24,
-            FcGroup(header: 'Capture', children: [
-              FcRow(icon: FcIcons.ai, iconColor: c.ai, title: 'AI capture prompt', subtitle: 'Copy the prompt · 3-step guide · paste history', onTap: () => _push(context, const CapturePromptScreen())),
+            FcGroup(header: 'Logging', children: [
+              FcRow(icon: FcIcons.ai, title: 'Paste from Gemini', subtitle: 'The prompt, how it works, past pastes', onTap: () => _push(context, const CapturePromptScreen())),
             ]),
             Gap.v24,
             FcGroup(header: 'Data', footer: 'Backups are a single JSON file you keep. Nothing leaves this device unless you share it.', children: [
               TourAnchor(
                 target: TourTarget.settingsBackup,
-                child: FcRow(icon: FcIcons.share, iconColor: c.verified, title: 'Export backup', subtitle: 'Everything as one JSON file', onTap: () => unawaited(_export(context, ref))),
+                child: FcRow(icon: FcIcons.share, title: 'Export backup', subtitle: 'Everything as one JSON file', onTap: () => unawaited(_export(context, ref))),
               ),
-              FcRow(icon: FcIcons.download, iconColor: c.verified, title: 'Import backup', subtitle: 'Replaces all current data', onTap: () => unawaited(_import(context, ref))),
+              FcRow(icon: FcIcons.download, title: 'Import backup', subtitle: 'Replaces all current data', onTap: () => unawaited(_import(context, ref))),
               FcRow(icon: FcIcons.delete, title: 'Delete all data', subtitle: 'Removes everything on this device', destructive: true, chevron: false, onTap: () => unawaited(_deleteAll(context, ref))),
             ]),
             Gap.v24,
@@ -101,7 +92,6 @@ class SettingsScreen extends ConsumerWidget {
                 child: FcRow(
                   key: const Key('settings-take-tour'),
                   icon: FcIcons.book,
-                  iconColor: c.accent,
                   title: l.settingsTakeTour,
                   subtitle: l.settingsTakeTourSub,
                   onTap: () => _push(context, const TourHubScreen()),
@@ -161,6 +151,20 @@ class SettingsScreen extends ConsumerWidget {
     await ensureFoodDb(db, repo: ref.read(foodRepoProvider));
     ref.read(appActionsProvider).changed();
   }
+}
+
+class _SwitchRow extends StatelessWidget {
+  const _SwitchRow({required this.icon, required this.title, required this.subtitle, required this.value, required this.onChanged});
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final bool value;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) => MergeSemantics(
+        child: FcRow(icon: icon, title: title, subtitle: subtitle, chevron: false, trailing: Switch.adaptive(value: value, onChanged: onChanged), onTap: () => onChanged(!value)),
+      );
 }
 
 Future<bool> _confirm(BuildContext context, String title, String body, String action) async =>

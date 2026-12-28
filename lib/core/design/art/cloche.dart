@@ -122,3 +122,23 @@ class ClocheDome extends CustomPainter {
   @override
   bool shouldRepaint(ClocheDome old) => old.inner.t != inner.t || old.inner.c != inner.c;
 }
+
+/// The closed cloche, standing on the table.
+class ClocheView extends StatelessWidget {
+  const ClocheView({super.key, this.size = 110});
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final inner = ClochePainter(t: 0, c: context.fc, glow: null, still: true);
+    return ExcludeSemantics(
+      child: ClipRect(
+        child: Align(
+          alignment: Alignment.bottomCenter,
+          heightFactor: .78,
+          child: CustomPaint(size: Size.square(size), painter: inner, foregroundPainter: ClocheDome(inner)),
+        ),
+      ),
+    );
+  }
+}

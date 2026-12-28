@@ -38,6 +38,9 @@ abstract final class Motion {
   /// Toast on screen.
   static const toast = Duration(seconds: 3);
 
+  /// Longer when there is something to undo.
+  static const toastWithAction = Duration(seconds: 6);
+
   /// How long a guided-tour step looks for its target before showing a
   /// centred card instead.
   static const tourTargetWait = Duration(seconds: 2);

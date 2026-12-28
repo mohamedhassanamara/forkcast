@@ -24,6 +24,7 @@ class FoodHit {
     this.brand,
     this.uses = 0,
     this.group,
+    this.lastGrams,
   });
 
   final int id;
@@ -39,8 +40,12 @@ class FoodHit {
   /// Food group of verified foods, for the artwork.
   final String? group;
 
-  FoodHit withUses(int n) => FoodHit(
-      id: id, name: name, source: source, verified: verified, kcalPer100: kcalPer100, proteinPer100: proteinPer100, isRecipe: isRecipe, brand: brand, uses: n, group: group);
+  /// Amount logged last time, for one-tap adds.
+  final double? lastGrams;
+
+  FoodHit withUse(FoodUse u) => FoodHit(
+      lastGrams: u.lastGrams,
+      id: id, name: name, source: source, verified: verified, kcalPer100: kcalPer100, proteinPer100: proteinPer100, isRecipe: isRecipe, brand: brand, uses: u.count, group: group);
 }
 
 class _Indexed {
@@ -276,8 +281,9 @@ class FoodRepository {
     if (_uses != null && _usesAt == stamp) return _uses!;
     final from = dateKey(addDays(now, -90));
     final rows = await (db.selectOnly(db.logEntries)
-          ..addColumns([db.logEntries.foodId, db.logEntries.eatenAt, db.logEntries.date])
-          ..where(db.logEntries.foodId.isNotNull() & db.logEntries.date.isBiggerOrEqualValue(from)))
+          ..addColumns([db.logEntries.foodId, db.logEntries.eatenAt, db.logEntries.date, db.logEntries.grams])
+          ..where(db.logEntries.foodId.isNotNull() & db.logEntries.date.isBiggerOrEqualValue(from))
+          ..orderBy([OrderingTerm(expression: db.logEntries.eatenAt)]))
         .get();
     final minute = minuteOfDay(now);
     final out = <int, FoodUse>{};
@@ -287,7 +293,7 @@ class FoodRepository {
       final near = math.min(d, 1440 - d) <= 120;
       final since = daysBetween(fromDateKey(r.read(db.logEntries.date)!), now);
       final u = out[id] ?? const FoodUse();
-      out[id] = FoodUse(count: u.count + 1, nearNow: u.nearNow + (near ? 1 : 0), daysSince: math.min(u.daysSince ?? since, since));
+      out[id] = FoodUse(count: u.count + 1, nearNow: u.nearNow + (near ? 1 : 0), daysSince: math.min(u.daysSince ?? since, since), lastGrams: r.read(db.logEntries.grams));
     }
     _usesAt = stamp;
     return _uses = out;
@@ -312,7 +318,7 @@ class FoodRepository {
         final m = FoodSearch.match(q, f.words);
         if (m == null) continue;
         final u = uses[h.id] ?? const FoodUse();
-        scored.add((m + FoodSearch.habit(u) + (h.verified ? .8 : 0), h.withUses(u.count)));
+        scored.add((m + FoodSearch.habit(u) + (h.verified ? .8 : 0), h.withUse(u)));
       }
     }
     if (filter == FoodFilter.all || filter == FoodFilter.recipes) {
@@ -487,6 +493,14 @@ class FoodRepository {
     }
     return out;
   }
+
+  /// Exact undo of [deleteTemplate].
+  Future<void> restoreTemplate(MealTemplate t, List<MealTemplateItem> items) => db.transaction(() async {
+        await db.into(db.mealTemplates).insertOnConflictUpdate(t);
+        for (final i in items) {
+          await db.into(db.mealTemplateItems).insertOnConflictUpdate(i);
+        }
+      });
 
   Future<void> deleteTemplate(int id) => (db.delete(db.mealTemplates)..where((t) => t.id.equals(id))).go();
 }

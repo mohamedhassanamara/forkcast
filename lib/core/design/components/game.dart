@@ -430,7 +430,7 @@ class _QuestCardState extends State<QuestCard> with TickerProviderStateMixin {
                   Flexible(
                     child: Text(
                       widget.title,
-                      style: FcType.subhead.semibold.tint(muted ? c.textTertiary : c.textPrimary),
+                      style: FcType.headline.tint(muted ? c.textSecondary : c.textPrimary),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -438,8 +438,8 @@ class _QuestCardState extends State<QuestCard> with TickerProviderStateMixin {
                   if (widget.comeback) ...[Gap.h4, Icon(FcIcons.undo, size: Sizes.iconSmall - 3, color: c.textTertiary, semanticLabel: 'Comeback quest')],
                 ]),
                 if (meta.isNotEmpty) Text(meta, style: FcType.footnote.tabular.tint(s == QuestCardState.active && widget.window != null ? c.accent : c.textTertiary), maxLines: 1),
-                if (widget.subtitle case final sub? when !done)
-                  Text(sub, style: FcType.footnote.tint(c.textTertiary), maxLines: 2, overflow: TextOverflow.ellipsis),
+                if (widget.subtitle case final sub? when s == QuestCardState.active || s == QuestCardState.verifying)
+                  Text(sub, style: FcType.footnote.tint(c.textSecondary), maxLines: 2, overflow: TextOverflow.ellipsis),
               ]),
             ),
             Gap.h8,

@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forkcast/domain/entities/enums.dart';
 
-enum AppTab { today, log, progress, game, settings }
+enum AppTab { today, pantry, progress, game }
 
 class TabNotifier extends Notifier<AppTab> {
   @override
@@ -12,18 +12,9 @@ class TabNotifier extends Notifier<AppTab> {
 
 final tabProvider = NotifierProvider<TabNotifier, AppTab>(TabNotifier.new);
 
-/// Log screen context: which day and meal slot new entries go to.
+/// Which day and meal new entries go to.
 class LogTarget {
   const LogTarget(this.day, this.slot);
   final DateTime day;
   final MealSlot slot;
 }
-
-class LogTargetNotifier extends Notifier<LogTarget?> {
-  @override
-  LogTarget? build() => null;
-  // ignore: use_setters_to_change_properties
-  void set(LogTarget? t) => state = t;
-}
-
-final logTargetProvider = NotifierProvider<LogTargetNotifier, LogTarget?>(LogTargetNotifier.new);

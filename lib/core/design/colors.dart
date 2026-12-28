@@ -159,11 +159,14 @@ class ForkcastColors extends ThemeExtension<ForkcastColors> {
         shadow: shadow,
       );
 
-  /// Minerals: one cool family (teal → blue), generated from [protein].
-  Color mineral(int i, int n) => HSLColor.fromColor(protein).withHue((185 + 40 * (n <= 1 ? 0 : i / (n - 1))) % 360).toColor();
+  /// Jar colours are ingredients, the same in light and dark. The name and
+  /// share are always written next to a jar, so they carry no meaning alone.
+  ///
+  /// Minerals: cool, sea green to violet.
+  Color mineral(int i, int n) => HSLColor.fromAHSL(1, 168 + 88 * (n <= 1 ? 0 : i / (n - 1)), .62, .56).toColor();
 
-  /// Vitamins: one warm family (amber → ember), generated from [carbs].
-  Color vitamin(int i, int n) => HSLColor.fromColor(carbs).withHue((44 - 26 * (n <= 1 ? 0 : i / (n - 1))) % 360).toColor();
+  /// Vitamins: warm, leaf green through lemon and orange to berry.
+  Color vitamin(int i, int n) => HSLColor.fromAHSL(1, (104 - 124 * (n <= 1 ? 0 : i / (n - 1))) % 360, .74, .55).toColor();
 
   /// Heatmap: share of target → tint of the accent (unknown is a hatch, not a colour).
   Color heat(double ratio) {
