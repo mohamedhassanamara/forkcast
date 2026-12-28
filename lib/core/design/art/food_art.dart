@@ -49,7 +49,7 @@ enum FoodArt {
     final n = name.toLowerCase();
     for (final (art, words) in _words) {
       for (final w in words) {
-        if (n.contains(w)) return art;
+        if (_has(n, w)) return art;
       }
     }
     return switch (group) {
@@ -62,27 +62,51 @@ enum FoodArt {
     };
   }
 
+  /// Short words only count on their own, or “steak” is tea, “eggplant” an egg
+  /// and “goat” porridge. Longer ones may sit inside a word: “strawberries”.
+  static bool _has(String name, String word) {
+    if (word.length > 4 || word.contains(' ')) return name.contains(word);
+    for (var i = name.indexOf(word); i >= 0; i = name.indexOf(word, i + 1)) {
+      final rest = name.substring(i + word.length);
+      if ((i == 0 || !_letter.hasMatch(name[i - 1])) && _ends.hasMatch(rest)) return true;
+    }
+    return false;
+  }
+
+  static final _letter = RegExp('[a-zà-ÿ]');
+  static final _ends = RegExp('^(e?s)?(?![a-zà-ÿ])');
+
   static const _words = <(FoodArt, List<String>)>[
     // First: “tuna, canned in water” is no drink, “breast, stewed” no soup.
     (fish, ['tuna, ', 'sardines']),
+    (fish, ['anchov']),
+    (chocolate, ['milk chocolate']),
+    (yogurt, ['yogurt', 'yoghurt', 'skyr']),
+    (cheese, ['mozzarella', 'cream cheese']),
+    (melon, ['watermelon', 'butternut']),
+    (nuts, ['pumpkin seed', 'coconut, ', 'chestnut']),
+    (leaves, ['watercress', 'sprouts']),
+    (pasta, ['noodle']),
+    (porridge, ['oatmeal']),
+    (sausage, ['sausage']),
     (drumstick, ['chicken breast', 'chicken thigh']),
     (pizza, ['pizza']),
-    (burger, ['burger', 'sandwich', 'shawarma', 'kebab', 'wrap', 'panini', 'taco']),
+    (burger, ['burger', 'hot dog', 'sandwich', 'shawarma', 'kebab', 'wrap', 'panini', 'taco']),
     (iceCream, ['ice cream', 'sorbet', 'gelato']),
     (fries, ['fries', 'chips', 'pretzel', 'popcorn', 'crisps', 'frites']),
     (soup, ['soup', 'stew', 'chorba', 'shakshuka', 'curry', 'tagine', 'chili con', 'broth', 'lablabi', 'ragu', 'sauce']),
     (jar, ['peanut butter', 'almond butter', 'tahini', 'jam', 'honey', 'syrup', 'paste', 'harissa', 'ketchup', 'mustard', 'mayonnaise', 'pesto', 'hummus', 'halva', 'sugar', 'salt', 'cumin', 'paprika', 'cinnamon', 'turmeric', 'pepper, black', 'black pepper', 'caraway', 'coriander seed', 'oregano', 'powder', 'whey', 'vinegar']),
-    (milk, ['milk', 'kefir', 'lben', 'shake']),
+    (milk, ['milk', 'buttermilk', 'kefir', 'lben', 'shake']),
     (oil, [' oil', 'oil ', 'huile']),
     (coffee, ['coffee', 'espresso', 'tea', 'latte', 'cappuccino']),
     (beer, ['beer']),
     (juice, ['juice', 'cola', 'soda', 'drink', 'lemonade', 'water', 'wine', 'smoothie']),
     (chocolate, ['chocolate', 'brownie']),
     (cookie, ['cookie', 'biscuit', 'cracker', 'granola bar', 'protein bar', 'rice cake', 'doughnut', 'donut']),
-    (cake, ['cake', 'pastry', 'baklava', 'tart', 'muffin', 'pudding', 'makroudh']),
+    (cake, ['cake', 'cheesecake', 'cupcake', 'pastry', 'baklava', 'tart', 'muffin', 'pudding', 'makroudh']),
     (croissant, ['croissant']),
     (egg, ['egg', 'omelet', 'omelette', 'frittata']),
-    (fish, ['tuna', 'salmon', 'sardine', 'cod', 'sea bass', 'tilapia', 'mackerel', 'anchov', 'sea bream', 'trout', 'herring', 'fish', 'thon']),
+    (fish, ['tuna', 'salmon', 'sardine', 'cod', 'sea bass', 'tilapia', 'mackerel', 'anchov', 'sea bream', 'trout', 'herring', 'fish', 'swordfish', 'catfish', 'thon']),
     (shrimp, ['shrimp', 'prawn', 'squid', 'octopus', 'mussel', 'crab', 'calamari']),
     (drumstick, ['chicken', 'turkey', 'duck', 'poulet', 'wing']),
     (sausage, ['sausage', 'merguez', 'salami', 'bacon', 'ham', 'jerky', 'lunch meat']),
@@ -92,9 +116,10 @@ enum FoodArt {
     (tofu, ['tofu', 'tempeh']),
     (butter, ['butter', 'ghee', 'margarine']),
     (avocado, ['avocado', 'guacamole']),
-    (beans, ['lentil', 'chickpea', 'bean', 'peas', 'edamame', 'falafel']),
+    (beans, ['lentil', 'chickpea', 'bean', 'soybean', 'pea', 'peas', 'edamame', 'falafel']),
     (pasta, ['pasta', 'spaghetti', 'noodle', 'lasagna', 'macaroni', 'penne']),
-    (porridge, ['oat', 'granola', 'porridge', 'cereal', 'flakes', 'muesli', 'bran']),
+    (porridge, ['oat', 'oatmeal', 'granola', 'porridge', 'cereal', 'flakes', 'muesli', 'bran']),
+    (bread, ['tortilla']),
     (corn, ['corn', 'polenta']),
     (rice, ['rice', 'couscous', 'bulgur', 'quinoa', 'barley', 'millet', 'buckwheat', 'semolina', 'flour', 'risotto']),
     (bread, ['bread', 'baguette', 'pita', 'tortilla', 'bagel', 'toast', 'tabouna', 'pancake', 'crepe', 'mlawi']),
@@ -111,8 +136,8 @@ enum FoodArt {
     (onion, ['onion', 'garlic', 'leek', 'fennel']),
     (mushroom, ['mushroom']),
     (broccoli, ['broccoli', 'cauliflower']),
-    (nuts, ['almond', 'walnut', 'nut', 'pistachio', 'cashew', 'seed']),
-    (leaves, ['salad', 'spinach', 'lettuce', 'kale', 'arugula', 'chard', 'cabbage', 'parsley', 'mint', 'basil', 'greens', 'cress', 'seaweed', 'leaves', 'zucchini', 'cucumber', 'celery', 'asparagus', 'okra', 'artichoke', 'dill', 'choy', 'cilantro', 'sprouts']),
+    (nuts, ['almond', 'walnut', 'nut', 'peanut', 'hazelnut', 'pecan', 'macadamia', 'coconut', 'pistachio', 'cashew', 'seed']),
+    (leaves, ['salad', 'spinach', 'lettuce', 'kale', 'arugula', 'chard', 'cabbage', 'parsley', 'mint', 'peppermint', 'basil', 'greens', 'cress', 'seaweed', 'leaves', 'zucchini', 'cucumber', 'celery', 'asparagus', 'okra', 'artichoke', 'dill', 'choy', 'cilantro', 'sprouts']),
     (apple, ['apple', 'pear', 'peach', 'apricot', 'nectarine', 'quince', 'guava', 'mango', 'kiwi', 'pineapple']),
   ];
 
