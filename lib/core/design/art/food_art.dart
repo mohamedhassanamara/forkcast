@@ -10,6 +10,7 @@ abstract final class FoodInk {
   static const crumb = Color(0xFFF6D9A6);
   static const cream = Color(0xFFFFF3DD);
   static const creamShade = Color(0xFFE6CDA6);
+  static const bone = Color(0xFFEFD9B4);
   static const butter = Color(0xFFFFCB52);
   static const butterDark = Color(0xFFEFA92E);
   static const tomato = Color(0xFFF0523A);
@@ -62,6 +63,9 @@ enum FoodArt {
   }
 
   static const _words = <(FoodArt, List<String>)>[
+    // First: “tuna, canned in water” is no drink, “breast, stewed” no soup.
+    (fish, ['tuna, ', 'sardines']),
+    (drumstick, ['chicken breast', 'chicken thigh']),
     (pizza, ['pizza']),
     (burger, ['burger', 'sandwich', 'shawarma', 'kebab', 'wrap', 'panini', 'taco']),
     (iceCream, ['ice cream', 'sorbet', 'gelato']),
@@ -540,9 +544,9 @@ void paintFood(Canvas c, FoodArt art) {
         ..drawPath(Path()..moveTo(34, 58)..quadraticBezierTo(52, 48, 72, 56), _s(FoodInk.pink, 5));
     case FoodArt.drumstick:
       c
-        ..drawLine(const Offset(66, 68), const Offset(84, 86), _s(FoodInk.cream, 11))
-        ..drawCircle(const Offset(88, 82), 7, _f(FoodInk.cream))
-        ..drawCircle(const Offset(80, 90), 7, _f(FoodInk.cream));
+        ..drawLine(const Offset(66, 68), const Offset(84, 86), _s(FoodInk.bone, 11))
+        ..drawCircle(const Offset(88, 82), 7, _f(FoodInk.bone))
+        ..drawCircle(const Offset(80, 90), 7, _f(FoodInk.bone));
       final p = Path()
         ..moveTo(72, 70)
         ..cubicTo(62, 80, 40, 82, 24, 68)
@@ -646,8 +650,8 @@ void paintFood(Canvas c, FoodArt art) {
         ..drawPath(g, _f(FoodInk.glass))
         ..save()
         ..clipPath(g)
-        ..drawRect(const Rect.fromLTRB(0, 32, 100, 100), _f(FoodInk.white))
-        ..drawRect(const Rect.fromLTRB(60, 32, 100, 100), _f(FoodInk.creamShade.withValues(alpha: .6)))
+        ..drawRect(const Rect.fromLTRB(0, 32, 100, 100), _f(FoodInk.cream))
+        ..drawRect(const Rect.fromLTRB(60, 32, 100, 100), _f(FoodInk.creamShade))
         ..restore();
     case FoodArt.nuts:
       for (final (x, y, a) in const [(32.0, 60.0, -.5), (66.0, 62.0, .5), (50.0, 34.0, .1)]) {

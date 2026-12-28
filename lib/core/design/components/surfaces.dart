@@ -49,7 +49,7 @@ class _PressableState extends State<Pressable> {
       onLongPress: widget.onLongPress,
       child: child,
     );
-    return Semantics(button: true, label: widget.semanticLabel, child: child);
+    return Semantics(button: true, label: widget.semanticLabel, excludeSemantics: widget.semanticLabel != null, onTap: widget.semanticLabel == null ? null : widget.onTap, child: child);
   }
 }
 

@@ -112,7 +112,7 @@ class ForkcastColors extends ThemeExtension<ForkcastColors> {
     accent: Color(0xFFC23F17),
     onAccent: Color(0xFFFFFFFF),
     protein: Color(0xFF3F5BD0),
-    carbs: Color(0xFF875E00),
+    carbs: Color(0xFFA05A00),
     fat: Color(0xFF8647C4),
     fiber: Color(0xFF3B7522),
     win: Color(0xFF3B7522),

@@ -14,7 +14,7 @@ abstract final class FcType {
   /// SF Pro Rounded, part of iOS: numbers, titles and buttons.
   static const roundedFamily = '.AppleSystemUIFontRounded';
 
-  static const hero = TextStyle(fontFamily: roundedFamily, fontSize: 68, height: 1, fontWeight: FontWeight.w800, letterSpacing: -2, fontFeatures: _tab);
+  static const hero = TextStyle(fontFamily: roundedFamily, fontSize: 68, height: 1.14, fontWeight: FontWeight.w800, letterSpacing: -2, fontFeatures: _tab);
   static const display = TextStyle(fontFamily: roundedFamily, fontSize: 48, height: 52 / 48, fontWeight: FontWeight.w800, letterSpacing: -1.2, fontFeatures: _tab);
   static const displaySmall = TextStyle(fontFamily: roundedFamily, fontSize: 36, height: 42 / 36, fontWeight: FontWeight.w800, letterSpacing: -0.8, fontFeatures: _tab);
   static const title1 = TextStyle(fontFamily: roundedFamily, fontSize: 28, height: 34 / 28, fontWeight: FontWeight.w800, letterSpacing: -0.5);

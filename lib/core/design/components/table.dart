@@ -388,13 +388,16 @@ class FcIconTap extends StatelessWidget {
 
 /// Three thin bars with big numbers: protein, carbs, fat at a glance.
 class MacroTrio extends StatelessWidget {
-  const MacroTrio({required this.items, super.key});
+  const MacroTrio({required this.items, super.key, this.plan = false});
+
+  /// Shows the targets themselves instead of what is left.
+  final bool plan;
   final List<({String label, double value, double target, Color color})> items;
 
   @override
   Widget build(BuildContext context) {
     final large = MediaQuery.textScalerOf(context).scale(1) > 1.3;
-    final tiles = [for (final i in items) _Macro(i)];
+    final tiles = [for (final i in items) _Macro(i, plan: plan)];
     if (large) return Column(children: [for (final t in tiles) Padding(padding: Insets.only(b: Space.x4), child: t)]);
     return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
       for (final (i, t) in tiles.indexed) ...[if (i > 0) Gap.h20, Expanded(child: t)],
@@ -403,17 +406,18 @@ class MacroTrio extends StatelessWidget {
 }
 
 class _Macro extends StatelessWidget {
-  const _Macro(this.m);
+  const _Macro(this.m, {this.plan = false});
+  final bool plan;
   final ({String label, double value, double target, Color color}) m;
 
   @override
   Widget build(BuildContext context) {
     final c = context.fc;
     final left = (m.target - m.value).round();
-    final r = m.target <= 0 ? 0.0 : m.value / m.target;
-    final done = r >= 1;
+    final r = plan ? 1.0 : (m.target <= 0 ? 0.0 : m.value / m.target);
+    final done = r >= 1 && !plan;
     return Semantics(
-      label: '${m.label} ${m.value.round()} of ${m.target.round()} grams${done ? ', reached' : ''}',
+      label: plan ? '${m.label} ${m.target.round()} grams a day' : '${m.label} ${m.value.round()} of ${m.target.round()} grams${done ? ', reached' : ''}',
       excludeSemantics: true,
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         TweenAnimationBuilder<double>(
@@ -428,7 +432,7 @@ class _Macro extends StatelessWidget {
           Text(' g', style: FcType.footnote.tint(c.textSecondary)),
           if (done) ...[Gap.h4, Icon(FcIcons.check, size: Sizes.iconSmall, color: m.color)],
         ]),
-        Text(done ? m.label : '${m.label} left', style: FcType.footnote.tint(c.textSecondary), maxLines: 1, overflow: TextOverflow.ellipsis),
+        Text(done || plan ? m.label : '${m.label} left', style: FcType.footnote.tint(c.textSecondary), maxLines: 1, overflow: TextOverflow.ellipsis),
       ]),
     );
   }

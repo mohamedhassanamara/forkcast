@@ -325,12 +325,17 @@ class _FigPainter extends CustomPainter {
       case FigOutfit.none:
         break;
       case FigOutfit.toque:
+        // A rim in shade keeps the white hat visible on a light page.
         c
-          ..drawCircle(const Offset(-10, -90), 11, _f(FoodInk.creamShade))
-          ..drawCircle(const Offset(11, -90), 11, _f(FoodInk.creamShade))
-          ..drawCircle(const Offset(0, -95), 13, _f(FoodInk.white))
-          ..drawRRect(RRect.fromLTRBR(-14, -88, 14, -71, const Radius.circular(4)), _f(FoodInk.white))
-          ..drawLine(const Offset(-12, -73), const Offset(12, -73), _st(FoodInk.creamShade, 3));
+          ..drawCircle(const Offset(0, -95), 14.5, _f(FoodInk.creamShade))
+          ..drawCircle(const Offset(-10, -90), 12.5, _f(FoodInk.creamShade))
+          ..drawCircle(const Offset(11, -90), 12.5, _f(FoodInk.creamShade))
+          ..drawRRect(RRect.fromLTRBR(-15.5, -88, 15.5, -70, const Radius.circular(5)), _f(FoodInk.creamShade))
+          ..drawCircle(const Offset(0, -95), 12.5, _f(FoodInk.white))
+          ..drawCircle(const Offset(-10, -90), 10.5, _f(FoodInk.cream))
+          ..drawCircle(const Offset(11, -90), 10.5, _f(FoodInk.cream))
+          ..drawRRect(RRect.fromLTRBR(-13.5, -88, 13.5, -72, const Radius.circular(4)), _f(FoodInk.white))
+          ..drawLine(const Offset(-12, -74), const Offset(12, -74), _st(FoodInk.creamShade, 3));
       case FigOutfit.scarf:
         c
           ..drawPath(Path()..moveTo(-33, -30)..quadraticBezierTo(0, -20, 33, -30), _st(FoodInk.tomato, 9))

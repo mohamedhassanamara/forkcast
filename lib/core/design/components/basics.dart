@@ -125,64 +125,6 @@ class WarningChip extends StatelessWidget {
   }
 }
 
-/// How sure the AI was: a small segmented meter plus a percentage.
-class ConfidenceBadge extends StatelessWidget {
-  const ConfidenceBadge(this.confidence, {super.key});
-  final double confidence;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.fc;
-    final pct = (confidence * 100).round();
-    final level = confidence >= 0.75 ? 3 : confidence >= 0.5 ? 2 : 1;
-    final color = level == 1 ? c.warning : c.ai;
-    return Semantics(
-      label: 'AI confidence $pct percent',
-      excludeSemantics: true,
-      child: Row(mainAxisSize: MainAxisSize.min, children: [
-        for (var i = 1; i <= 3; i++)
-          Container(
-            width: Space.x1,
-            height: Space.x1 + 2.0 * i,
-            margin: Insets.only(r: 2),
-            decoration: BoxDecoration(color: i <= level ? color : c.border, borderRadius: Radii.pillR),
-          ),
-        Gap.h4,
-        Text('$pct%', style: FcType.caption.semibold.tabular.tint(color)),
-      ]),
-    );
-  }
-}
-
-/// Number + quiet label (+ optional sub line).
-class StatTile extends StatelessWidget {
-  const StatTile({required this.label, required this.value, super.key, this.sub, this.color, this.icon, this.large = false});
-  final String label;
-  final String value;
-  final String? sub;
-  final Color? color;
-  final IconData? icon;
-  final bool large;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.fc;
-    return Semantics(
-      label: '$label: $value${sub != null ? ', $sub' : ''}',
-      excludeSemantics: true,
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-        Row(mainAxisSize: MainAxisSize.min, children: [
-          if (icon != null) ...[Icon(icon, size: Sizes.iconSmall - 2, color: color ?? c.textSecondary), const SizedBox(width: Space.x1)],
-          Flexible(child: Text(label, style: FcType.footnote.tint(c.textSecondary), maxLines: 1, overflow: TextOverflow.ellipsis)),
-        ]),
-        Gap.v4,
-        Text(value, style: (large ? FcType.title1 : FcType.title2).tabular.tint(color ?? c.textPrimary), maxLines: 2, overflow: TextOverflow.ellipsis),
-        if (sub != null) ...[const SizedBox(height: 2), Text(sub!, style: FcType.footnote.tint(c.textTertiary), maxLines: 2, overflow: TextOverflow.ellipsis)],
-      ]),
-    );
-  }
-}
-
 /// iOS-style segmented control.
 class FcSegmented<T> extends StatelessWidget {
   const FcSegmented({required this.values, required this.selected, required this.label, required this.onChanged, super.key});
@@ -397,74 +339,6 @@ class _SkeletonState extends State<Skeleton> with SingleTickerProviderStateMixin
       ),
     );
   }
-}
-
-/// A nutrient's share of target as a tiny ring with a label.
-/// A dotted outline marks partly-unknown data (some items didn't report it).
-class NutrientChip extends StatelessWidget {
-  const NutrientChip({required this.label, required this.ratio, required this.color, super.key, this.completeness = 1, this.size = Space.x10 + Space.x1});
-  final String label;
-  final double ratio;
-  final double completeness;
-  final Color color;
-  final double size;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.fc;
-    final pct = (ratio * 100).round();
-    final partial = completeness < 0.999;
-    return Semantics(
-      label: '$label $pct percent of target${partial ? ', partly unknown' : ''}',
-      excludeSemantics: true,
-      child: SizedBox(
-        width: size + Space.x3,
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          SizedBox.square(
-            dimension: size,
-            child: CustomPaint(
-              painter: _MiniRing(ratio.clamp(0, 1), color, c.track, partial ? c.textTertiary : null),
-              child: Center(child: Text('$pct', style: FcType.caption.semibold.tabular.tint(c.textPrimary))),
-            ),
-          ),
-          Gap.v4,
-          Text(label, style: FcType.caption.tint(c.textSecondary), maxLines: 1, overflow: TextOverflow.ellipsis),
-        ]),
-      ),
-    );
-  }
-}
-
-class _MiniRing extends CustomPainter {
-  _MiniRing(this.v, this.color, this.track, this.dotted);
-  final double v;
-  final Color color;
-  final Color track;
-  final Color? dotted;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    const stroke = 4.0;
-    final rect = (Offset.zero & size).deflate(stroke / 2 + 2);
-    final p = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = stroke
-      ..strokeCap = StrokeCap.round;
-    canvas.drawArc(rect, 0, 6.2832, false, p..color = track);
-    if (v > 0) canvas.drawArc(rect, -1.5708, 6.2832 * v, false, p..color = color);
-    if (dotted != null) {
-      final outer = (Offset.zero & size).deflate(0.75);
-      final dp = Paint()..color = dotted!;
-      const n = 24;
-      for (var i = 0; i < n; i++) {
-        final a = i * 6.2832 / n;
-        canvas.drawCircle(outer.center + Offset.fromDirection(a, outer.width / 2), 0.9, dp);
-      }
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant _MiniRing old) => old.v != v || old.color != color || old.dotted != dotted;
 }
 
 /// Shows toasts after the widget that started an action is gone (a closed

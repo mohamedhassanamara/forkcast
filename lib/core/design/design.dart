@@ -22,6 +22,7 @@ export 'components/sheet.dart';
 export 'components/surfaces.dart';
 export 'components/table.dart';
 export 'components/tour.dart';
+export 'components/wheels.dart';
 export 'icons.dart';
 export 'motion.dart';
 export 'sound.dart';
