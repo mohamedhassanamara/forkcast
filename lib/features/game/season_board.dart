@@ -124,7 +124,7 @@ class _Stone extends StatelessWidget {
         scale: .9,
         semanticLabel: 'Day $number${isToday ? ', today' : ''}: ${r?.label ?? (future ? 'still ahead' : 'no result')}',
         child: CustomPaint(
-          painter: _StonePainter(face, future ? c.surface2 : Color.alphaBlend(Colors.black.withValues(alpha: .22), face), future),
+          painter: _StonePainter(face, future ? c.surface2 : Color.lerp(face, c.shadow.withValues(alpha: 1), .22)!, future),
           child: SizedBox.square(
             dimension: size,
             child: Center(

@@ -138,7 +138,7 @@ class _CaptureReviewScreenState extends ConsumerState<CaptureReviewScreen> {
                   ),
                 ),
                 Gap.v12,
-                CountUp(totals.get(NutrientKeys.energy), textAlign: TextAlign.center, duration: Motion.slow, style: FcType.hero.tint(c.textPrimary)),
+                Center(child: CountUp(totals.get(NutrientKeys.energy), duration: Motion.slow, style: FcType.hero.tint(c.textPrimary))),
                 Text(
                   'kcal · ${totals.get(NutrientKeys.protein).round()} g protein · ${totals.get(NutrientKeys.carbs).round()} g carbs · ${totals.get(NutrientKeys.fat).round()} g fat',
                   textAlign: TextAlign.center,
@@ -188,7 +188,7 @@ class _CaptureReviewScreenState extends ConsumerState<CaptureReviewScreen> {
                             Text('So you can find them by name next time.', style: FcType.footnote.tint(c.textSecondary)),
                           ]),
                         ),
-                        Switch.adaptive(
+                        Switch(
                           value: fresh.every((i) => i.saveAsFood),
                           onChanged: (v) => setState(() {
                             for (final i in fresh) {
@@ -355,7 +355,7 @@ class _Swap extends StatelessWidget {
     String delta(String key, String unit) {
       final a = from[key];
       final b = to[key];
-      if (a == null || b == null) return '';
+      if (a == null || b == null || a.round() == b.round()) return '';
       return '${a.round()} → ${b.round()} $unit';
     }
 
@@ -372,7 +372,7 @@ class _Swap extends StatelessWidget {
               Text(item.useVerified ? (remembered ? 'Like last time: ${m.name}' : 'Using ${m.name}') : 'Verified: ${m.name}', style: FcType.subhead.tint(c.textPrimary), maxLines: 2, overflow: TextOverflow.ellipsis),
               if (!item.useVerified)
                 Text(
-                  [delta(NutrientKeys.energy, 'kcal'), delta(NutrientKeys.protein, 'g protein'), if (known > 0) '+$known known nutrients'].where((s) => s.isNotEmpty).join(' · '),
+                  [delta(NutrientKeys.energy, 'kcal'), delta(NutrientKeys.protein, 'g protein'), if (known > 0) '$known more nutrients known'].where((s) => s.isNotEmpty).join(' · '),
                   style: FcType.footnote.tabular.tint(c.textSecondary),
                 ),
             ]),

@@ -87,7 +87,7 @@ class _CustomFoodScreenState extends ConsumerState<CustomFoodScreen> {
     if (!mounted) return;
     Navigator.pop(context);
     if (kcal > 15 && (atwater - kcal).abs() / kcal > 0.2) {
-      showToast(context, 'Saved. Note: macros add up to ${atwater.round()} kcal per 100 g, not ${kcal.round()} — double-check the label.');
+      showToast(context, 'Saved. Protein, carbs and fat add up to ${atwater.round()} kcal per 100 g, not ${kcal.round()}. Worth a second look at the label.');
     } else {
       showToast(context, 'Saved $name');
     }
@@ -95,7 +95,7 @@ class _CustomFoodScreenState extends ConsumerState<CustomFoodScreen> {
 
   Future<void> _copyTemplate() async {
     await Clipboard.setData(ClipboardData(text: foodJsonTemplate));
-    if (mounted) showToast(context, 'Template copied. Fill it in, or give it to an AI with a photo of the label.');
+    if (mounted) showToast(context, 'Copied. Send it to Gemini with a photo of the label.');
   }
 
   Future<void> _pasteJson() async {
@@ -121,7 +121,7 @@ class _CustomFoodScreenState extends ConsumerState<CustomFoodScreen> {
       if (food.nutrients.keys.any((k) => !_main.contains(k))) _showMicros = true;
     });
     final n = food.nutrients.length;
-    showToast(context, food.warnings.isNotEmpty ? food.warnings.first : 'Filled $n nutrient${n == 1 ? '' : 's'} from JSON. Check the values, then save.');
+    showToast(context, food.warnings.isNotEmpty ? food.warnings.first : 'Filled $n nutrient${n == 1 ? '' : 's'} in. Check them, then save.');
   }
 
   Widget _field(String key) {
@@ -165,34 +165,32 @@ class _CustomFoodScreenState extends ConsumerState<CustomFoodScreen> {
   Widget build(BuildContext context) {
     final c = context.fc;
     return FcDetailPage(
-      title: widget.foodId == null ? 'Create food' : 'Edit food',
-      actions: [TextButton(onPressed: _save, child: Text('Save', style: FcType.headline.tint(c.accent)))],
+      title: widget.foodId == null ? 'New food' : 'Edit food',
+      bottomBar: StickyActionBar(child: FcButton(key: const Key('food-save'), label: 'Save food', onPressed: _save)),
       body: ListView(
         padding: Insets.screenList,
         children: [
-          Gap.v8,
           FcCard(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(children: [
-                Icon(FcIcons.code, size: Sizes.icon, color: c.textSecondary),
+                Icon(FcIcons.paste, size: Sizes.icon, color: c.textSecondary),
                 Gap.h8,
-                Text('Fill from JSON', style: FcType.headline.tint(c.textPrimary)),
+                Expanded(child: Text('Let an assistant read the label', style: FcType.headline.tint(c.textPrimary))),
               ]),
               Gap.v4,
               Text(
-                'Copy the template, fill it in yourself or give it to an AI with a photo of the label, then paste the result.',
-                style: FcType.footnote.tint(c.textSecondary),
+                'Copy the request, send it to Gemini with a photo of the label, then paste the answer here.',
+                style: FcType.subhead.tint(c.textSecondary),
               ),
               Gap.v12,
               Row(children: [
-                Expanded(child: FcButton.secondary(key: const Key('food-json-copy'), label: 'Copy template', onPressed: _copyTemplate)),
+                Expanded(child: FcButton.secondary(key: const Key('food-json-copy'), label: 'Copy request', onPressed: _copyTemplate)),
                 Gap.h8,
-                Expanded(child: FcButton.secondary(key: const Key('food-json-paste'), label: 'Paste JSON', onPressed: _pasteJson)),
+                Expanded(child: FcButton.secondary(key: const Key('food-json-paste'), label: 'Paste answer', onPressed: _pasteJson)),
               ]),
             ]),
           ),
           Gap.v24,
-          const SectionHeader('Details'),
           TextField(key: const Key('food-name'), controller: _name, decoration: const InputDecoration(labelText: 'Name')),
           Gap.v12,
           TextField(controller: _brand, decoration: const InputDecoration(labelText: 'Brand (optional)')),
@@ -209,13 +207,13 @@ class _CustomFoodScreenState extends ConsumerState<CustomFoodScreen> {
           _group([for (final k in _main) _field(k)], context),
           Padding(
             padding: Insets.fromLTRB(Space.x1, Space.x2, Space.x1, 0),
-            child: Text('Leave a field empty if the label doesn’t list it — empty means unknown, not zero.', style: FcType.footnote.tint(c.textTertiary)),
+            child: Text('Leave a field empty if the label doesn’t list it. Empty means unknown, not zero.', style: FcType.footnote.tint(c.textTertiary)),
           ),
           Gap.v16,
           Align(
             alignment: Alignment.centerLeft,
             child: FcButton.tertiary(
-              label: _showMicros ? 'Hide vitamins & minerals' : 'Add vitamins & minerals',
+              label: _showMicros ? 'Hide vitamins and minerals' : 'Add vitamins and minerals',
               icon: _showMicros ? FcIcons.remove : FcIcons.add,
               onPressed: () => setState(() => _showMicros = !_showMicros),
             ),

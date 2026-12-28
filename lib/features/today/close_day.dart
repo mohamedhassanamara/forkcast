@@ -161,18 +161,21 @@ class _ResultRevealState extends ConsumerState<ResultReveal> with SingleTickerPr
     final color = MatchBadge.colorOf(c, _result);
     final win = _result == MatchResult.win;
     final reduced = Motion.reduced(context);
-    final stage = math.min<double>(MediaQuery.sizeOf(context).width, 380);
+    final stage = math.min<double>(math.min(MediaQuery.sizeOf(context).width, 380), MediaQuery.sizeOf(context).height * .4);
     final score = st?.score ?? 0;
     final scored = _result != MatchResult.rest && _result != MatchResult.pending && _result != MatchResult.underFueled;
     return Scaffold(
       backgroundColor: c.bg,
       body: GestureDetector(
         behavior: HitTestBehavior.opaque,
+        excludeFromSemantics: true, // the Continue button is the only control
         onTap: _skip,
         child: SafeArea(
           child: Column(children: [
             Expanded(
-              child: SingleChildScrollView(
+              child: ClipRect(
+                clipper: const _BottomEdge(),
+                child: SingleChildScrollView(
                 clipBehavior: Clip.none,
                 padding: Insets.fromLTRB(Space.x6, Space.x4, Space.x6, Space.x6),
                 child: AnimatedBuilder(
@@ -222,7 +225,7 @@ class _ResultRevealState extends ConsumerState<ResultReveal> with SingleTickerPr
                           if (prefs.companion)
                             FigView(mood: win ? FigMood.celebrate : _result == MatchResult.draw ? FigMood.happy : FigMood.idle, outfit: prefs.outfit, size: Sizes.fig),
                           Expanded(
-                            child: Wrap(alignment: WrapAlignment.spaceEvenly, runSpacing: Space.x3, children: [
+                            child: Wrap(alignment: WrapAlignment.spaceEvenly, spacing: Space.x3, runSpacing: Space.x3, children: [
                               if (xp > 0) _Gain('+$xp', 'XP today'),
                               if (rank != 0) _Gain('${rank > 0 ? '+' : '−'}${rank.abs()}', 'rank'),
                               if (coins > 0) _Gain('+$coins', plural(coins, 'coin').split(' ').last),
@@ -251,6 +254,7 @@ class _ResultRevealState extends ConsumerState<ResultReveal> with SingleTickerPr
                   },
                 ),
               ),
+              ),
             ),
             Container(
               color: c.bg,
@@ -264,6 +268,16 @@ class _ResultRevealState extends ConsumerState<ResultReveal> with SingleTickerPr
   }
 }
 
+/// Lets the lid and confetti fly over the top, but keeps the list from
+/// showing under the button.
+class _BottomEdge extends CustomClipper<Rect> {
+  const _BottomEdge();
+  @override
+  Rect getClip(Size size) => Rect.fromLTRB(-size.width, -size.height, size.width * 2, size.height);
+  @override
+  bool shouldReclip(_BottomEdge old) => false;
+}
+
 class _Gain extends StatelessWidget {
   const _Gain(this.value, this.label);
   final String value;
@@ -273,7 +287,7 @@ class _Gain extends StatelessWidget {
     final c = context.fc;
     return MergeSemantics(
       child: Column(mainAxisSize: MainAxisSize.min, children: [
-        Text(value, style: FcType.title1.tabular.tint(c.textPrimary)),
+        Text(value, style: FcType.title2.tabular.tint(c.textPrimary)),
         Text(label, style: FcType.footnote.tint(c.textSecondary)),
       ]),
     );

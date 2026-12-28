@@ -107,7 +107,7 @@ class _BarDelegate extends SliverPersistentHeaderDelegate {
   double get maxExtent => top + height;
   @override
   Widget build(BuildContext context, double shrinkOffset, bool overlapsContent) =>
-      ColoredBox(color: color, child: Padding(padding: Insets.fromLTRB(Space.screen, top, Space.x2, 0), child: child));
+      ColoredBox(color: color, child: Padding(padding: Insets.fromLTRB(Space.screen, top, Space.x2, 0), child: SizedBox(height: height, child: child)));
   @override
   bool shouldRebuild(covariant _BarDelegate old) => true;
 }
@@ -121,7 +121,7 @@ class _TopBar extends ConsumerWidget {
     final c = context.fc;
     return Row(children: [
       Expanded(
-        child: Semantics(header: true, child: Text(Fmt.weekdayDate(dash.today), style: FcType.title2.tint(c.textPrimary), maxLines: 1, overflow: TextOverflow.ellipsis)),
+        child: Semantics(header: true, child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(Fmt.weekdayDate(dash.today), style: FcType.title2.tint(c.textPrimary), maxLines: 1))),
       ),
       FcIconButton(
         icon: FcIcons.scale,
@@ -332,7 +332,7 @@ class _FigCornerState extends ConsumerState<_FigCorner> {
           '$name is running low.',
           detail: '${s.grams.round()} g ${s.name.split(',').first.toLowerCase()} adds ${Fmt.nutrient(gap.key, s.amount)} for ${s.kcal.round()} kcal.',
           mood: FigMood.curious,
-          action: TourAnchor(target: TourTarget.todayGapFix, child: button('Add ${s.grams.round()} g', () => unawaited(addSuggestion(context, ref, s, d.today)), icon: FcIcons.add)),
+          action: button('Add ${s.grams.round()} g', () => unawaited(addSuggestion(context, ref, s, d.today)), icon: FcIcons.add),
         );
       case NextChat(:final situation):
         final notifier = ref.read(uiPrefsProvider.notifier);

@@ -173,7 +173,7 @@ class _RankHero extends StatelessWidget {
     return Column(children: [
       RankMedal(tier: r.tier.index, division: r.division, label: r.label, frame: frame, size: Space.x20 * 2.9, onTurn: () => Sounds.play(Sfx.tick, volume: .3)),
       Gap.v12,
-      Text(r.label, style: FcType.hero.tint(c.textPrimary), textAlign: TextAlign.center),
+      FittedBox(fit: BoxFit.scaleDown, child: Text(r.label, style: FcType.hero.tint(c.textPrimary), maxLines: 1)),
       Text(next == null ? 'The highest rank there is' : 'About ${plural(wins, 'win')} to ${next.label}', style: FcType.body.tint(c.textSecondary), textAlign: TextAlign.center),
       Gap.v16,
       Semantics(
@@ -230,13 +230,16 @@ class _Streak extends StatelessWidget {
               [if (next != null) '${next - g.loggingStreak} more to $next', 'best ${g.bestLoggingStreak}', if (g.winStreak > 1) '${g.winStreak} wins running'].join(' · '),
               style: FcType.subhead.tabular.tint(c.textSecondary),
             ),
-          ]),
-        ),
-        Semantics(
-          label: '${plural(g.shields, 'shield')}. Each one saves the streak if you miss a day',
-          excludeSemantics: true,
-          child: Row(children: [
-            for (var i = 0; i < GameEngine.maxShields; i++) Icon(FcIcons.shield, size: Sizes.iconLarge, color: i < g.shields ? c.accent : c.border),
+            Gap.v4,
+            Semantics(
+              label: '${plural(g.shields, 'shield')}. Each one saves the streak if you miss a day',
+              excludeSemantics: true,
+              child: Row(children: [
+                for (var i = 0; i < GameEngine.maxShields; i++) Icon(FcIcons.shield, size: Sizes.icon, color: i < g.shields ? c.accent : c.border),
+                Gap.h8,
+                Flexible(child: Text(g.shields == 0 ? 'No shield yet' : 'Saves a missed day', style: FcType.footnote.tint(c.textSecondary))),
+              ]),
+            ),
           ]),
         ),
       ]),

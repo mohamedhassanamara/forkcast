@@ -162,24 +162,25 @@ class PantryScreen extends ConsumerWidget {
         ('Unknown', 'most foods today didn’t list these, so they aren’t counted as zero', by(JarState.unknown)),
       ],
     ];
+    final shown = groups.where((g) => g.$3.isNotEmpty).toList();
     var order = 0;
     return LargeTitlePage(
       title: 'Pantry',
       showBack: false,
-      actions: [FcIconButton(icon: FcIcons.chart, label: 'All nutrients as numbers', onPressed: () => unawaited(showNutrientTable(context, d)))],
+      actions: [TourAnchor(target: TourTarget.pantryTable, child: FcIconButton(icon: FcIcons.chart, label: 'All nutrients as numbers', onPressed: () => unawaited(showNutrientTable(context, d))))],
       slivers: [
         SliverPadding(
           padding: Insets.fromLTRB(Space.screen, 0, Space.screen, 0),
           sliver: SliverToBoxAdapter(child: Text(lead, style: FcType.body.tint(c.textSecondary))),
         ),
-        for (final (title, sub, list) in groups)
-          if (list.isNotEmpty)
+        for (final (title, sub, list) in shown)
             SliverPadding(
               padding: Insets.fromLTRB(Space.screen, Space.x8, Space.screen, 0),
               sliver: SliverToBoxAdapter(
-                child: RiseIn(
-                  order: order++,
-                  child: _Shelf(title: title, sub: sub, jars: list),
+                child: TourAnchor(
+                  target: TourTarget.pantryShelf,
+                  enabled: title == shown.first.$1,
+                  child: RiseIn(order: order++, child: _Shelf(title: title, sub: sub, jars: list)),
                 ),
               ),
             ),

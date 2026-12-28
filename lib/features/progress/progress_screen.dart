@@ -119,7 +119,7 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
               TourAnchor(target: TourTarget.progressWeeklyReview, child: _ReviewTile(dash: dash)),
               const SizedBox(height: Space.x12),
               const SectionHeader('Jars over two weeks', padding: Insets.none),
-              Text('One square a day. The stronger the colour, the fuller the jar.', style: FcType.subhead.tint(c.textSecondary)),
+              Text('One square a day. The stronger the color, the fuller the jar.', style: FcType.subhead.tint(c.textSecondary)),
               Gap.v16,
               TourAnchor(target: TourTarget.progressHeatmap, child: _Heatmap(dash: dash, history: history)),
             ],

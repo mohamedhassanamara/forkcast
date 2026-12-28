@@ -140,6 +140,7 @@ class _MomentScreenState extends ConsumerState<MomentScreen> with SingleTickerPr
       backgroundColor: c.bg,
       body: GestureDetector(
         behavior: HitTestBehavior.opaque,
+        excludeFromSemantics: true,
         onTap: _tap,
         child: AnimatedBuilder(
           animation: _t,
