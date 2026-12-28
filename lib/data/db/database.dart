@@ -181,6 +181,12 @@ END''');
 
   /// Delete every user row (keeps the seeded nutrient catalog), children
   /// first so foreign keys hold. Verified foods are re-seeded by the caller.
+  /// The copies made before an upgrade. Part of "Delete all data".
+  static Future<void> deleteBackups([Directory? folder]) async {
+    final dir = folder ?? await backupFolder();
+    if (dir.existsSync()) await dir.delete(recursive: true);
+  }
+
   Future<void> wipe() async {
     await transaction(() async {
       for (final t in allTables.toList().reversed) {

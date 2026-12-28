@@ -90,4 +90,16 @@ void main() {
     expect(raw!.select("SELECT amount FROM food_nutrients WHERE food_id = 1 AND nutrient_key = 'carbs_g'").single['amount'], 10);
     expect(raw!.select("SELECT count(*) AS n FROM sqlite_master WHERE name = 'purchases'").single['n'], 0);
   });
+
+  test('"Delete all data" also removes the backups made before an upgrade', () async {
+    final docs = Directory.systemTemp.createTempSync('fc_docs');
+    addTearDown(() => docs.deleteSync(recursive: true));
+    final folder = Directory('${docs.path}/Backups')..createSync();
+    File('${folder.path}/forkcast-before-update-v1.json').writeAsStringSync('{}');
+    final other = File('${docs.path}/exported.json')..writeAsStringSync('{}');
+    await AppDatabase.deleteBackups(folder);
+    expect(folder.existsSync(), isFalse);
+    expect(other.existsSync(), isTrue);
+    await AppDatabase.deleteBackups(folder); // nothing there: no error
+  });
 }

@@ -271,7 +271,7 @@ class _Food extends ConsumerWidget {
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(it.name, style: FcType.headline.tint(c.textPrimary), maxLines: 2, overflow: TextOverflow.ellipsis),
                   Text(
-                    [if (missing) 'weight missing' else Fmt.grams(g), ?measure, if (slotShown) it.slot.label, if (!it.logIt) it.saveAsFood ? 'saved, not eaten' : 'left out'].join(' · '),
+                    [if (missing) 'weight missing' else Fmt.grams(g), if (measure != null && measure != Fmt.grams(g)) measure, if (slotShown) it.slot.label, if (!it.logIt && it.saveAsFood) 'saved, not eaten', if (!it.logIt && !it.saveAsFood) 'left out'].join(' · '),
                     style: FcType.footnote.tabular.tint(missing ? c.warning : c.textSecondary),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,

@@ -9,6 +9,7 @@ import 'package:forkcast/app/providers.dart';
 import 'package:forkcast/app/ui_prefs.dart';
 import 'package:forkcast/core/design/design.dart';
 import 'package:forkcast/core/format.dart';
+import 'package:forkcast/data/db/database.dart';
 import 'package:forkcast/features/capture/capture_prompt_screen.dart';
 import 'package:forkcast/features/settings/about_screen.dart';
 import 'package:forkcast/features/settings/developer_screen.dart';
@@ -143,11 +144,12 @@ class SettingsScreen extends ConsumerWidget {
   }
 
   Future<void> _deleteAll(BuildContext context, WidgetRef ref) async {
-    final ok = await _confirm(context, 'Delete all data?', 'Logs, weights, foods you created, recipes, game progress and settings will be removed from this device. Samples already written to Apple Health stay there. This cannot be undone.', 'Delete everything');
+    final ok = await _confirm(context, 'Delete all data?', 'Logs, weights, foods you created, recipes, game progress, settings and the app’s own backups will be removed from this device. Backups you exported stay where you saved them. Samples already written to Apple Health stay there. This cannot be undone.', 'Delete everything');
     if (!ok) return;
     await ref.read(notificationServiceProvider).cancelAll();
     final db = ref.read(dbProvider);
     await db.wipe();
+    await AppDatabase.deleteBackups().catchError((Object _) {});
     ref.read(foodRepoProvider).invalidate();
     await ensureFoodDb(db, repo: ref.read(foodRepoProvider));
     ref.read(appActionsProvider).changed();
