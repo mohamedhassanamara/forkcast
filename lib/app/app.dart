@@ -57,7 +57,7 @@ class _Fatal extends StatelessWidget {
         body: Center(
           child: Padding(
             padding: Insets.all(Space.x6),
-            child: EmptyState(art: EmptyArt.spark, title: 'Forkcast could not open your data', message: 'Nothing was deleted. Restart the app and try again; if it keeps happening, keep the app installed and make sure your iPhone has free space.\n\n$error'),
+            child: EmptyState(art: EmptyArt.fig, title: 'Forkcast could not open your data', message: 'Nothing was deleted. Restart the app and try again; if it keeps happening, keep the app installed and make sure your iPhone has free space.\n\n$error'),
           ),
         ),
       );

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:forkcast/app/first_run.dart';
 import 'package:forkcast/app/navigation.dart';
 import 'package:forkcast/app/providers.dart';
 import 'package:forkcast/core/design/design.dart';
@@ -43,8 +44,14 @@ class _HomeShellState extends ConsumerState<HomeShell> with WidgetsBindingObserv
     WidgetsBinding.instance.addPostFrameCallback((_) {
       unawaited(_onForeground());
       // After onboarding: offer the guided tour once (never inside the tour).
-      if (mounted) unawaited(TourOffer.maybeShow(context, ref));
+      if (mounted) unawaited(_welcome());
     });
+  }
+
+  Future<void> _welcome() async {
+    // One thing at a time: the tour offer waits for the next launch.
+    if (ref.read(firstRunProvider).active) return continueFirstRun(context, ref);
+    if (mounted) await TourOffer.maybeShow(context, ref);
   }
 
   @override
@@ -181,7 +188,7 @@ class _PastePill extends StatelessWidget {
             child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
               Icon(FcIcons.paste, size: Sizes.icon, color: ink),
               Gap.h8,
-              Flexible(child: Text(ready ? 'Paste what you copied' : 'Paste from Gemini', style: FcType.headline.tint(ink), maxLines: 1, overflow: TextOverflow.ellipsis)),
+              Flexible(child: FittedBox(fit: BoxFit.scaleDown, child: Text(ready ? 'Paste what you copied' : 'Paste from Gemini', style: FcType.headline.tint(ink), maxLines: 1))),
             ]),
           ),
         ),

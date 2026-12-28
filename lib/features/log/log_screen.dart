@@ -43,6 +43,7 @@ class _LogScreenState extends ConsumerState<LogScreen> {
   FoodFilter _filter = FoodFilter.all;
   List<FoodHit>? _hits;
   _Shelf? _shelf;
+  List<FoodHit> _starters = const [];
   int _turn = 0;
 
   @override
@@ -88,7 +89,13 @@ class _LogScreenState extends ConsumerState<LogScreen> {
       recipes: await foods.listRecipes(),
       logged: logged,
     );
-    if (mounted && t == _target) setState(() => _shelf = shelf);
+    final starters = shelf.now.isEmpty ? await foods.starters(t.slot) : const <FoodHit>[];
+    if (mounted && t == _target) {
+      setState(() {
+        _shelf = shelf;
+        _starters = starters;
+      });
+    }
   }
 
   void _retarget(LogTarget t) {
@@ -281,10 +288,13 @@ class _LogScreenState extends ConsumerState<LogScreen> {
                           FoodHitTile(hit: h, onTap: () => unawaited(_open(h)), onAdd: h.lastGrams == null ? null : () => unawaited(_addAgain(h))),
                       ]),
                     ),
-                  ] else
-                    const SliverToBoxAdapter(
-                      child: EmptyState(art: EmptyArt.plate, title: 'What’s on the plate?', message: 'Type a food above. Foods you eat often will wait for you here.', compact: true),
+                  ] else if (_starters.isNotEmpty) ...[
+                    _pad(SectionHeader('Common for ${_target.slot == MealSlot.snack ? 'a snack' : _target.slot.label.toLowerCase()}', padding: Insets.only(t: Space.x4))),
+                    SliverPadding(
+                      padding: Insets.screen,
+                      sliver: SliverList.list(children: [for (final h in _starters) FoodHitTile(hit: h, onTap: () => unawaited(_open(h)))]),
                     ),
+                  ],
                   if (shelf.meals.isNotEmpty)
                     _pad(TourAnchor(
                       target: TourTarget.logTemplates,
