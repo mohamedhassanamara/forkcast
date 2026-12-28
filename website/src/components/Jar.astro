@@ -1,0 +1,25 @@
+---
+/** One jar from the Pantry. `level` null means the foods do not say. */
+interface Props {
+  name: string;
+  level: number | null;
+  color: string;
+  index: number;
+}
+const { name, level, color, index } = Astro.props;
+const id = `jar-${index}`;
+const top = 96 - 66 * (level ?? 0);
+---
+
+<li class="jar" style={`--i:${index};--liquid:${color}`}>
+  <svg viewBox="0 0 80 104" aria-hidden="true">
+    <defs><clipPath id={id}><rect x="6" y="22" width="68" height="78" rx="15"></rect></clipPath></defs>
+    <rect class="jar__glass" x="6" y="22" width="68" height="78" rx="15"></rect>
+    {level !== null && <g clip-path={`url(#${id})`}><rect class="jar__liquid" x="6" y={top} width="68" height={104 - top}></rect></g>}
+    {level === null && <text class="jar__unknown" x="40" y="74" text-anchor="middle">?</text>}
+    <rect class="jar__lid" x="12" y="4" width="56" height="15" rx="5"></rect>
+    <rect class="jar__shine" x="15" y="34" width="6" height="42" rx="3"></rect>
+  </svg>
+  <span class="jar__name">{name}</span>
+  <span class="jar__level">{level === null ? 'unknown' : `${Math.round(level * 100)}%`}</span>
+</li>

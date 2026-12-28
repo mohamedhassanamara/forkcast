@@ -1,0 +1,28 @@
+---
+/**
+ * A short, silent recording of the app. Nothing downloads until it is near the
+ * screen. Plays by itself unless the visitor prefers reduced motion; the button
+ * always pauses it. Without JavaScript the browser's own controls are shown.
+ */
+import { getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import Phone from './Phone.astro';
+interface Props {
+  src: string;
+  poster: ImageMetadata;
+  label: string;
+  class?: string;
+}
+const { src, poster, label, class: cls } = Astro.props;
+const still = await getImage({ src: poster, width: 480, format: 'webp', quality: 70 });
+---
+
+<div class:list={['clip', cls]} data-clip>
+  <Phone>
+    <video src={src} poster={still.src} width="480" height="1044" muted loop playsinline preload="none" controls aria-label={label}></video>
+  </Phone>
+  <button class="clip__button" type="button" hidden aria-label={`Play: ${label}`}>
+    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path class="clip__play" d="M8 5v14l11-7z"></path><path class="clip__pause" d="M7 5h4v14H7zM13 5h4v14h-4z"></path></svg>
+    <span data-clip-text>Play</span>
+  </button>
+</div>

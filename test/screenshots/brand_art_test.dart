@@ -6,6 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:forkcast/core/design/design.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'shot_harness.dart' show loadShotFonts;
+
 /// Renders the brand images from the app's own painters: app icon, launch
 /// image, and the art the website uses.
 ///
@@ -60,6 +62,33 @@ void main() {
     await render(t, 'icon_dark', 1024, icon(const Color(0xFF2A1F21)));
     await render(t, 'icon_tinted', 1024, ColorFiltered(colorFilter: gray, child: icon(const Color(0xFF000000))));
     await render(t, 'launch', 540, const Padding(padding: EdgeInsets.only(top: 40), child: FigView(mood: FigMood.happy, size: 440)));
+  });
+
+  testWidgets('share image', skip: skip, (t) async {
+    await loadShotFonts();
+    await render(
+      t,
+      'og',
+      1200,
+      height: 630,
+      Container(
+        width: 1200,
+        height: 630,
+        color: const Color(0xFFFF7D52),
+        child: Stack(children: [
+          Positioned(left: 690, top: -15, child: SizedBox.square(dimension: 660, child: FittedBox(child: icon(const Color(0x00000000))))),
+          const Positioned(
+            left: 72,
+            top: 190,
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text('Forkcast', style: TextStyle(fontFamily: '.AppleSystemUIFontRounded', fontSize: 40, fontWeight: FontWeight.w700, color: Color(0xFF2A0E06), decoration: TextDecoration.none)),
+              SizedBox(height: 12),
+              Text('Eat well.\nSee it work.', style: TextStyle(fontFamily: '.AppleSystemUIFontRounded', fontSize: 104, height: 1.02, fontWeight: FontWeight.w800, letterSpacing: -2, color: Color(0xFF2A0E06), decoration: TextDecoration.none)),
+            ]),
+          ),
+        ]),
+      ),
+    );
   });
 
   testWidgets('art for the website', skip: skip, (t) async {

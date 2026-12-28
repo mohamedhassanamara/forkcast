@@ -1,0 +1,29 @@
+---
+/** A drawing from the app. Decorative unless given alt text. */
+import { Image } from 'astro:assets';
+import { drawing } from '../lib/screens';
+interface Props {
+  name: string;
+  size: number;
+  alt?: string;
+  eager?: boolean;
+  class?: string;
+  style?: string;
+}
+const { name, size, alt = '', eager = false, class: cls, style } = Astro.props;
+const src = drawing(name);
+const width = Math.min(src.width, size * 2);
+---
+
+<Image
+  src={src}
+  alt={alt}
+  width={width}
+  height={Math.round((width * src.height) / src.width)}
+  format="webp"
+  quality={85}
+  loading={eager ? 'eager' : 'lazy'}
+  decoding="async"
+  class={cls}
+  style={style}
+/>
