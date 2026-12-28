@@ -12,6 +12,7 @@ import 'package:forkcast/domain/entities/enums.dart';
 import 'package:forkcast/domain/nutrients/catalog.dart';
 import 'package:forkcast/domain/nutrients/nutrient_math.dart';
 import 'package:forkcast/features/game/celebrations.dart';
+import 'package:forkcast/features/pantry/pantry_screen.dart';
 import 'package:forkcast/features/today/close_day.dart';
 import 'package:forkcast/features/today/today_screen.dart';
 import 'package:material_ui/material_ui.dart';
@@ -69,6 +70,26 @@ void main() {
     expect(profile!.heightCm, 175);
     final weights = await tester.runAsync(() => app.db.select(app.db.weightEntries).get());
     expect(weights!.single.kg, 80);
+  });
+
+  testWidgets('a food that fills an empty jar is one tap from Today, at midday, and can be undone', (tester) async {
+    final app = await pumpForkcast(tester);
+    final container = ProviderScope.containerOf(tester.element(find.byType(TodayScreen)));
+    await tester.runAsync(() async {
+      for (var back = 1; back <= 4; back++) {
+        final day = dayOf(testNow).subtract(Duration(days: back));
+        await LogRepository(app.db).add(LogDraft(name: 'Rice bowl', slot: MealSlot.lunch, eatenAt: day.add(const Duration(hours: 12)), grams: 300, nutrients: const {NutrientKeys.energy: 750, NutrientKeys.vitaminC: 1}));
+      }
+    });
+    container.read(appActionsProvider).changed();
+    await settle(tester, rounds: 10);
+    expect(testNow.hour, lessThan(17));
+    final chip = find.descendant(of: find.byType(JarShelfPreview), matching: find.byType(FcChoiceChip)).first;
+    await tester.scrollUntilVisible(find.byType(JarShelfPreview), 200, scrollable: find.byType(Scrollable).first);
+    await tapAndSettle(tester, chip);
+    expect(await tester.runAsync(() => LogRepository(app.db).forDay(dayOf(testNow))), hasLength(1));
+    await tapAndSettle(tester, find.text('Undo'));
+    expect(await tester.runAsync(() => LogRepository(app.db).forDay(dayOf(testNow))), isEmpty);
   });
 
   testWidgets('paste → review → save logs the captured items', (tester) async {

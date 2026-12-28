@@ -100,7 +100,39 @@ class JarShelfPreview extends ConsumerWidget {
         for (final (i, j) in show.indexed)
           Expanded(child: TourAnchor(target: TourTarget.todayMicroChip, enabled: i == 0, child: JarTile(jar: j, onTap: () => unawaited(showJarSheet(context, j.nutrient.key))))),
       ]),
+      if (!dash.dayClosed && dash.gaps.isNotEmpty) ...[Gap.v12, _Fillers(dash: dash)],
     ]);
+  }
+}
+
+/// Foods that fill the two emptiest jars, logged with one tap at any hour.
+class _Fillers extends ConsumerWidget {
+  const _Fillers({required this.dash});
+  final Dashboard dash;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final seen = <int>{};
+    final picks = [
+      for (final g in dash.gaps.take(2))
+        for (final s in g.suggestions.take(3))
+          if (seen.add(s.foodId)) s,
+    ];
+    return SizedBox(
+      height: Space.touch * MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 1.8),
+      child: ListView(scrollDirection: Axis.horizontal, clipBehavior: Clip.none, children: [
+        for (final s in picks)
+          Padding(
+            padding: Insets.only(r: Space.x2),
+            child: FcChoiceChip(
+              label: 'Add ${s.grams.round()} g ${s.name.split(',').first.toLowerCase()}',
+              icon: FcIcons.add,
+              selected: false,
+              onTap: () => unawaited(addSuggestion(context, ref, s, dash.today)),
+            ),
+          ),
+      ]),
+    );
   }
 }
 
