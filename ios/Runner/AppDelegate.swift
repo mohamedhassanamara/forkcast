@@ -33,6 +33,7 @@ import UserNotifications
         .setMethodCallHandler { _, result in
           if #available(iOS 16.0, *) { result(true) } else { result(false) }
         }
+      SystemInbox.connect(paste.messenger())
       paste.register(PasteButtonFactory(messenger: paste.messenger()), withId: "forkcast/paste")
     }
   }

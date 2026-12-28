@@ -15,6 +15,7 @@ import 'package:forkcast/data/services/day_service.dart';
 import 'package:forkcast/data/services/engine_service.dart';
 import 'package:forkcast/data/services/health_sync_service.dart';
 import 'package:forkcast/data/services/notification_service.dart';
+import 'package:forkcast/data/services/system_bridge.dart';
 import 'package:forkcast/domain/nutrients/dri.dart';
 
 // ---- Environment (overridden in main / tests) ---------------------------------
@@ -71,10 +72,14 @@ final dataVersionProvider = NotifierProvider<DataVersion, int>(DataVersion.new);
 final profileProvider = StreamProvider<UserProfile?>((ref) => ref.watch(profileRepoProvider).watch());
 
 /// The whole engine output for "now". Notifications re-sync after each run.
+/// Widgets and share sheet; the real one is set in main.
+final systemBridgeProvider = Provider<SystemBridge>((ref) => const SystemBridge());
+
 final dashboardProvider = FutureProvider<Dashboard?>((ref) async {
   ref.watch(dataVersionProvider);
   await ref.watch(profileProvider.future);
   final dash = await ref.read(engineServiceProvider).refresh(now: ref.read(clockProvider)());
+  unawaited(ref.read(systemBridgeProvider).publish(dash).catchError((Object _) {}));
   if (dash != null) unawaited(ref.read(notificationServiceProvider).sync(dash).catchError((Object _) => const <Never>[]));
   return dash;
 });

@@ -30,6 +30,7 @@ class HomeShell extends ConsumerStatefulWidget {
 class _HomeShellState extends ConsumerState<HomeShell> with WidgetsBindingObserver {
   StreamSubscription<String>? _opens;
   Timer? _midnight;
+  late final _bridge = ref.read(systemBridgeProvider);
 
   /// The clipboard holds text that has not been offered yet.
   bool _clip = false;
@@ -41,6 +42,7 @@ class _HomeShellState extends ConsumerState<HomeShell> with WidgetsBindingObserv
     final notifications = ref.read(notificationServiceProvider);
     _opens = notifications.opens.listen(_handlePayload);
     unawaited(notifications.init());
+    _bridge.onArrival(() => unawaited(_collect()));
     WidgetsBinding.instance.addPostFrameCallback((_) {
       unawaited(_onForeground());
       // After onboarding: offer the guided tour once (never inside the tour).
@@ -58,6 +60,7 @@ class _HomeShellState extends ConsumerState<HomeShell> with WidgetsBindingObserv
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     unawaited(_opens?.cancel());
+    _bridge.onArrival(null);
     _midnight?.cancel();
     super.dispose();
   }
@@ -85,6 +88,22 @@ class _HomeShellState extends ConsumerState<HomeShell> with WidgetsBindingObserv
     // read when the user taps Paste.
     final has = await Clipboard.hasStrings();
     if (mounted && has != _clip) setState(() => _clip = has);
+    await _collect();
+  }
+
+  /// A widget was tapped, or a reply was shared to Forkcast.
+  Future<void> _collect() async {
+    final (:link, :shared) = await _bridge.take();
+    if (!mounted || (link == null && shared == null)) return;
+    Navigator.of(context).popUntil((r) => r.isFirst);
+    ref.read(tabProvider.notifier).go(AppTab.today);
+    if (shared != null) {
+      await PasteFlow.fromText(context, ref, shared);
+    } else if (link == 'paste') {
+      _paste();
+    } else if (link == 'log') {
+      _add();
+    }
   }
 
   void _handlePayload(String payload) {

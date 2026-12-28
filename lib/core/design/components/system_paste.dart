@@ -58,7 +58,7 @@ class _SystemPasteButtonState extends State<SystemPasteButton> {
         viewType: 'forkcast/paste',
         creationParams: {'background': c.accent.toARGB32(), 'foreground': c.onAccent.toARGB32()},
         creationParamsCodec: const StandardMessageCodec(),
-        gestureRecognizers: {Factory<OneSequenceGestureRecognizer>(EagerGestureRecognizer.new)},
+        gestureRecognizers: const {Factory<OneSequenceGestureRecognizer>(EagerGestureRecognizer.new)},
         onPlatformViewCreated: _created,
       ),
     );

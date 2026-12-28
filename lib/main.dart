@@ -8,6 +8,7 @@ import 'package:forkcast/app/bootstrap.dart';
 import 'package:forkcast/app/providers.dart';
 import 'package:forkcast/core/design/components/system_paste.dart';
 import 'package:forkcast/data/db/database.dart';
+import 'package:forkcast/data/services/system_bridge.dart';
 import 'package:forkcast/domain/nutrients/dri.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -23,6 +24,7 @@ Future<void> main() async {
         dbProvider.overrideWithValue(db),
         driProvider.overrideWithValue(dri),
         developerModeProvider.overrideWithValue(kDebugMode),
+        if (defaultTargetPlatform == TargetPlatform.iOS) systemBridgeProvider.overrideWithValue(const IosSystemBridge()),
       ],
       child: const ForkcastApp(),
     ),
