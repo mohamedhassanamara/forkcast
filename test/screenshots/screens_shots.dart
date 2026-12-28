@@ -3,6 +3,7 @@ import 'package:forkcast/features/capture/capture_prompt_screen.dart';
 import 'package:forkcast/features/foods/custom_food_screen.dart';
 import 'package:forkcast/features/foods/food_detail_screen.dart';
 import 'package:forkcast/features/foods/recipe_composer_screen.dart';
+import 'package:forkcast/features/game/live_walk.dart';
 import 'package:forkcast/features/game/shop_screen.dart';
 import 'package:forkcast/features/log/log_screen.dart';
 import 'package:forkcast/features/pantry/pantry_screen.dart';
@@ -164,11 +165,20 @@ void screenShots(Brightness mode) {
       await s.push(const RecipeComposerScreen());
       await s.shot('${m}_09_recipe_composer');
       await s.popAll();
+      await s.push(const RecipeComposerScreen(recipeId: 1));
+      await _scrollShots(s, '${m}_09_recipe_full', pages: 2);
+      await s.popAll();
       await s.push(const CustomFoodScreen());
       await s.shot('${m}_09_custom_food');
       await s.popAll();
       await s.push(const CapturePromptScreen());
       await s.shot('${m}_09_capture_prompt');
+    });
+
+    testWidgets('live walk $m', skip: skip, (tester) async {
+      final s = await pumpShots(tester, data: ShotData.demo, brightness: mode, now: DateTime(2026, 12, 16, 13, 34));
+      await _reveal(s, find.byType(LiveWalk));
+      await s.shot('${m}_11_live_walk');
     });
 
     testWidgets('empty states $m', skip: skip, (tester) async {

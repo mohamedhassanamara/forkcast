@@ -175,15 +175,17 @@ class _RecipeComposerScreenState extends ConsumerState<RecipeComposerScreen> {
             ),
             Gap.h16,
             Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+              child: _items.isEmpty
+                  ? Text('Add what goes in. The dish and its numbers build up here.', style: FcType.body.tint(c.textSecondary))
+                  : Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
                 FittedBox(fit: BoxFit.scaleDown, child: CountUp(hero[NutrientKeys.energy] ?? 0, style: FcType.display.tint(c.textPrimary))),
                 Text(hasServing ? 'kcal per serving${servingG == null ? '' : ' of ${servingG.round()} g'}' : 'kcal per 100 g', style: FcType.subhead.tint(c.textSecondary)),
                 Gap.v4,
                 Text.rich(TextSpan(children: [
                   for (final (i, (label, key, color)) in [('protein', NutrientKeys.protein, c.protein), ('carbs', NutrientKeys.carbs, c.carbs), ('fat', NutrientKeys.fat, c.fat)].indexed) ...[
                     if (i > 0) const TextSpan(text: '  '),
-                    TextSpan(text: '${(hero[key] ?? 0).round()} g', style: FcType.subhead.semibold.tabular.tint(color)),
-                    TextSpan(text: ' $label', style: FcType.footnote.tint(c.textSecondary)),
+                    TextSpan(text: '${(hero[key] ?? 0).round()}\u00a0g', style: FcType.subhead.semibold.tabular.tint(color)),
+                    TextSpan(text: '\u00a0$label', style: FcType.footnote.tint(c.textSecondary)),
                   ],
                 ])),
               ]),

@@ -56,7 +56,7 @@ abstract final class DriftDetector {
   static DriftResult detect(DriftInputs i) {
     String f(double? x) => x == null ? '?' : '${x >= 0 ? '+' : ''}${x.toStringAsFixed(2)}';
     if (i.weighIns14 < 7 || i.slope14 == null) {
-      return DriftResult(DriftState.insufficientData, 'Only ${plural(i.weighIns14, 'weigh-in')} in the last 14 days. Seven are needed to read your trend.');
+      return DriftResult(DriftState.insufficientData, i.weighIns14 == 0 ? 'Weigh in a few mornings a week. Seven in two weeks are enough to read your trend.' : '${plural(i.weighIns14, 'weigh-in')} in the last 14 days. Seven are enough to read your trend.');
     }
     if (i.completeDays14 < 5) {
       return DriftResult(DriftState.insufficientData, 'Only ${plural(i.completeDays14, 'complete logging day')} in the last 14. Five are needed.');

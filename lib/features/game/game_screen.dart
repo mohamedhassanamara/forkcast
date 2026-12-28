@@ -91,8 +91,9 @@ class _GameScreenState extends ConsumerState<GameScreen> {
         section(TourAnchor(target: TourTarget.gameRank, child: _RankHero(game: g, frame: prefs.frame)), top: 0),
         section(
           Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-              Expanded(child: Semantics(header: true, child: Text('Season ${g.seasonIndex(dash.today) + 1}', style: FcType.title1.tint(c.textPrimary)))),
+            // A Wrap, so large text moves the record under the title.
+            Wrap(alignment: WrapAlignment.spaceBetween, crossAxisAlignment: WrapCrossAlignment.end, spacing: Space.x3, children: [
+              Semantics(header: true, child: Text('Season ${g.seasonIndex(dash.today) + 1}', style: FcType.title1.tint(c.textPrimary))),
               if (season != null)
                 Text(
                   [if (season.w > 0) plural(season.w, 'win'), if (season.d > 0) plural(season.d, 'draw'), if (season.l > 0) '${season.l} lost'].join(' · '),

@@ -88,7 +88,7 @@ class JarShelfPreview extends ConsumerWidget {
         child: SizedBox(
           height: Space.touch,
           child: Row(children: [
-            Expanded(child: Text(empty ? 'Your pantry' : covered == jars.length ? 'Every jar is full' : 'Emptiest jars', style: FcType.title2.tint(c.textPrimary), maxLines: 1, overflow: TextOverflow.ellipsis)),
+            Expanded(child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(empty ? 'Your pantry' : covered == jars.length ? 'Every jar is full' : 'Emptiest jars', style: FcType.title2.tint(c.textPrimary), maxLines: 1))),
             Text(empty ? 'Open' : '$covered of ${jars.length} full', style: FcType.subhead.tint(c.textSecondary)),
             Gap.h4,
             Icon(FcIcons.chevron, size: Sizes.iconSmall, color: c.textTertiary),
