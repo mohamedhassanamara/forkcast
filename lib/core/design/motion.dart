@@ -38,6 +38,9 @@ abstract final class Motion {
   /// Toast on screen.
   static const toast = Duration(seconds: 3);
 
+  /// One tick of a live countdown.
+  static const second = Duration(seconds: 1);
+
   /// Longer when there is something to undo.
   static const toastWithAction = Duration(seconds: 6);
 

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:math' as math;
 
 import 'package:fl_chart/fl_chart.dart';
@@ -7,11 +8,15 @@ import 'package:forkcast/app/providers.dart';
 import 'package:forkcast/core/design/design.dart';
 import 'package:forkcast/core/format.dart';
 import 'package:forkcast/data/repos/log_repository.dart';
+import 'package:forkcast/data/repos/profile_repository.dart';
 import 'package:forkcast/data/services/engine_service.dart';
 import 'package:forkcast/domain/engine/dates.dart';
 import 'package:forkcast/domain/engine/drift_detector.dart';
+import 'package:forkcast/domain/engine/target_story.dart';
 import 'package:forkcast/domain/engine/tdee.dart';
+import 'package:forkcast/domain/entities/enums.dart';
 import 'package:forkcast/domain/nutrients/catalog.dart';
+import 'package:forkcast/features/pantry/pantry_screen.dart';
 import 'package:forkcast/features/progress/weekly_review_screen.dart';
 import 'package:forkcast/features/today/weight_sheet.dart';
 import 'package:forkcast/features/tour/tour_anchor.dart';
@@ -59,21 +64,22 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
     final dash = ref.watch(dashboardProvider).value;
     final history = ref.watch(historyProvider).value ?? const {};
     if (dash == null) {
-      return LargeTitlePage(
+      return const LargeTitlePage(
         title: 'Progress',
+        showBack: false,
         slivers: [
-          SliverPadding(
-            padding: Insets.screenList,
-            sliver: SliverList.list(children: const [Skeleton(height: Space.x10 * 7), Gap.v16, Skeleton(height: Space.x10 * 5)]),
-          ),
+          SliverPadding(padding: Insets.screenList, sliver: SliverToBoxAdapter(child: Skeleton(height: Space.x20 * 4))),
         ],
       );
     }
     final c = context.fc;
     final imperial = dash.profile.units == 'imperial';
     final hide = dash.profile.hideWeight;
+    final needs = DataNeeds(weighIns: dash.weighIns14, completeDays: dash.completeDays14);
+    final loggedDays = history.values.where((s) => s.kcal > 0).length;
     return LargeTitlePage(
       title: 'Progress',
+      showBack: false,
       actions: const [TourHelpButton(TourHelpTopic.progress)],
       onRefresh: () => ref.read(appActionsProvider).foreground(),
       slivers: [
@@ -81,57 +87,55 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
           padding: Insets.screenList,
           sliver: SliverList.list(children: [
             if (dash.trend.isEmpty)
-              FcCard(
+              Padding(
+                padding: Insets.v(Space.x6),
                 child: EmptyState(
                   art: EmptyArt.scale,
-                  title: 'No weigh-ins yet',
-                  message: 'Weigh in a few mornings a week. The trend smooths out water swings.',
+                  title: 'Start with one weigh-in',
+                  message: 'Then a few mornings a week. Forkcast draws a calm line through the daily ups and downs.',
                   action: FcButton(label: 'Weigh in', expand: false, icon: FcIcons.scale, onPressed: () => unawaited(showWeightSheet(context, ref))),
                 ),
               )
             else ...[
-              _WeightHeader(dash: dash, imperial: imperial, hide: hide),
-              Gap.v16,
-              FcSegmented<_Range>(values: _Range.values, selected: _range, label: (r) => r.label, onChanged: (r) => setState(() => _range = r)),
-              Gap.v16,
+              TourAnchor(target: TourTarget.progressStats, child: _Hero(dash: dash, days: _range.days, imperial: imperial, hide: hide)),
+              Gap.v20,
               TourAnchor(
                 target: TourTarget.progressChart,
-                child: SizedBox(height: Space.x10 * 5 + Space.x5, child: _WeightChart(dash: dash, days: _range.days, imperial: imperial, hide: hide)),
+                child: SizedBox(height: Space.x20 * 3.2, child: _WeightChart(dash: dash, days: _range.days, imperial: imperial, hide: hide)),
               ),
-              Gap.v24,
-              TourAnchor(target: TourTarget.progressStats, child: _WeightStats(dash: dash, imperial: imperial)),
+              Gap.v12,
+              FcSegmented<_Range>(values: _Range.values, selected: _range, label: (r) => r.label, onChanged: (r) => setState(() => _range = r)),
+              Gap.v8,
+              Text('Dots are single mornings, the line is the trend. Only the line counts.', style: FcType.footnote.tint(c.textSecondary)),
             ],
-            Gap.v32,
-            const SectionHeader('Energy'),
-            FcCard(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Wrap(spacing: Space.x4, runSpacing: Space.x1, children: [
-                  _Legend(color: c.accent.withValues(alpha: 0.35), label: 'Intake'),
-                  _Legend(color: c.textPrimary, label: 'Target', line: true),
-                  _Legend(color: c.textSecondary, label: 'Estimated TDEE', line: true, dashed: true),
-                ]),
-                Gap.v16,
-                SizedBox(height: Space.x10 * 4 + Space.x5, child: _EnergyChart(dash: dash, history: history)),
-              ]),
-            ),
-            Gap.v16,
-            TourAnchor(
-              target: TourTarget.progressWeeklyReview,
-              child: FcGroup(children: [
-              FcRow(
-                icon: FcIcons.calendar,
-                title: 'Weekly review',
-                subtitle: 'Verdict, intake vs target, top sources, next week',
-                onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const WeeklyReviewScreen())),
-              ),
-            ]),
-            ),
-            Gap.v32,
-            const SectionHeader('Micronutrients', trailing: 'Last 14 days'),
-            TourAnchor(target: TourTarget.progressHeatmap, child: FcCard(child: _Heatmap(dash: dash, history: history))),
-            Gap.v32,
-            const SectionHeader('Insights'),
-            _Insights(dash: dash),
+            const SizedBox(height: Space.x12),
+            TourAnchor(target: TourTarget.progressEngineState, child: needs.met ? _Burn(dash: dash) : _Needs(needs: needs)),
+            if (loggedDays > 0) ...[
+              const SizedBox(height: Space.x12),
+              _Intake(dash: dash, history: history),
+            ],
+            if (loggedDays >= 3) ...[
+              const SizedBox(height: Space.x12),
+              TourAnchor(target: TourTarget.progressWeeklyReview, child: _ReviewTile(dash: dash)),
+              const SizedBox(height: Space.x12),
+              const SectionHeader('Jars over two weeks', padding: Insets.none),
+              Text('One square a day. The stronger the colour, the fuller the jar.', style: FcType.subhead.tint(c.textSecondary)),
+              Gap.v16,
+              TourAnchor(target: TourTarget.progressHeatmap, child: _Heatmap(dash: dash, history: history)),
+            ],
+            if (dash.healthInputs.isNotEmpty) ...[
+              const SizedBox(height: Space.x12),
+              const SectionHeader('From Apple Health', padding: Insets.none),
+              for (final h in dash.healthInputs)
+                Padding(
+                  padding: Insets.v(Space.x2),
+                  child: Row(children: [
+                    Expanded(child: Text(h.label, style: FcType.body.tint(c.textPrimary))),
+                    Gap.h12,
+                    Flexible(child: Text(h.value, textAlign: TextAlign.right, style: FcType.body.semibold.tabular.tint(c.textPrimary))),
+                  ]),
+                ),
+            ],
           ]),
         ),
       ],
@@ -139,41 +143,272 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
   }
 }
 
-class _WeightHeader extends StatelessWidget {
-  const _WeightHeader({required this.dash, required this.imperial, required this.hide});
+/// One sentence on the trend, the number, and what it means for the goal.
+class _Hero extends StatelessWidget {
+  const _Hero({required this.dash, required this.days, required this.imperial, required this.hide});
   final Dashboard dash;
+  final int days;
   final bool imperial;
   final bool hide;
+
+  static String verdict(DriftState s) => switch (s) {
+        DriftState.onTrack => 'Right on plan',
+        DriftState.plateau => 'Holding steady for a while',
+        DriftState.driftingSlow => 'A little slower than planned',
+        DriftState.driftingFast => 'Faster than planned',
+        DriftState.driftingWrongWay => 'Moving away from the plan',
+        DriftState.adherenceProblem => 'More full days will clear this up',
+        DriftState.insufficientData => 'Your trend is taking shape',
+      };
 
   @override
   Widget build(BuildContext context) {
     final c = context.fc;
+    final p = dash.profile;
     final latest = dash.trend.latest!;
     final unit = imperial ? 'lb' : 'kg';
-    final v = imperial ? latest / kgPerLb : latest;
-    final goal = dash.profile.goalWeightKg;
-    return Semantics(
-      label: hide ? 'Weight trend hidden' : 'Trend weight ${v.toStringAsFixed(1)} $unit',
-      excludeSemantics: true,
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text('Trend weight', style: FcType.footnote.tint(c.textSecondary)),
-        Gap.v4,
-        Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
-          if (hide)
-            Text('Hidden', style: FcType.display.tint(c.textPrimary))
-          else ...[
-            CountUp(v, decimals: 1, style: FcType.display.tint(c.textPrimary)),
-            Gap.h4,
-            Text(unit, style: FcType.body.tint(c.textSecondary)),
-          ],
-          Gap.h8,
+    double conv(double kg) => imperial ? kg / kgPerLb : kg;
+    final from = addDays(dash.today, -days);
+    final inRange = dash.trend.points.where((x) => !x.day.isBefore(from)).toList();
+    final change = inRange.length < 2 ? null : latest - inRange.first.trend;
+    final since = days > 1000 ? 'since you started' : 'in $days days';
+    final changeText = change == null
+        ? 'Weigh in again tomorrow and the line begins.'
+        : hide
+            ? '${(change / inRange.first.trend * 100).abs().toStringAsFixed(1)}% ${change <= 0 ? 'down' : 'up'} $since'
+            : conv(change).abs() < .05
+                ? 'No change $since'
+                : '${conv(change).abs().toStringAsFixed(1)} $unit ${change < 0 ? 'down' : 'up'} $since';
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      Semantics(
+        label: hide ? 'Weight hidden' : 'Trend weight ${conv(latest).toStringAsFixed(1)} $unit',
+        excludeSemantics: true,
+        child: hide
+            ? Text(verdict(dash.drift.state), style: FcType.display.tint(c.textPrimary))
+            : Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
+                Flexible(child: FittedBox(fit: BoxFit.scaleDown, child: CountUp(conv(latest), decimals: 1, style: FcType.hero.tint(c.textPrimary)))),
+                Gap.h8,
+                Text(unit, style: FcType.title2.tint(c.textSecondary)),
+              ]),
+      ),
+      AnimatedSwitcher(
+        duration: Motion.base,
+        layoutBuilder: (child, old) => Stack(alignment: Alignment.topLeft, children: [...old, ?child]),
+        child: Text(changeText, key: ValueKey(changeText), style: FcType.headline.tint(c.textPrimary)),
+      ),
+      Gap.v4,
+      Text([if (!hide) '${verdict(dash.drift.state)}.', ?_goal(p.goalWeightKg, latest)].join(' '), style: FcType.body.tint(c.textSecondary)),
+    ]);
+  }
+
+  String? _goal(double? goal, double latest) {
+    if (goal == null || dash.profile.goal == GoalType.maintain) return null;
+    final left = goal - latest;
+    if (left.abs() < .3) return 'You are at your goal.';
+    final r = dash.trend.rate(28, dash.today)?.kgPerWeek ?? dash.trend.rate(14, dash.today)?.kgPerWeek;
+    final name = hide ? 'Your goal' : Fmt.weight(goal, imperial: imperial);
+    if (r == null || r == 0 || left.sign != r.sign) return null;
+    final w = left / r;
+    if (w > 80) return null;
+    final lo = (w / 1.25).round();
+    final hi = (w / .75).round();
+    return lo == hi ? '$name is about ${plural(hi, 'week')} away.' : '$name is $lo to $hi weeks away at this pace.';
+  }
+}
+
+/// What the engine still needs, as a row of marks that fill up.
+class _Needs extends StatelessWidget {
+  const _Needs({required this.needs});
+  final DataNeeds needs;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.fc;
+    Widget row(String label, int have, int need) => Padding(
+          padding: Insets.only(t: Space.x4),
+          child: Semantics(
+            label: '$label: $have of $need',
+            excludeSemantics: true,
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Row(children: [
+                Expanded(child: Text(label, style: FcType.headline.tint(c.textPrimary))),
+                Text(have >= need ? 'Done' : '$have of $need', style: FcType.subhead.tabular.tint(c.textSecondary)),
+              ]),
+              Gap.v8,
+              Row(children: [
+                for (var i = 0; i < need; i++) ...[
+                  if (i > 0) Gap.h4,
+                  Expanded(child: AnimatedContainer(duration: Motion.of(context, Motion.slow), height: Space.x3, decoration: BoxDecoration(color: i < have ? c.accent : c.surface2, borderRadius: Radii.pillR))),
+                ],
+              ]),
+            ]),
+          ),
+        );
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      const SectionHeader('Learning your body', padding: Insets.none),
+      Text('Until these are in, your target comes from a formula. After that it comes from you.', style: FcType.body.tint(c.textSecondary)),
+      row('Weigh-ins, last 14 days', needs.weighIns, DataNeeds.needWeighIns),
+      row('Fully logged days, last 14 days', needs.completeDays, DataNeeds.needDays),
+    ]);
+  }
+}
+
+/// The smart part: what the body uses, the target it gives, and every change
+/// with its reason.
+class _Burn extends StatefulWidget {
+  const _Burn({required this.dash});
+  final Dashboard dash;
+  @override
+  State<_Burn> createState() => _BurnState();
+}
+
+class _BurnState extends State<_Burn> {
+  bool _all = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.fc;
+    final d = widget.dash;
+    final changes = TargetStory.changes([
+      for (final s in d.snapshots)
+        PlanPoint(
+          day: fromDateKey(s.date),
+          target: s.targetKcal,
+          tdee: s.tdeeEstimate,
+          floor: s.floorKcal,
+          data: s.tdeeReason,
+          trendKcal: ((jsonDecode(s.extrasJson) as Map<String, dynamic>)['kcal_adjust'] as num?)?.toDouble() ?? 0,
+        ),
+    ]);
+    final gap = d.targets.kcal - d.tdee.tdee;
+    final sure = switch (d.tdee.confidence) {
+      Confidence.high => 'Give or take ${_tdeeBand(d.tdee.confidence).round()}. The data is solid.',
+      Confidence.medium => 'Give or take ${_tdeeBand(d.tdee.confidence).round()}. More full days will sharpen it.',
+      Confidence.low => 'An early guess, give or take ${_tdeeBand(d.tdee.confidence).round()}.',
+    };
+    final shown = _all ? changes : changes.take(2).toList();
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      const SectionHeader('What your body uses', padding: Insets.none),
+      TourAnchor(
+        target: TourTarget.progressTdee,
+        child: MergeSemantics(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
+              CountUp(d.tdee.tdee, style: FcType.display.tint(c.textPrimary)),
+              Gap.h8,
+              Flexible(child: Text('kcal a day', style: FcType.headline.tint(c.textSecondary))),
+            ]),
+            Text(sure, style: FcType.body.tint(c.textSecondary)),
+            Gap.v4,
+            Text(
+              gap.abs() < 30
+                  ? 'Your target of ${Fmt.number(d.targets.kcal)} matches it.'
+                  : 'Your target is ${Fmt.number(d.targets.kcal)}, which is ${gap.abs().round()} ${gap < 0 ? 'under' : 'over'}.',
+              style: FcType.body.tint(c.textPrimary),
+            ),
+          ]),
+        ),
+      ),
+      if (changes.isNotEmpty) ...[
+        Gap.v24,
+        Text('Why your target changed', style: FcType.headline.tint(c.textPrimary)),
+        AnimatedSize(
+          duration: Motion.of(context, Motion.slow),
+          curve: Motion.emphasized,
+          alignment: Alignment.topCenter,
+          child: Column(children: [for (final x in shown) _Change(x)]),
+        ),
+        if (changes.length > 2) Align(alignment: Alignment.centerLeft, child: FcButton.tertiary(label: _all ? 'Show fewer' : 'Earlier changes', onPressed: () => setState(() => _all = !_all))),
+      ] else ...[
+        Gap.v8,
+        Text('Next check in ${plural(d.nextCheckInDays, 'day')}. One heavy morning never moves your target.', style: FcType.subhead.tint(c.textSecondary)),
+      ],
+    ]);
+  }
+}
+
+class _Change extends StatelessWidget {
+  const _Change(this.x);
+  final TargetChange x;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.fc;
+    final up = x.delta > 0;
+    return MergeSemantics(
+      child: Padding(
+        padding: Insets.only(t: Space.x4),
+        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          SizedBox(
+            width: Space.x20 + Space.x4,
+            child: Text('${up ? '+' : '−'}${x.delta.abs().round()}', semanticsLabel: '${up ? 'Up' : 'Down'} ${x.delta.abs().round()} kcal', style: FcType.title1.tabular.tint(c.accent)),
+          ),
           Expanded(
-            child: goal != null && !hide
-                ? Text('Goal ${Fmt.weight(goal, imperial: imperial)}', textAlign: TextAlign.end, maxLines: 1, overflow: TextOverflow.ellipsis, style: FcType.subhead.tabular.tint(c.textSecondary))
-                : const SizedBox.shrink(),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text('${Fmt.shortDay(x.day)}: ${Fmt.number(x.from)} to ${Fmt.number(x.to)}', style: FcType.subhead.semibold.tabular.tint(c.textPrimary)),
+              Text(x.why, style: FcType.body.tint(c.textPrimary)),
+              Text('From ${x.data}', style: FcType.footnote.tint(c.textSecondary)),
+            ]),
           ),
         ]),
+      ),
+    );
+  }
+}
+
+class _Intake extends StatelessWidget {
+  const _Intake({required this.dash, required this.history});
+  final Dashboard dash;
+  final Map<int, DaySummary> history;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.fc;
+    final past = [
+      for (var i = 1; i <= 28; i++)
+        if ((history[dateKey(addDays(dash.today, -i))]?.kcal ?? 0) > 0) history[dateKey(addDays(dash.today, -i))]!.kcal,
+    ];
+    final avg = past.isEmpty ? null : past.reduce((a, b) => a + b) / past.length;
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      const SectionHeader('What you ate', padding: Insets.none),
+      if (avg != null) Text('${Fmt.number(avg)} kcal on an average logged day, over the last four weeks.', style: FcType.body.tint(c.textSecondary)),
+      Gap.v16,
+      SizedBox(height: Space.x20 * 2.2, child: _EnergyChart(dash: dash, history: history)),
+      Gap.v12,
+      Wrap(spacing: Space.x4, runSpacing: Space.x1, children: [
+        _Legend(color: c.accent, label: 'Eaten'),
+        _Legend(color: c.textPrimary, label: 'Target', line: true),
+        _Legend(color: c.textSecondary, label: 'Used by your body', line: true, dashed: true),
       ]),
+    ]);
+  }
+}
+
+/// Last week, one tap away. The seven results are already on the cover.
+class _ReviewTile extends StatelessWidget {
+  const _ReviewTile({required this.dash});
+  final Dashboard dash;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.fc;
+    return Pressable(
+      semanticLabel: 'Open your week in review',
+      onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(fullscreenDialog: true, builder: (_) => const WeeklyReviewScreen())),
+      child: Container(
+        padding: Insets.all(Space.x5),
+        decoration: BoxDecoration(color: c.accent, borderRadius: Radii.cardR),
+        child: Row(children: [
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text('Your week', style: FcType.title1.tint(c.onAccent)),
+              Text('A one-minute story, and a plan for the next.', style: FcType.body.tint(c.onAccent)),
+            ]),
+          ),
+          Gap.h12,
+          Icon(FcIcons.chevron, size: Sizes.iconLarge, color: c.onAccent),
+        ]),
+      ),
     );
   }
 }
@@ -203,51 +438,6 @@ class _Legend extends StatelessWidget {
         Gap.h4,
         Text(label, style: FcType.caption.tint(context.fc.textSecondary)),
       ]);
-}
-
-class _WeightStats extends StatelessWidget {
-  const _WeightStats({required this.dash, required this.imperial});
-  final Dashboard dash;
-  final bool imperial;
-
-  @override
-  Widget build(BuildContext context) {
-    final p = dash.profile;
-    final hide = p.hideWeight;
-    final rate = dash.trend.rate(14, dash.today);
-    final latest = dash.trend.latest!;
-    final goal = p.goalWeightKg;
-    var eta = '—';
-    final r28 = dash.trend.rate(28, dash.today)?.kgPerWeek ?? rate?.kgPerWeek;
-    if (goal != null && r28 != null) {
-      final remaining = goal - latest;
-      if (remaining.abs() < 0.3) {
-        eta = 'At goal';
-      } else if (r28 != 0 && remaining.sign == r28.sign) {
-        final w = remaining / r28;
-        final lo = (w / 1.25).round();
-        final hi = (w / 0.75).round();
-        eta = hi > 104 ? '> 2 years' : '$lo–$hi wk';
-      } else {
-        eta = 'Not converging';
-      }
-    }
-    final pct = rate?.pctPerWeek;
-    final band = _tdeeBand(dash.tdee.confidence);
-    return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Expanded(
-        child: StatTile(
-          label: 'Rate · 14 d',
-          value: rate == null ? '—' : hide ? '${pct! >= 0 ? '+' : ''}${pct.toStringAsFixed(2)}%' : Fmt.rate(rate.kgPerWeek, imperial: imperial).replaceAll('/wk', ''),
-          sub: rate == null ? null : 'per week',
-        ),
-      ),
-      Gap.h12,
-      Expanded(child: StatTile(label: 'Goal ETA', value: eta, sub: goal == null ? 'Set a goal weight' : 'range')),
-      Gap.h12,
-      Expanded(child: StatTile(label: 'TDEE', value: Fmt.number(dash.tdee.tdee), sub: '± ${band.round()} kcal · ${dash.tdee.confidence.name}')),
-    ]);
-  }
 }
 
 class _WeightChart extends StatelessWidget {
@@ -295,12 +485,12 @@ class _WeightChart extends StatelessWidget {
             rightTitles: AxisTitles(
               sideTitles: SideTitles(
                 showTitles: !hide,
-                reservedSize: Space.x8 + Space.x1,
+                reservedSize: Space.x10 + Space.x1,
                 interval: yStep,
                 getTitlesWidget: (v, m) {
                   final onGrid = ((v / yStep) - (v / yStep).round()).abs() < 1e-6;
                   if (!onGrid) return const SizedBox.shrink();
-                  return SideTitleWidget(meta: m, child: Text(v.toStringAsFixed(yStep < 1 ? 1 : 0), style: label));
+                  return SideTitleWidget(meta: m, child: Text(v.toStringAsFixed(yStep < 1 ? 1 : 0), style: label, softWrap: false));
                 },
               ),
             ),
@@ -338,7 +528,7 @@ class _WeightChart extends StatelessWidget {
               spots: [for (final p in pts) FlSpot(daysBetween(origin, p.day).toDouble(), conv(p.trend))],
               isCurved: true,
               curveSmoothness: 0.3,
-              barWidth: 3,
+              barWidth: 5,
               isStrokeCapRound: true,
               color: c.accent,
               dotData: const FlDotData(show: false),
@@ -382,7 +572,7 @@ class _EnergyChart extends StatelessWidget {
       maxY = math.max(maxY, kcal);
       if (kcal > 0) anyIntake = true;
       groups.add(BarChartGroupData(x: i, barRods: [
-        BarChartRodData(toY: kcal, color: c.accent.withValues(alpha: sameDay(d, dash.today) ? 0.2 : 0.35), width: Space.x1 + 2, borderRadius: Radii.circular(Space.x1 / 2)),
+        BarChartRodData(toY: kcal, color: c.accent.withValues(alpha: sameDay(d, dash.today) ? 0.45 : 1), width: Space.x1 + 2, borderRadius: Radii.circular(Space.x1 / 2)),
       ]));
       final tg = targetOn(k);
       if (tg != null) {
@@ -461,9 +651,10 @@ class _Heatmap extends StatelessWidget {
     final c = context.fc;
     final keys = NutrientCatalog.codex.where((n) => (dash.nutrientTargets[n.key]?.value ?? 0) > 0).toList();
     final days = [for (var i = 13; i >= 0; i--) addDays(dash.today, -i)];
-    Widget cell(double? r) => r == null
+    final hues = {for (final j in JarView.all(dash, c)) j.nutrient.key: j.color};
+    Widget cell(double? r, [Color? hue]) => r == null
         ? DecoratedBox(decoration: BoxDecoration(borderRadius: Radii.circular(3), border: Border.all(color: c.border)))
-        : DecoratedBox(decoration: BoxDecoration(color: c.heat(r), borderRadius: Radii.circular(3)));
+        : DecoratedBox(decoration: BoxDecoration(color: Color.lerp(c.surface2, hue ?? c.textPrimary, r.clamp(0.0, 1.0)), borderRadius: Radii.circular(3)));
     final small = FcType.caption.tint(c.textSecondary);
     return Column(children: [
       for (final n in keys)
@@ -481,7 +672,7 @@ class _Heatmap extends StatelessWidget {
                       final s = history[dateKey(d)];
                       final known = s != null && s.totals.knownCount(n.key) > 0;
                       final r = known ? s.totals.get(n.key) / dash.nutrientTargets[n.key]!.value : null;
-                      return Tooltip(message: '${n.name} ${Fmt.shortDay(d)}: ${r == null ? 'no data' : Fmt.pct(r)}', child: cell(r));
+                      return Tooltip(message: '${n.name} ${Fmt.shortDay(d)}: ${r == null ? 'no data' : Fmt.pct(r)}', child: cell(r, hues[n.key]));
                     }),
                   ),
                 ),
@@ -501,69 +692,6 @@ class _Heatmap extends StatelessWidget {
         Text('Target', style: small),
       ]),
     ]);
-  }
-}
-
-class _Insights extends StatelessWidget {
-  const _Insights({required this.dash});
-  final Dashboard dash;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.fc;
-    final stateColor = switch (dash.drift.state) {
-      DriftState.onTrack => c.win,
-      DriftState.plateau || DriftState.driftingSlow || DriftState.driftingFast => c.warning,
-      DriftState.driftingWrongWay || DriftState.adherenceProblem => c.loss,
-      DriftState.insufficientData => c.textSecondary,
-    };
-    return FcCard(
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        TourAnchor(target: TourTarget.progressTdee, child: _Insight(title: 'Estimated TDEE', value: '${Fmt.number(dash.tdee.tdee)} kcal', detail: dash.tdee.reason)),
-        if (dash.tdeeExplanation != null) _Insight(title: 'Why it changed', detail: dash.tdeeExplanation!),
-        TourAnchor(target: TourTarget.progressEngineState, child: _Insight(title: 'Engine state', tag: FcTag(dash.drift.state.label, color: stateColor), detail: dash.drift.reason)),
-        if (dash.healthInputs.isEmpty)
-          Text('Connect Apple Health to see sleep, resting heart rate and activity inputs here.', style: FcType.footnote.tint(c.textTertiary))
-        else ...[
-          Divider(height: Space.x6, color: c.border),
-          Text('Health inputs', style: FcType.footnote.semibold.tint(c.textSecondary)),
-          Gap.v8,
-          for (final h in dash.healthInputs)
-            Padding(
-              padding: Insets.v(Space.x1),
-              child: Row(children: [
-                Expanded(child: Text(h.label, style: FcType.subhead.tint(c.textPrimary))),
-                Flexible(child: Text(h.value, textAlign: TextAlign.right, style: FcType.subhead.semibold.tabular.tint(c.textPrimary))),
-              ]),
-            ),
-        ],
-      ]),
-    );
-  }
-}
-
-class _Insight extends StatelessWidget {
-  const _Insight({required this.title, required this.detail, this.value, this.tag});
-  final String title;
-  final String? value;
-  final Widget? tag;
-  final String detail;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.fc;
-    return Padding(
-      padding: Insets.only(b: Space.x4),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Row(children: [
-          Expanded(child: Text(title, style: FcType.subhead.semibold.tint(c.textPrimary))),
-          if (value != null) Text(value!, style: FcType.subhead.semibold.tabular.tint(c.textPrimary)),
-          ?tag,
-        ]),
-        Gap.v4,
-        Text(detail, style: FcType.footnote.tint(c.textSecondary)),
-      ]),
-    );
   }
 }
 

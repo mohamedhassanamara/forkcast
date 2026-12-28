@@ -68,11 +68,14 @@ class UiPrefs {
 
 class UiPrefsNotifier extends Notifier<UiPrefs> {
   static const _file = 'ui_prefs.json';
-  bool _touched = false;
+
+  /// Changes wait for this, so a quick tap never writes defaults over what was
+  /// saved.
+  late Future<void> _loaded;
 
   @override
   UiPrefs build() {
-    unawaited(_load());
+    unawaited(_loaded = _load());
     return const UiPrefs();
   }
 
@@ -88,8 +91,8 @@ class UiPrefsNotifier extends Notifier<UiPrefs> {
     final f = await _path();
     if (f == null || !f.existsSync()) return;
     try {
-      final loaded = UiPrefs.fromJson(jsonDecode(await f.readAsString()) as Map<String, dynamic>);
-      if (!_touched) state = loaded;
+      state = UiPrefs.fromJson(jsonDecode(await f.readAsString()) as Map<String, dynamic>);
+      Sounds.enabled = state.sound;
     } on Object {
       // Corrupt prefs: keep the defaults.
     }
@@ -107,7 +110,7 @@ class UiPrefsNotifier extends Notifier<UiPrefs> {
   }
 
   Future<void> change(UiPrefs Function(UiPrefs) f) async {
-    _touched = true;
+    await _loaded;
     state = f(state);
     Sounds.enabled = state.sound;
     await _save();

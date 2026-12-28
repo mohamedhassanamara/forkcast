@@ -6,6 +6,7 @@ import 'package:forkcast/core/design/design.dart';
 import 'package:forkcast/core/format.dart';
 import 'package:forkcast/data/services/engine_service.dart';
 import 'package:forkcast/domain/engine/quest_generator.dart';
+import 'package:forkcast/features/game/live_walk.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// A quest from the engine, shown with the design-system [QuestCard].
@@ -39,6 +40,7 @@ class QuestTile extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final w = quest.spec;
+    if (LiveWalk.isLive(quest, ref.read(clockProvider)())) return LiveWalk(key: ValueKey(quest.row.id), quest: quest);
     // Timed quest titles already carry their window (e.g. "15-min walk 13:28–13:43").
     final titled = RegExp(r'\d:\d\d').hasMatch(w.title);
     final window = !titled && w.windowStart != null && w.windowEnd != null ? '${Fmt.time(w.windowStart!)}–${Fmt.time(w.windowEnd!)}' : null;

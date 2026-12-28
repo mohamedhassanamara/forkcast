@@ -44,7 +44,7 @@ class ClochePainter extends CustomPainter {
               ..lineTo(150 + r * math.cos(a - .15), 140 + r * math.sin(a - .15))
               ..arcToPoint(Offset(150 + r * math.cos(a + .15), 140 + r * math.sin(a + .15)), radius: Radius.circular(r))
               ..close(),
-            Paint()..color = ray.withValues(alpha: .22 * (1 - _s(.8, 1) * .4)));
+            Paint()..color = ray.withValues(alpha: (i.isEven ? .5 : .3) * (1 - _s(.62, 1))));
       }
     }
     // Tray.
@@ -102,8 +102,10 @@ class ClochePainter extends CustomPainter {
           final side = i.isEven ? 1.0 : -1.0;
           final k = (st * 1.25 - i * .03).clamp(0.0, 1.0);
           final e = Curves.easeOutCubic.transform(k);
-          final o = Offset(150 + side * (20 + i * 9 + 86 * e), 224 - 24 * e - (i % 3) * 26 * e);
-          canvas.drawCircle(o, 10 + 20 * e + (i % 3) * 5, Paint()..color = FoodInk.white.withValues(alpha: .34 * (1 - k) * math.min(1, k * 8)));
+          final o = Offset(150 + side * (30 + i * 9 + 96 * e), 226 - 14 * e - (i % 3) * 22 * e);
+          // Solid little clouds that shrink away, like cut paper.
+          final r = (9 + (i % 3) * 5) * math.sin(math.pi * math.pow(k, .6)).clamp(0.0, 1.0);
+          canvas.drawCircle(o, r, Paint()..color = i % 3 == 0 ? const Color(0xFFE6EAF1) : const Color(0xFFF7F3EC));
         }
       }
     }

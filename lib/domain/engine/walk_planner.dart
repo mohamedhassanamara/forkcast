@@ -174,7 +174,7 @@ abstract final class WalkPlanner {
           end: atMinute(day, startMin + 15),
           kind: WalkKind.lowActivity,
           minutes: 15,
-          reason: 'You’re usually still around ${_hhmm(w.startHour * 60)} — a short walk breaks up the sitting.',
+          reason: 'You’re usually still around ${_hhmm(w.startHour * 60)}. A short walk breaks up the sitting.',
         ));
       }
     }
@@ -192,7 +192,7 @@ abstract final class WalkPlanner {
         end: atMinute(day, 19 * 60),
         kind: WalkKind.evening,
         minutes: 30,
-        reason: 'About ${(i.stepGoal - expectedBy18).round()} steps short of your goal by 18:00 — an evening walk closes the gap.',
+        reason: 'About ${(i.stepGoal - expectedBy18).round()} steps short of your goal by 18:00. An evening walk closes the gap.',
       ));
     }
 

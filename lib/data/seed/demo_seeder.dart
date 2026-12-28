@@ -97,6 +97,10 @@ class DemoSeeder {
     final first = addDays(today, -days);
     await _loadFoods();
 
+    // Opening the app before seeding already fixed today's target from nothing
+    // but a profile; the replayed history decides it instead.
+    await (db.delete(db.engineSnapshots)..where((x) => x.date.isBiggerOrEqualValue(dateKey(first)))).go();
+
     final logs = LogRepository(db);
     var weight = 92.4;
     final recipeId = await _seedRecipesAndTemplates(first);

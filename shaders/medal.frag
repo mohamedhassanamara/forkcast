@@ -67,8 +67,10 @@ void main() {
       if (abs(along) <= THICK) {
         vec3 rn = normalize(q - N * along);
         float ang = atan(dot(q, V), dot(q, U));
-        float reed = 0.5 + 0.5 * sin(ang * 90.0);
-        vec3 rc = metal(normalize(rn + 0.22 * vec3(reed - 0.5)), 0.45 + 0.4 * reed);
+        // Broad reeds that fade where the edge turns away, so they never shimmer.
+        float facing = clamp(rn.z * 2.2, 0.0, 1.0);
+        float reed = 0.5 + 0.5 * sin(ang * 60.0) * facing;
+        vec3 rc = metal(normalize(rn + 0.12 * vec3(reed - 0.5)), 0.62 + 0.26 * reed);
         col = vec4(rc, clamp(disc / (2.0 * a * aa), 0.0, 1.0));
       }
     }

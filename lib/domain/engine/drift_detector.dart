@@ -56,10 +56,10 @@ abstract final class DriftDetector {
   static DriftResult detect(DriftInputs i) {
     String f(double? x) => x == null ? '?' : '${x >= 0 ? '+' : ''}${x.toStringAsFixed(2)}';
     if (i.weighIns14 < 7 || i.slope14 == null) {
-      return DriftResult(DriftState.insufficientData, 'Only ${plural(i.weighIns14, 'weigh-in')} in the last 14 days — need 7 to read your trend.');
+      return DriftResult(DriftState.insufficientData, 'Only ${plural(i.weighIns14, 'weigh-in')} in the last 14 days. Seven are needed to read your trend.');
     }
     if (i.completeDays14 < 5) {
-      return DriftResult(DriftState.insufficientData, 'Only ${plural(i.completeDays14, 'complete logging day')} in the last 14 — need 5.');
+      return DriftResult(DriftState.insufficientData, 'Only ${plural(i.completeDays14, 'complete logging day')} in the last 14. Five are needed.');
     }
     final s14 = i.slope14!;
     final goodLogging = i.completeDays14 >= 10;
@@ -69,7 +69,7 @@ abstract final class DriftDetector {
         return DriftResult(DriftState.onTrack, 'Weight steady (${f(s14)} kg/week).');
       }
       if (!goodLogging) {
-        return DriftResult(DriftState.adherenceProblem, 'Weight moving ${f(s14)} kg/week with only ${plural(i.completeDays14, 'complete day')} logged — fix logging first.');
+        return DriftResult(DriftState.adherenceProblem, 'Weight moving ${f(s14)} kg/week with only ${plural(i.completeDays14, 'complete day')} logged. Fuller logging comes first.');
       }
       return DriftResult(DriftState.driftingWrongWay, 'Weight moving ${f(s14)} kg/week while maintaining.');
     }
@@ -87,7 +87,7 @@ abstract final class DriftDetector {
       final why = !goodLogging
           ? 'only ${i.completeDays14} of 14 days fully logged'
           : 'intake mostly ${cutting ? 'above' : 'below'} target';
-      return DriftResult(DriftState.adherenceProblem, 'Off plan (${f(s14)} kg/week) with $why — fix logging and intake before changing targets.');
+      return DriftResult(DriftState.adherenceProblem, 'Off plan (${f(s14)} kg/week), $why. Those come before any change of target.');
     }
 
     final adherenceGood = i.completeDays14 / 14 >= 0.8 && i.inBandFraction14 >= 0.8;
@@ -302,7 +302,7 @@ abstract final class AdvicePolicy {
       out.add(const EngineAdvice(
         type: AdviceType.recomp,
         title: 'Recomposition in progress',
-        why: 'Weight is flat but body fat % is falling — that is progress, not a plateau.',
+        why: 'Weight is flat but body fat is falling. That is progress, not a plateau.',
         priority: 55,
       ));
     }
@@ -310,7 +310,7 @@ abstract final class AdvicePolicy {
       out.add(EngineAdvice(
         type: AdviceType.activityDrop,
         title: 'Activity dipped',
-        why: 'Average steps are down ${c.stepsDropPct!.abs().round()}% over 14 days — that often predicts a stall. Walk quests added.',
+        why: 'Average steps are down ${c.stepsDropPct!.abs().round()}% over 14 days. That often comes before a stall. Walk quests added.',
         priority: 65,
         walksPerDay: walks < 2 ? 2 : walks,
       ));
@@ -318,7 +318,7 @@ abstract final class AdvicePolicy {
     if (c.shortSleepLastNight) {
       out.add(const EngineAdvice(
         type: AdviceType.shortSleep,
-        title: 'Short night — go easy',
+        title: 'Short night, go easy',
         why: 'Under 6 h of sleep raises appetite and water retention. Today’s step goal is gentler.',
         priority: 58,
         stepGoalDelta: -1500,

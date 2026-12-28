@@ -127,7 +127,7 @@ abstract final class ReminderPlanner {
     }
 
     if (on(ReminderType.weighIn) && !i.weighedIn) {
-      add(90, ReminderType.weighIn, 0, i.wakeMinute + 15, 'Morning weigh-in', 'Step on the scale before breakfast — the trend does the rest.', 'weight');
+      add(90, ReminderType.weighIn, 0, i.wakeMinute + 15, 'Morning weigh-in', 'Step on the scale before breakfast. The trend does the rest.', 'weight');
     }
     if (on(ReminderType.meal)) {
       var idx = 0;
@@ -141,7 +141,7 @@ abstract final class ReminderPlanner {
     if (on(ReminderType.walk)) {
       var idx = 0;
       for (final w in i.walks) {
-        add(70 - idx, ReminderType.walk, idx, minuteOfDay(w.plan.start), 'Walk quest is live', '${w.plan.minutes} minutes now — ${w.plan.reason}', 'quest?id=${w.questId}');
+        add(70 - idx, ReminderType.walk, idx, minuteOfDay(w.plan.start), 'Walk quest is live', '${w.plan.minutes} minutes now. ${w.plan.reason}', 'quest?id=${w.questId}');
         idx++;
       }
     }

@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:math' as math;
 
 import 'package:drift/drift.dart';
+import 'package:forkcast/core/format.dart';
 import 'package:forkcast/data/db/database.dart';
 import 'package:forkcast/data/health/health_gateway.dart';
 import 'package:forkcast/data/repos/food_repository.dart';
@@ -71,10 +72,16 @@ class Dashboard {
     required this.snapshots,
     required this.tdeeExplanation,
     required this.activityAdjustment,
+    this.weighIns14 = 0,
+    this.completeDays14 = 0,
     this.purchases = const [],
     this.results = const {},
     this.usual,
   });
+
+  /// What the trend is read from: the last 14 days.
+  final int weighIns14;
+  final int completeDays14;
 
   /// Match result per day (yyyymmdd) of every scored day.
   final Map<int, MatchResult> results;
@@ -725,13 +732,15 @@ class EngineService {
       nextCheckInDays: TargetEngine.daysUntilCheckIn(addDays(today, 1), p.checkInWeekday) + 1,
       winsPaused: pausedUntilOk,
       underFuelNote: underFueled7 >= 3
-          ? 'Intake was under your safety floor on $underFueled7 of the last 7 days. Your body needs enough fuel to train and recover — calorie-based wins pause until you’re back above ${floor.round()} kcal.'
+? 'You were under your minimum of ${Fmt.number(floor)} kcal on $underFueled7 of the last 7 days. Wins wait until you’re back above it.'
           : null,
       healthInputs: healthInputs,
       game: game,
       snapshots: await (db.select(db.engineSnapshots)..orderBy([(s) => OrderingTerm(expression: s.date)])).get(),
       tdeeExplanation: tdeeExplanation,
       activityAdjustment: activityAdj,
+      weighIns14: trend.weighInsInLast(14, today),
+      completeDays14: complete14,
       purchases: await db.select(db.purchases).get(),
       results: {
         for (final s in await db.select(db.dayStatuses).get())
@@ -927,7 +936,7 @@ class EngineService {
     final notes = <String>[];
     final avgSleep = sleepRows.isEmpty ? null : mean(sleepRows.map((r) => r.value));
     if (avgSleep != null && avgSleep < 390) {
-      notes.add('Average sleep was ${(avgSleep / 60).toStringAsFixed(1)} h — short sleep raises appetite and water retention, which can mask fat loss.');
+      notes.add('Average sleep was ${(avgSleep / 60).toStringAsFixed(1)} h. Short sleep raises appetite and water retention, which can mask fat loss.');
     }
     if (weekday.isNotEmpty && weekend.isNotEmpty && mean(weekend) - mean(weekday) > 300) {
       notes.add('Weekends averaged ${(mean(weekend) - mean(weekday)).round()} kcal more than weekdays.');
@@ -935,7 +944,7 @@ class EngineService {
     final adviceDiet = dash.advice.where((a) => a.type == AdviceType.dietBreak);
     if (adviceDiet.isNotEmpty) notes.add(adviceDiet.first.why);
     final rhrRows = dash.healthInputs.where((h) => h.label == 'Resting HR' && h.value.contains('elevated'));
-    if (rhrRows.isNotEmpty) notes.add('Resting heart rate is elevated — a sign to prioritise recovery; consider a diet break sooner.');
+    if (rhrRows.isNotEmpty) notes.add('Resting heart rate is elevated, a sign to rest more. Consider a diet break sooner.');
     return WeeklyReview(
       from: from,
       to: to,

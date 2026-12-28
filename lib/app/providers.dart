@@ -8,6 +8,7 @@ import 'package:forkcast/data/repos/body_repository.dart';
 import 'package:forkcast/data/repos/food_repository.dart';
 import 'package:forkcast/data/repos/log_repository.dart';
 import 'package:forkcast/data/repos/profile_repository.dart';
+import 'package:forkcast/data/repos/shop_repository.dart';
 import 'package:forkcast/data/services/backup_service.dart';
 import 'package:forkcast/data/services/capture_service.dart';
 import 'package:forkcast/data/services/day_service.dart';
@@ -40,6 +41,8 @@ final logRepoProvider = Provider((ref) {
   });
 });
 final profileRepoProvider = Provider((ref) => ProfileRepository(ref.watch(dbProvider)));
+final shopRepoProvider = Provider((ref) => ShopRepository(ref.watch(dbProvider)));
+
 final bodyRepoProvider = Provider((ref) {
   final sync = ref.watch(healthSyncProvider);
   return BodyRepository(ref.watch(dbProvider), onWeightWritten: sync.enqueueWeight, onSamplesRemoved: sync.enqueueDeleteSamples);

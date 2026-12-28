@@ -422,6 +422,8 @@ class FoodRepository {
     });
   }
 
+  Future<void> unarchiveRecipe(int id) => (db.update(db.recipes)..where((r) => r.id.equals(id))).write(const RecipesCompanion(archived: Value(false)));
+
   Future<void> archiveRecipe(int id) =>
       (db.update(db.recipes)..where((r) => r.id.equals(id))).write(const RecipesCompanion(archived: Value(true)));
 

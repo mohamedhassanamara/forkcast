@@ -226,6 +226,7 @@ class _Hero extends StatelessWidget {
     final eaten = d.summary.kcal;
     final left = target - eaten;
     final over = left < 0;
+    final onTarget = over && eaten <= target * 1.05 && d.projection.projected == MatchResult.win;
     final size = math.min(Sizes.plate, MediaQuery.sizeOf(context).width - Space.screen * 2);
     return Column(children: [
       TourAnchor(
@@ -239,8 +240,9 @@ class _Hero extends StatelessWidget {
             semanticLabel: 'Your plate today: ${d.summary.entries.isEmpty ? 'empty' : plural(d.summary.entries.length, 'food')}. ${eaten.round()} of ${target.round()} calories.',
           ),
           Gap.v16,
-          CountUp(left.abs(), style: FcType.hero.tint(c.textPrimary)),
-          Text(over ? 'kcal over your target' : 'kcal left today', style: FcType.headline.tint(c.textSecondary)),
+          // A few bites past the target is on target, not over it.
+          CountUp(onTarget ? eaten : left.abs(), style: FcType.hero.tint(c.textPrimary)),
+          Text(onTarget ? 'kcal, right on target' : over ? 'kcal over your target' : 'kcal left today', style: FcType.headline.tint(c.textSecondary)),
         ]),
       ),
       Gap.v8,
@@ -249,7 +251,7 @@ class _Hero extends StatelessWidget {
           target: TourTarget.todayProjection,
           child: TourAnchor(
             target: TourTarget.todayMatch,
-            child: Text(d.projection.text, textAlign: TextAlign.center, style: FcType.subhead.tint(c.textSecondary)),
+            child: Text(_outlook(d), textAlign: TextAlign.center, style: FcType.subhead.tint(c.textSecondary)),
           ),
         ),
       if (d.activityAdjustment != 0)
@@ -313,7 +315,7 @@ class _FigCornerState extends ConsumerState<_FigCorner> {
 
     switch (next) {
       case NextNote(:final text):
-        return says(text, mood: FigMood.happy);
+        return says('Let’s eat a bit more this week.', detail: text, mood: FigMood.happy);
       case NextWalk(:final quest):
         final end = quest.spec.windowEnd!;
         final left = math.max(1, end.difference(d.now).inMinutes);
@@ -439,4 +441,17 @@ class _Closed extends StatelessWidget {
       Text('Today is closed${score != null ? ' with ${score.round()} points' : ''}. See you tomorrow.', textAlign: TextAlign.center, style: FcType.subhead.tint(c.textSecondary)),
     ]);
   }
+}
+
+/// Is today being won? One short line; the engine's projection decides.
+String _outlook(Dashboard d) {
+  final protein = d.targets.proteinG > 0 && d.summary.protein < d.targets.proteinG * .9;
+  if (d.summary.entries.isEmpty) return 'Your first meal starts the day.';
+  if (d.now.hour >= 20 && d.summary.kcal < d.targets.floorKcal) return 'Have something more before you close the day. Your body needs it.';
+  return switch (d.projection.projected) {
+    MatchResult.win => protein ? 'On course for a win. Protein is what’s missing.' : 'On course for a win.',
+    MatchResult.draw => 'A little over. A draw is still yours.',
+    MatchResult.loss => 'Over today. Log it all the same, tomorrow starts fresh.',
+    _ => 'Plenty of day left.',
+  };
 }

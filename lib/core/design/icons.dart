@@ -97,7 +97,7 @@ abstract final class FcIcons {
   static const draw = IconData(0xe21c, fontFamily: 'PhosphorBold');
   static const loss = IconData(0xe03e, fontFamily: 'PhosphorBold');
   static const win = IconData(0xe08e, fontFamily: 'PhosphorBold');
-  static const underFueled = IconData(0xe0c4, fontFamily: 'PhosphorRegular');
+  static const underFueled = meal;
   static const live = IconData(0xe18a, fontFamily: 'PhosphorFill');
 }
 
