@@ -22,7 +22,8 @@ class BodyRepository {
   Future<void> deleteWeight(int id) async {
     final w = await (db.select(db.weightEntries)..where((x) => x.id.equals(id))).getSingleOrNull();
     if (w == null) return;
-    if (w.source == 'manual' && w.healthUuid != null) await onSamplesRemoved?.call([w.healthUuid!]);
+    final samples = [?w.healthUuid, ?w.bodyFatUuid];
+    if (w.source == 'manual' && samples.isNotEmpty) await onSamplesRemoved?.call(samples);
     await (db.delete(db.weightEntries)..where((x) => x.id.equals(id))).go();
   }
 

@@ -13,6 +13,8 @@ DateTime addDays(DateTime d, int n) => DateTime(d.year, d.month, d.day + n);
 /// yyyymmdd integer, stable key for a day.
 int dateKey(DateTime d) => d.year * 10000 + d.month * 100 + d.day;
 
+DateTime dayFromKey(int key) => DateTime(key ~/ 10000, key ~/ 100 % 100, key % 100);
+
 DateTime fromDateKey(int k) => DateTime(k ~/ 10000, (k ~/ 100) % 100, k % 100);
 
 bool sameDay(DateTime a, DateTime b) =>

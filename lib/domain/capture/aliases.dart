@@ -137,3 +137,9 @@ String _catalogUnitToken(String key) {
     NutrientUnit.mcg => 'mcg',
   };
 }
+
+/// Whether a declared carbohydrate convention means "without fibre".
+bool carbsExcludeFibre(Object? v) {
+  final s = v?.toString().toLowerCase() ?? '';
+  return s.contains('exclud') || s.contains('separate') || s.contains('without') || s.contains('net') || s.contains('available');
+}

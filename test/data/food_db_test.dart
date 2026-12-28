@@ -45,7 +45,7 @@ void main() {
       final kcal = n[NutrientKeys.energy]!;
       if (kcal < 20) continue; // tiny values (coffee, greens): relative error is meaningless
       final a = NutrientMath.atwater(n);
-      final b = NutrientMath.atwaterCarbIncludesFiber(n);
+      final b = NutrientMath.energyRange(n).hi;
       final err = [a, b].map((x) => (x - kcal).abs() / kcal).reduce((x, y) => x < y ? x : y);
       if (err > 0.2) exceptions.add('${f['name']}: label $kcal vs Atwater ${a.round()}/${b.round()}');
     }

@@ -55,3 +55,6 @@ website/dist/
 website/dist-lhci/
 website/.astro/
 website/.lighthouseci/
+
+# Pictures a failed golden test leaves behind
+test/**/failures/

@@ -170,7 +170,8 @@ class _LargeTitleDelegate extends SliverPersistentHeaderDelegate {
               padding: Insets.h(Space.touch * 2 + Space.x2),
               child: AnimatedOpacity(
                 duration: Motion.fast,
-                opacity: collapsed ? 1 : 0,
+                // At large text sizes the buttons need the room.
+                opacity: collapsed && MediaQuery.textScalerOf(context).scale(1) < 1.4 ? 1 : 0,
                 child: Semantics(excludeSemantics: !collapsed, child: Text(title, textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis, style: FcType.headline.tint(c.textPrimary))),
               ),
             ),

@@ -1,6 +1,13 @@
 /// Forkcast design system: tokens and components. Screens import only this.
 library;
 
+export 'art/boss.dart';
+export 'art/cloche.dart';
+export 'art/fig.dart';
+export 'art/food_art.dart';
+export 'art/jar.dart';
+export 'art/medal.dart';
+export 'art/plate.dart';
 export 'brand.dart';
 export 'colors.dart';
 export 'components/basics.dart';
@@ -13,9 +20,13 @@ export 'components/metrics.dart';
 export 'components/page.dart';
 export 'components/sheet.dart';
 export 'components/surfaces.dart';
+export 'components/system_paste.dart';
+export 'components/table.dart';
 export 'components/tour.dart';
+export 'components/wheels.dart';
 export 'icons.dart';
 export 'motion.dart';
+export 'sound.dart';
 export 'spacing.dart';
 export 'theme.dart';
 export 'typography.dart';

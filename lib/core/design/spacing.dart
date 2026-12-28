@@ -10,6 +10,9 @@ abstract final class Space {
   static const double x6 = 24;
   static const double x8 = 32;
   static const double x10 = 40;
+  static const double x14 = 56;
+  static const double x12 = 48;
+  static const double x20 = 80;
 
   /// Horizontal screen padding.
   static const double screen = x5;
@@ -54,11 +57,12 @@ abstract final class Gap {
   static const h20 = SizedBox(width: Space.x5);
 }
 
-/// Radii: 10 chips/inputs, 16 cards, 24 sheets, full pills.
+/// Radii: 14 chips/inputs, 24 trays, 32 sheets, full pills.
 abstract final class Radii {
-  static const double chip = 10;
-  static const double card = 16;
-  static const double sheet = 24;
+  static const sheetTop = BorderRadius.vertical(top: Radius.circular(sheet));
+  static const double chip = 14;
+  static const double card = 24;
+  static const double sheet = 32;
   static const double pill = 999;
 
   static const chipR = BorderRadius.all(Radius.circular(chip));
@@ -81,11 +85,16 @@ abstract final class Sizes {
   static const double icon = 22;
   static const double iconSmall = 16;
   static const double iconLarge = 28;
-  static const double button = 52;
-  static const double buttonSmall = 36;
-  static const double ring = 216;
+  static const double button = 56;
+  static const double buttonSmall = 38;
+  static const double ring = 232;
+  static const double plate = 300;
+
+  /// The largest share of the screen height the plate may take.
+  static const double plateOfHeight = .3;
+  static const double fig = 84;
   static const double badge = 96;
-  static const double bar = 6;
-  static const double barThick = 10;
-  static const double tabBar = 56;
+  static const double bar = 8;
+  static const double barThick = 14;
+  static const double tabBar = 62;
 }

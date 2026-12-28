@@ -1,24 +1,20 @@
 import type { ImageMetadata } from 'astro';
 
-/**
- * Screenshot names written by `tool/capture_screenshots.sh` into
- * `src/assets/screenshots/{light,dark}/<name>.png`. The site references only
- * these names, so regenerated screenshots drop straight in.
- */
-export const SCREEN_NAMES = [
-  'today',
-  'capture_review',
-  'food_search',
-  'recipe_composer',
-  'progress',
-  'micros_heatmap',
-  'game',
-  'boss',
-  'match_result',
-  'tour_spotlight',
-] as const;
+/** Written by tool/website_assets.sh into src/assets/screenshots/{light,dark}/. Alt text says what each one shows. */
+export const SCREENS = {
+  today: 'Today in Forkcast: a plate with egg, toast, avocado and orange, a ring around it, 1,503 calories left, and what is left of protein, carbs and fat.',
+  portion: 'Adding roasted chicken breast: a ruler set to 160 grams, 264 calories, and the vitamins that portion adds.',
+  pantry: 'The Pantry: rows of jars, one per vitamin or mineral, each filled to today’s share of its target, the emptiest first.',
+  jar: 'The vitamin D jar, open: 2.7 of 15 micrograms, and foods that fill it, each with a plus button.',
+  review: 'A pasted meal on its plate: chicken and rice, 470 calories, one food marked as worth a look.',
+  target: 'What your body uses: 2,074 calories a day, and each change of target with its reason and the days it came from.',
+  week: 'The weekly story, first page: A steady week, with the result of each day.',
+  path: 'The season path: 28 stepping stones with Fig standing on today, the Plateau boss, and a 59-day logging streak.',
+  shop: 'The shop: a bow, scarf, sunglasses, hats and a crown for Fig, priced in coins earned in the app.',
+  recipe: 'A chili recipe: ingredients on a plate, 264 calories per serving, each ingredient with its weight.',
+} as const;
 
-export type ScreenName = (typeof SCREEN_NAMES)[number];
+export type ScreenName = keyof typeof SCREENS;
 
 const files = import.meta.glob<{ default: ImageMetadata }>('../assets/screenshots/*/*.png', { eager: true });
 
@@ -28,19 +24,11 @@ export function screen(theme: 'light' | 'dark', name: ScreenName): ImageMetadata
   return mod.default;
 }
 
-/** Alt text: what each screen shows. */
-export const SCREEN_ALT: Record<ScreenName, string> = {
-  today:
-    'Forkcast Today screen: a large calorie ring with calories left, protein, carbs and fat bars, the week strip and buttons to paste a capture or add food.',
-  capture_review:
-    'Capture review screen: the foods parsed from a pasted AI meal capture, each with grams, calories and a confidence note, ready to confirm.',
-  food_search: 'Food search: results from the verified USDA food list with calories per portion.',
-  recipe_composer: 'Recipe composer: ingredients with gram amounts adding up to per-serving calories and macros.',
-  progress: 'Progress screen: weigh-ins with a smoothed trend line and the estimated energy expenditure.',
-  micros_heatmap:
-    'Micronutrient heatmap on the Progress screen: one row per vitamin or mineral, one cell per day, shaded by share of target.',
-  game: 'Game screen: rank badge, level progress, recent match results and today’s quests.',
-  boss: 'Plateau Boss card with its HP bar, the reason it appeared, and the walking quests that damage it.',
-  match_result: 'Match result: the day is scored as a win, draw or loss, with the points earned.',
-  tour_spotlight: 'Guided tour step: a spotlight on one part of the Today screen with a short explanation.',
-};
+const art = import.meta.glob<{ default: ImageMetadata }>('../assets/art/*.png', { eager: true });
+
+/** A drawing rendered from the app's own painters. */
+export function drawing(name: string): ImageMetadata {
+  const mod = art[`../assets/art/${name}.png`];
+  if (!mod) throw new Error(`Missing drawing: src/assets/art/${name}.png`);
+  return mod.default;
+}

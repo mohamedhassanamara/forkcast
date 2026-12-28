@@ -156,6 +156,9 @@ abstract final class DayScoring {
       }
       return (projected: MatchResult.draw, text: '$over kcal over the band — a Draw is still on.');
     }
+    if (kcal < kcalTarget / 3) {
+      return (projected: MatchResult.pending, text: 'Too early to call: $kcalLeft kcal${proteinLeft > 0 ? ' and $proteinLeft g protein' : ''} to go.');
+    }
     final p = proteinLeft > 0 ? ' and $proteinLeft g protein' : '';
     if (kcalLeft <= 0) {
       return (projected: MatchResult.win, text: 'In the band — on pace for a Win${proteinLeft > 0 ? '; $proteinLeft g protein to go' : ''}.');

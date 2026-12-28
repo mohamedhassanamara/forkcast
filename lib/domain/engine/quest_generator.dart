@@ -107,7 +107,7 @@ abstract final class QuestGenerator {
         out.addAll(c.walks.take(1).map(walk));
       case DriftState.adherenceProblem:
         out.add(QuestSpec(type: QuestType.logWithin30, title: 'Log each meal within 30 min', description: 'Fresh logs are the most accurate ones.', xp: 40, verification: QuestVerification.autoLog, windowEnd: endOfDay, params: const {'minutes': 30}, comeback: true));
-        out.add(QuestSpec(type: QuestType.logAllMealsBy21, title: 'Log every meal by 21:00', description: 'Fix logging first — targets only change on solid data.', xp: 40, verification: QuestVerification.autoLog, windowEnd: evening, comeback: true));
+        out.add(QuestSpec(type: QuestType.logAllMealsBy21, title: 'Log every meal by 21:00', description: 'Full days are what your target is built from.', xp: 40, verification: QuestVerification.autoLog, windowEnd: evening, comeback: true));
         out.add(QuestSpec(type: QuestType.closeDay, title: 'Close the day', description: 'Tap “Close day” once everything is in.', xp: 20, verification: QuestVerification.autoLog, windowEnd: endOfDay));
         out.addAll(c.walks.take(1).map(walk));
       case DriftState.onTrack:
@@ -128,7 +128,7 @@ abstract final class QuestGenerator {
     }
 
     if (c.weakWeekends && (day.weekday == DateTime.saturday || day.weekday == DateTime.sunday) && comeback) {
-      out.add(QuestSpec(type: QuestType.weekendBand, title: 'Weekend in the band', description: 'Weekends are your weak spot — keep today inside the calorie band.', xp: 50, verification: QuestVerification.autoNutrient, windowEnd: endOfDay, comeback: true));
+      out.add(QuestSpec(type: QuestType.weekendBand, title: 'Weekend in the band', description: 'Weekends run higher for you. Keep today near your target.', xp: 50, verification: QuestVerification.autoNutrient, windowEnd: endOfDay, comeback: true));
     } else if (c.lowProteinDays7 >= 4 && !out.any((q) => q.type == QuestType.hitProtein)) {
       out.add(QuestSpec(type: QuestType.hitProtein, title: 'Hit your protein', description: 'Protein was short on ${c.lowProteinDays7} of the last 7 days.', xp: 30, verification: QuestVerification.autoNutrient, windowEnd: endOfDay));
     }

@@ -9,11 +9,14 @@ import 'package:forkcast/app/navigation.dart';
 import 'package:forkcast/app/providers.dart';
 import 'package:forkcast/core/design/design.dart';
 import 'package:forkcast/domain/engine/dates.dart';
+import 'package:forkcast/domain/entities/enums.dart';
 import 'package:forkcast/features/capture/capture_prompt_screen.dart';
 import 'package:forkcast/features/capture/paste_flow.dart';
 import 'package:forkcast/features/foods/recipe_composer_screen.dart';
+import 'package:forkcast/features/log/log_screen.dart';
 import 'package:forkcast/features/settings/health_settings_screen.dart';
 import 'package:forkcast/features/settings/reminders_screen.dart';
+import 'package:forkcast/features/settings/settings_screen.dart';
 import 'package:forkcast/features/tour/tour_controller.dart';
 import 'package:forkcast/features/tour/tour_host.dart';
 import 'package:forkcast/features/tour/tour_models.dart';
@@ -164,23 +167,25 @@ class _TourOverlayState extends ConsumerState<TourOverlay> with TickerProviderSt
     switch (step.route) {
       case TourRoute.today:
         tab(AppTab.today);
+      case TourRoute.pantry:
+        tab(AppTab.pantry);
       case TourRoute.log:
-        tab(AppTab.log);
+        await push(AppTab.today, LogScreen(target: LogTarget(dayOf(ref.read(clockProvider)()), MealSlot.fromTime(ref.read(clockProvider)())), focus: false));
       case TourRoute.progress:
         tab(AppTab.progress);
       case TourRoute.game:
         tab(AppTab.game);
       case TourRoute.settings:
-        tab(AppTab.settings);
+        await push(AppTab.today, const SettingsScreen());
       case TourRoute.capturePrompt:
-        await push(AppTab.settings, const CapturePromptScreen());
+        await push(AppTab.today, const CapturePromptScreen());
       case TourRoute.healthSettings:
-        await push(AppTab.settings, const HealthSettingsScreen());
+        await push(AppTab.today, const HealthSettingsScreen());
       case TourRoute.reminders:
-        await push(AppTab.settings, const RemindersScreen());
+        await push(AppTab.today, const RemindersScreen());
       case TourRoute.recipeComposer:
         final id = await widget.session.sandbox.demoRecipeId();
-        await push(AppTab.log, RecipeComposerScreen(recipeId: id));
+        await push(AppTab.today, RecipeComposerScreen(recipeId: id));
       case TourRoute.captureReview:
         tab(AppTab.today);
         _pasteSample();

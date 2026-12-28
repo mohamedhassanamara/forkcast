@@ -1,545 +1,541 @@
 import 'dart:async';
-import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forkcast/app/navigation.dart';
 import 'package:forkcast/app/providers.dart';
 import 'package:forkcast/core/design/design.dart' hide SourceBadge;
 import 'package:forkcast/core/format.dart';
+import 'package:forkcast/data/db/database.dart';
 import 'package:forkcast/data/repos/food_repository.dart';
 import 'package:forkcast/data/repos/log_repository.dart';
 import 'package:forkcast/domain/engine/dates.dart';
 import 'package:forkcast/domain/entities/enums.dart';
 import 'package:forkcast/domain/nutrients/catalog.dart';
+import 'package:forkcast/domain/nutrients/nutrient_math.dart';
 import 'package:forkcast/features/capture/paste_flow.dart';
 import 'package:forkcast/features/foods/custom_food_screen.dart';
 import 'package:forkcast/features/foods/food_badges.dart';
 import 'package:forkcast/features/foods/recipe_composer_screen.dart';
 import 'package:forkcast/features/log/add_food_sheet.dart';
+import 'package:forkcast/features/log/log_actions.dart';
 import 'package:forkcast/features/today/entry_sheets.dart';
 import 'package:forkcast/features/tour/tour_anchor.dart';
 import 'package:material_ui/material_ui.dart';
 
+/// Opens the food finder for a day and meal, ready to type.
+Future<void> openLog(BuildContext context, LogTarget target, {bool focus = true}) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => LogScreen(target: target, focus: focus), fullscreenDialog: true));
+
+/// Everything the finder shows before typing.
+typedef _Shelf = ({UsualMeal? usual, List<FoodHit> now, List<({MealTemplate template, List<MealTemplateItem> items})> meals, List<RecipeDetail> recipes, List<LogEntry> logged});
+
 class LogScreen extends ConsumerStatefulWidget {
-  const LogScreen({super.key});
+  const LogScreen({required this.target, super.key, this.focus = true});
+  final LogTarget target;
+  final bool focus;
   @override
   ConsumerState<LogScreen> createState() => _LogScreenState();
 }
 
 class _LogScreenState extends ConsumerState<LogScreen> {
   final _query = TextEditingController();
+  late LogTarget _target = widget.target;
+  bool _choosing = false;
   FoodFilter _filter = FoodFilter.all;
-  Future<List<FoodHit>>? _results;
-  Timer? _debounce;
+  List<FoodHit>? _hits;
+  _Shelf? _shelf;
+  List<FoodHit> _starters = const [];
+  int _turn = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_load());
+  }
 
   @override
   void dispose() {
     _query.dispose();
-    _debounce?.cancel();
     super.dispose();
   }
 
-  void _search() {
-    _debounce?.cancel();
-    _debounce = Timer(Motion.debounce, () {
-      if (!mounted) return;
-      final q = _query.text.trim();
-      final next = q.isEmpty && _filter == FoodFilter.all ? null : ref.read(foodRepoProvider).search(q, filter: _filter);
-      setState(() {
-        _results = next;
-      });
-    });
+  bool get _browsing => _query.text.trim().isEmpty && _filter == FoodFilter.all;
+
+  /// Every keystroke searches; only the newest answer is shown.
+  Future<void> _search() async {
+    final turn = ++_turn;
+    if (_browsing) {
+      setState(() => _hits = null);
+      return;
+    }
+    final hits = await ref.read(foodRepoProvider).search(_query.text, filter: _filter, now: _when);
+    if (mounted && turn == _turn) setState(() => _hits = hits);
   }
 
-  LogTarget _resolve(LogTarget? t) {
+  /// The time habits are ranked for: now, or the meal's usual time.
+  DateTime get _when {
     final now = ref.read(clockProvider)();
-    return t ?? LogTarget(dayOf(now), MealSlot.fromTime(now));
+    return sameDay(_target.day, now) && MealSlot.fromTime(now) == _target.slot ? now : atMinute(dayOf(now), _target.slot.defaultMinuteOfDay);
+  }
+
+  Future<void> _load() async {
+    final foods = ref.read(foodRepoProvider);
+    final logs = ref.read(logRepoProvider);
+    final t = _target;
+    final logged = [for (final e in await logs.forDay(t.day)) if (e.mealSlot == t.slot) e];
+    final shelf = (
+      usual: logged.isEmpty ? await logs.usualMeal(t.slot, t.day) : null,
+      now: [for (final h in await foods.search('', limit: 14, now: _when)) if (h.uses > 0) h],
+      meals: await foods.templates(),
+      recipes: await foods.listRecipes(),
+      logged: logged,
+    );
+    final starters = shelf.now.isEmpty ? await foods.starters(t.slot) : const <FoodHit>[];
+    if (mounted && t == _target) {
+      setState(() {
+        _shelf = shelf;
+        _starters = starters;
+      });
+    }
+  }
+
+  void _retarget(LogTarget t) {
+    setState(() => _target = t);
+    unawaited(_load());
+    unawaited(_search());
   }
 
   Future<void> _open(FoodHit hit) async {
     FocusScope.of(context).unfocus();
-    final target = _resolve(ref.read(logTargetProvider));
-    final added = await showAddFoodSheet(context, hit: hit, day: target.day, slot: target.slot);
-    if ((added ?? false) && mounted) showToast(context, 'Added ${hit.name} to ${target.slot.label}', icon: FcIcons.check);
+    final added = await showAddFoodSheet(context, hit: hit, day: _target.day, slot: _target.slot);
+    if ((added ?? false) && mounted) {
+      _query.clear();
+      unawaited(_search());
+    }
   }
+
+  /// One tap: the same amount as last time.
+  Future<void> _addAgain(FoodHit h) async {
+    final g = h.lastGrams!;
+    final actions = LogActions(ref, context);
+    final per100 = await ref.read(foodRepoProvider).per100(h.id);
+    await actions.add([
+      LogDraft(name: h.name, slot: _target.slot, eatenAt: actions.timeFor(_target.day, _target.slot), day: _target.day, grams: g, nutrients: NutrientMath.scalePer100(per100, g), foodId: h.id),
+    ], message: 'Added ${Fmt.grams(g)} ${h.name}');
+  }
+
+  Future<void> _addMeal(({MealTemplate template, List<MealTemplateItem> items}) m) {
+    final actions = LogActions(ref, context);
+    final at = actions.timeFor(_target.day, _target.slot);
+    return actions.add([
+      for (final i in m.items)
+        LogDraft(name: i.name, slot: _target.slot, eatenAt: at, day: _target.day, grams: i.grams, nutrients: decodeNutrients(i.nutrientsJson ?? '{}'), foodId: i.foodId, recipeId: i.recipeId),
+    ], message: 'Added ${m.template.name}');
+  }
+
+  void _push(Widget page) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
 
   static String _filterLabel(FoodFilter f) => switch (f) {
         FoodFilter.all => 'All',
         FoodFilter.verified => 'Verified',
-        FoodFilter.mine => 'Mine',
-        FoodFilter.ai => 'AI',
+        FoodFilter.mine => 'My foods',
+        FoodFilter.ai => 'From Gemini',
         FoodFilter.recipes => 'Recipes',
       };
 
   @override
   Widget build(BuildContext context) {
     final c = context.fc;
-    ref.watch(dataVersionProvider);
-    final target = _resolve(ref.watch(logTargetProvider));
-    final today = dayOf(ref.read(clockProvider)());
-    final scale = MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 1.6);
-    return LargeTitlePage(
-      title: 'Log food',
-      showBack: false,
-      subtitle: '${target.slot.label.toUpperCase()} · ${sameDay(target.day, today) ? 'TODAY' : Fmt.day(target.day).toUpperCase()}',
-      bottom: PreferredSize(
-        preferredSize: Size.fromHeight(Space.x1 + (Space.touch + Space.x2) * scale + Space.x2 + Space.touch * scale + Space.x1),
-        child: ColoredBox(
-          color: c.bg,
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Padding(
-              padding: Insets.fromLTRB(Space.screen, Space.x1, Space.screen, Space.x2),
-              child: TourAnchor(
-                target: TourTarget.logSearch,
-                child: TextField(
-                key: const Key('food-search'),
-                controller: _query,
-                textInputAction: TextInputAction.search,
-                style: FcType.body.tint(c.textPrimary),
-                decoration: InputDecoration(
-                  hintText: 'Search foods and recipes',
-                  prefixIcon: Icon(FcIcons.search, color: c.textTertiary, size: Sizes.icon - 2),
-                  suffixIcon: _query.text.isEmpty
-                      ? null
-                      : FcIconButton(
-                          icon: FcIcons.close,
-                          label: 'Clear search',
-                          color: c.textTertiary,
-                          onPressed: () {
-                            _query.clear();
-                            _search();
-                          },
-                        ),
-                ),
-                onChanged: (_) {
-                  setState(() {});
-                  _search();
-                },
-              ),
-              ),
-            ),
-            TourAnchor(
-              target: TourTarget.logFilters,
-              child: SizedBox(
-              height: Space.touch * scale,
-              child: ListView(
-                scrollDirection: Axis.horizontal,
-                padding: Insets.h(Space.screen),
-                children: [
-                  for (final f in FoodFilter.values)
-                    Padding(
-                      padding: Insets.only(r: Space.x2),
-                      child: FcChoiceChip(
-                        label: _filterLabel(f),
-                        selected: _filter == f,
-                        onTap: () {
-                          setState(() => _filter = f);
-                          _search();
-                        },
-                      ),
-                    ),
-                ],
-              ),
-            ),
-            ),
-          ]),
-        ),
-      ),
-      slivers: [
-        if (_results != null)
-          _ResultsSliver(future: _results!, onTap: _open, query: _query.text)
-        else ...[
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: Insets.fromLTRB(Space.screen, Space.x3, Space.screen, 0),
-              child: _Destination(
-                target: target,
-                today: today,
-                onDay: (d) => ref.read(logTargetProvider.notifier).set(LogTarget(d, target.slot)),
-                onSlot: (s) => ref.read(logTargetProvider.notifier).set(LogTarget(target.day, s)),
-              ),
-            ),
-          ),
-          SliverToBoxAdapter(child: _Browse(onTap: _open, target: target)),
-        ],
-      ],
-    );
-  }
-}
-
-/// Where new entries go: the day and the meal.
-class _Destination extends StatelessWidget {
-  const _Destination({required this.target, required this.today, required this.onDay, required this.onSlot});
-  final LogTarget target;
-  final DateTime today;
-  final ValueChanged<DateTime> onDay;
-  final ValueChanged<MealSlot> onSlot;
-
-  @override
-  Widget build(BuildContext context) {
-    final days = [for (var i = 6; i >= -1; i--) addDays(today, -i)];
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      DateStrip(days: days, selected: target.day, today: today, onSelect: onDay, weekday: Fmt.weekday),
-      Gap.v16,
-      FcSegmented<MealSlot>(values: MealSlot.values, selected: target.slot, label: (s) => s.label, onChanged: onSlot),
-    ]);
-  }
-}
-
-/// Rows on one surface with inset hairlines.
-class _RowGroup extends StatelessWidget {
-  const _RowGroup({required this.children});
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.fc;
-    return DecoratedBox(
-      decoration: BoxDecoration(color: c.surface1, borderRadius: Radii.cardR, boxShadow: Elevation.soft(c.shadow)),
-      child: ClipRRect(
-        borderRadius: Radii.cardR,
+    ref.listen(dataVersionProvider, (_, _) {
+      unawaited(_load());
+      unawaited(_search());
+    });
+    final now = ref.read(clockProvider)();
+    final today = dayOf(now);
+    final dayLabel = sameDay(_target.day, today)
+        ? 'today'
+        : sameDay(_target.day, addDays(today, -1))
+            ? 'yesterday'
+            : sameDay(_target.day, addDays(today, 1))
+                ? 'tomorrow'
+                : Fmt.shortDay(_target.day);
+    final scale = MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 1.8);
+    final hits = _hits;
+    final shelf = _shelf;
+    final logged = shelf?.logged ?? const <LogEntry>[];
+    return Scaffold(
+      backgroundColor: c.bg,
+      body: SafeArea(
+        bottom: false,
         child: Column(children: [
-          for (var i = 0; i < children.length; i++) ...[
-            if (i > 0) Padding(padding: Insets.only(l: Space.x4), child: Divider(height: Elevation.hairline, color: c.border)),
-            children[i],
-          ],
-        ]),
-      ),
-    );
-  }
-}
-
-class _ResultsSliver extends StatelessWidget {
-  const _ResultsSliver({required this.future, required this.onTap, required this.query});
-  final Future<List<FoodHit>> future;
-  final ValueChanged<FoodHit> onTap;
-  final String query;
-
-  @override
-  Widget build(BuildContext context) => FutureBuilder<List<FoodHit>>(
-        future: future,
-        builder: (context, snap) {
-          final hits = snap.data;
-          if (hits == null) {
-            return SliverPadding(
-              padding: Insets.fromLTRB(Space.screen, Space.x3, Space.screen, 0),
-              sliver: SliverList.list(children: [for (var i = 0; i < 5; i++) Padding(padding: Insets.only(b: Space.x2), child: const Skeleton(height: Space.touch + Space.x4))]),
-            );
-          }
-          if (hits.isEmpty) {
-            return SliverToBoxAdapter(
-              child: EmptyState(
-                art: EmptyArt.search,
-                title: query.trim().isEmpty ? 'Nothing here yet' : 'No match for “${query.trim()}”',
-                message: 'Try a simpler word, or create it yourself.',
-                action: FcButton.secondary(
-                  label: 'Create “${query.trim().isEmpty ? 'food' : query.trim()}”',
-                  icon: FcIcons.add,
-                  expand: false,
-                  onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => CustomFoodScreen(initialName: query))),
-                ),
-              ),
-            );
-          }
-          return SliverPadding(
-            padding: Insets.fromLTRB(Space.screen, Space.x3, Space.screen, 0),
-            sliver: SliverToBoxAdapter(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Padding(
-                  padding: Insets.only(l: Space.x1, b: Space.x2),
-                  child: Text('${hits.length} result${hits.length == 1 ? '' : 's'}', style: FcType.footnote.tint(context.fc.textSecondary)),
-                ),
-                _RowGroup(children: [
-                  for (final (i, h) in hits.indexed) TourAnchor(target: TourTarget.logFirstResult, enabled: i == 0, child: FoodHitTile(hit: h, onTap: () => onTap(h))),
-                ]),
-              ]),
-            ),
-          );
-        },
-      );
-}
-
-/// Search / browse row: name, source, protein — kcal as the number on the right.
-class FoodHitTile extends StatelessWidget {
-  const FoodHitTile({required this.hit, required this.onTap, super.key});
-  final FoodHit hit;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.fc;
-    final p = hit.proteinPer100;
-    final meta = [
-      if (p != null) 'P ${p.toStringAsFixed(p < 10 ? 1 : 0)} g',
-      ?hit.brand,
-    ].join(' · ');
-    return Material(
-      color: c.surface1,
-      child: InkWell(
-        onTap: onTap,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: Space.touch + Space.x3),
-          child: Padding(
-            padding: Insets.hv(Space.x4, Space.x2 + 2),
+          Padding(
+            padding: Insets.fromLTRB(Space.x2, Space.x1, Space.screen, Space.x1),
             child: Row(children: [
+              FcIconButton(icon: FcIcons.close, label: 'Close', onPressed: () => Navigator.of(context).maybePop()),
               Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                  Text(hit.name, style: FcType.body.tint(c.textPrimary), maxLines: 2, overflow: TextOverflow.ellipsis),
-                  const SizedBox(height: 2),
-                  Row(children: [
-                    SourceBadge(source: hit.source, verified: hit.verified, recipe: hit.isRecipe, compact: true),
-                    if (meta.isNotEmpty) ...[
+                child: Pressable(
+                  onTap: () => setState(() => _choosing = !_choosing),
+                  semanticLabel: 'Adding to ${_target.slot.label}, $dayLabel. Change',
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: Space.touch),
+                    child: Row(children: [
+                      Flexible(child: Text('${_target.slot.label} $dayLabel', style: FcType.title2.tint(c.textPrimary), maxLines: 1, overflow: TextOverflow.ellipsis)),
                       Gap.h4,
-                      Flexible(child: Text(meta, style: FcType.footnote.tabular.tint(c.textSecondary), maxLines: 1, overflow: TextOverflow.ellipsis)),
-                    ],
-                  ]),
-                ]),
+                      AnimatedRotation(turns: _choosing ? .5 : 0, duration: Motion.base, child: Icon(FcIcons.down, size: Sizes.iconSmall + 2, color: c.textSecondary)),
+                    ]),
+                  ),
+                ),
               ),
-              Gap.h12,
-              if (hit.kcalPer100 != null)
-                Column(crossAxisAlignment: CrossAxisAlignment.end, mainAxisSize: MainAxisSize.min, children: [
-                  Text('${hit.kcalPer100!.round()}', style: FcType.headline.tabular.tint(c.textPrimary)),
-                  Text('kcal/100 g', style: FcType.caption.tint(c.textTertiary)),
-                ]),
             ]),
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _Browse extends ConsumerWidget {
-  const _Browse({required this.onTap, required this.target});
-  final ValueChanged<FoodHit> onTap;
-  final LogTarget target;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    ref.watch(dataVersionProvider);
-    final foods = ref.read(foodRepoProvider);
-    final c = context.fc;
-    void push(Widget page) => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => page));
-    return Padding(
-      padding: Insets.fromLTRB(Space.screen, Space.x6, Space.screen, Space.x4),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        _ActionTile(icon: FcIcons.paste, label: 'Paste capture', sub: 'Log a meal from your AI assistant', onTap: () => unawaited(PasteFlow.fromClipboard(context, ref))),
-        Gap.v8,
-        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Expanded(child: _ActionTile(icon: FcIcons.quickAdd, label: 'Quick add', onTap: () => unawaited(showQuickAddSheet(context, ref, slot: target.slot, day: target.day)))),
-          Gap.h8,
-          Expanded(child: _ActionTile(icon: FcIcons.add, label: 'Create food', onTap: () => push(const CustomFoodScreen()))),
-          Gap.h8,
-          Expanded(child: _ActionTile(icon: FcIcons.recipe, label: 'New recipe', onTap: () => push(const RecipeComposerScreen()))),
-        ]),
-        Gap.v32,
-        FutureBuilder(
-          future: Future.wait([foods.recentFoods(), foods.frequentFoods(limit: 8)]),
-          builder: (context, snap) {
-            if (!snap.hasData) return const Skeleton();
-            final recent = snap.data![0];
-            final frequent = snap.data![1];
-            if (recent.isEmpty) {
-              return const EmptyState(
-                art: EmptyArt.plate,
-                title: 'Your foods will live here',
-                message: 'Search 369 verified foods above. Recents show up after a few logs.',
-                compact: true,
-              );
-            }
-            return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              const SectionHeader('Recent'),
-              Wrap(spacing: Space.x2, runSpacing: Space.x2, children: [
-                for (final h in recent) _RecentChip(label: h.name, onTap: () => onTap(h)),
-              ]),
-              if (frequent.isNotEmpty) ...[
-                Gap.v32,
-                const SectionHeader('Frequent'),
-                _RowGroup(children: [for (final h in frequent) FoodHitTile(hit: h, onTap: () => onTap(h))]),
-              ],
-            ]);
-          },
-        ),
-        FutureBuilder(
-          future: foods.templates(),
-          builder: (context, snap) {
-            final ts = snap.data ?? const [];
-            if (ts.isEmpty) return const SizedBox.shrink();
-            return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              Gap.v32,
-              TourAnchor(
-                target: TourTarget.logTemplates,
-                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              const SectionHeader('Meal templates'),
-              _RowGroup(children: [
-                for (final tp in ts)
-                  _ListRow(
-                    icon: FcIcons.template,
-                    title: tp.template.name,
-                    sub: '${tp.items.length} items · ${Fmt.kcal(tp.items.fold<double>(0, (a, i) => a + ((jsonDecode(i.nutrientsJson ?? '{}') as Map<String, dynamic>)[NutrientKeys.energy] as num? ?? 0)))}',
-                    onLongPress: () async {
-                      await foods.deleteTemplate(tp.template.id);
-                      ref.read(appActionsProvider).changed();
-                    },
-                    trailing: FcIconButton(
-                      icon: FcIcons.logTemplate,
-                      label: 'Log template',
-                      color: c.textSecondary,
-                      onPressed: () async {
-                        final now = ref.read(clockProvider)();
-                        final at = DateTime(target.day.year, target.day.month, target.day.day, now.hour, now.minute);
-                        for (final i in tp.items) {
-                          await ref.read(logRepoProvider).add(LogDraft(
-                                name: i.name,
-                                slot: target.slot,
-                                eatenAt: at,
-                                grams: i.grams,
-                                nutrients: decodeNutrients(i.nutrientsJson ?? '{}'),
-                                foodId: i.foodId,
-                                recipeId: i.recipeId,
-                              ));
-                        }
-                        ref.read(appActionsProvider).changed();
-                        Haptics.success();
-                        if (context.mounted) showToast(context, 'Logged ${tp.template.name}', icon: FcIcons.check);
+          AnimatedSize(
+            duration: Motion.of(context, Motion.base),
+            curve: Motion.emphasized,
+            alignment: Alignment.topCenter,
+            child: !_choosing
+                ? const SizedBox(width: double.infinity)
+                : Padding(
+                    padding: Insets.fromLTRB(Space.screen, 0, Space.screen, Space.x3),
+                    child: Column(children: [
+                      DateStrip(days: [for (var i = 5; i >= -1; i--) addDays(today, -i)], selected: _target.day, today: today, onSelect: (d) => _retarget(LogTarget(d, _target.slot)), weekday: Fmt.weekday),
+                      Gap.v12,
+                      FcSegmented<MealSlot>(values: MealSlot.values, selected: _target.slot, label: (s) => s.label, onChanged: (s) => _retarget(LogTarget(_target.day, s))),
+                    ]),
+                  ),
+          ),
+          Padding(
+            padding: Insets.h(Space.screen),
+            child: TourAnchor(
+              target: TourTarget.logSearch,
+              child: FcSearchField(
+                fieldKey: const Key('food-search'),
+                controller: _query,
+                autofocus: widget.focus && !TourScope.active(context),
+                hint: 'Search foods and recipes',
+                onChanged: (_) => unawaited(_search()),
+                onSubmitted: (_) {
+                  final h = _hits;
+                  if (h != null && h.isNotEmpty) unawaited(_open(h.first));
+                },
+              ),
+            ),
+          ),
+          Gap.v8,
+          TourAnchor(
+            target: TourTarget.logFilters,
+            child: SizedBox(
+              height: Space.touch * scale,
+              child: ListView(scrollDirection: Axis.horizontal, padding: Insets.h(Space.screen), children: [
+                for (final f in FoodFilter.values)
+                  Padding(
+                    padding: Insets.only(r: Space.x2),
+                    child: FcChoiceChip(
+                      label: _filterLabel(f),
+                      selected: _filter == f,
+                      onTap: () {
+                        _filter = f;
+                        unawaited(_search());
+                        setState(() {});
                       },
                     ),
                   ),
               ]),
-                ]),
-              ),
-            ]);
-          },
-        ),
-        FutureBuilder(
-          future: foods.listRecipes(),
-          builder: (context, snap) {
-            final rs = snap.data ?? const [];
-            if (rs.isEmpty) return const SizedBox.shrink();
-            return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              Gap.v32,
-              const SectionHeader('Recipes'),
-              _RowGroup(children: [
-                for (final r in rs)
-                  _ListRow(
-                    icon: FcIcons.recipe,
-                    title: r.recipe.name,
-                    sub: '${(r.per100[NutrientKeys.energy] ?? 0).round()} kcal/100 g${r.recipe.servings != null ? ' · ${r.recipe.servings!.toStringAsFixed(0)} servings' : ''}',
-                    onTap: () => onTap(FoodHit(id: r.recipe.id, name: r.recipe.name, source: 'recipe', verified: false, kcalPer100: r.per100[NutrientKeys.energy], proteinPer100: r.per100[NutrientKeys.protein], isRecipe: true)),
-                    trailing: FcIconButton(
-                      icon: FcIcons.edit,
-                      label: 'Edit recipe',
-                      color: c.textSecondary,
-                      onPressed: () => push(RecipeComposerScreen(recipeId: r.recipe.id)),
+            ),
+          ),
+          Expanded(
+            child: CustomScrollView(
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+              scrollCacheExtent: FcBuildAhead.of(context) ? const ScrollCacheExtent.pixels(FcBuildAhead.extent) : null,
+              slivers: [
+                if (LogActions.isLateFor(addDays(today, -1), now) && sameDay(_target.day, today))
+                  _pad(
+                    _LateNight(
+                      day: addDays(today, -1),
+                      onYesterday: () => _retarget(LogTarget(addDays(today, -1), _target.slot)),
                     ),
                   ),
+                if (!_browsing) ...[
+                  if (hits == null)
+                    const SliverToBoxAdapter()
+                  else if (hits.isEmpty)
+                    SliverToBoxAdapter(child: _NoMatch(query: _query.text.trim(), onCreate: () => _push(CustomFoodScreen(initialName: _query.text.trim()))))
+                  else
+                    SliverPadding(
+                      padding: Insets.fromLTRB(Space.screen, Space.x2, Space.screen, Space.x6),
+                      sliver: SliverList.builder(
+                        itemCount: hits.length,
+                        itemBuilder: (_, i) => TourAnchor(
+                          target: TourTarget.logFirstResult,
+                          enabled: i == 0,
+                          child: FoodHitTile(hit: hits[i], onTap: () => unawaited(_open(hits[i])), onAdd: hits[i].lastGrams == null ? null : () => unawaited(_addAgain(hits[i]))),
+                        ),
+                      ),
+                    ),
+                ] else if (shelf != null) ...[
+                  _pad(_Ways(
+                    onPaste: () => unawaited(PasteFlow.fromClipboard(context, ref, target: _target)),
+                    onQuick: () => unawaited(showQuickAddSheet(context, ref, slot: _target.slot, day: _target.day)),
+                    onFood: () => _push(const CustomFoodScreen()),
+                    onRecipe: () => _push(const RecipeComposerScreen()),
+                  )),
+                  if (shelf.usual case final u?)
+                    _pad(_Usual(meal: u, slot: _target.slot, onAdd: () => unawaited(LogActions(ref, context).logUsual(u, _target.slot, _target.day)))),
+                  if (shelf.now.isNotEmpty) ...[
+                    _pad(SectionHeader('Often around now', padding: Insets.only(t: Space.x4))),
+                    SliverPadding(
+                      padding: Insets.screen,
+                      sliver: SliverList.list(children: [
+                        for (final h in shelf.now)
+                          FoodHitTile(hit: h, onTap: () => unawaited(_open(h)), onAdd: h.lastGrams == null ? null : () => unawaited(_addAgain(h))),
+                      ]),
+                    ),
+                  ] else if (_starters.isNotEmpty) ...[
+                    _pad(SectionHeader('Common for ${_target.slot == MealSlot.snack ? 'a snack' : _target.slot.label.toLowerCase()}', padding: Insets.only(t: Space.x4))),
+                    SliverPadding(
+                      padding: Insets.screen,
+                      sliver: SliverList.list(children: [for (final h in _starters) FoodHitTile(hit: h, onTap: () => unawaited(_open(h)))]),
+                    ),
+                  ],
+                  if (shelf.meals.isNotEmpty)
+                    _pad(TourAnchor(
+                      target: TourTarget.logTemplates,
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                        const SectionHeader('Your meals'),
+                        for (final m in shelf.meals) _MealRow(meal: m, onAdd: () => unawaited(_addMeal(m)), onDelete: () => unawaited(_deleteMeal(m))),
+                      ]),
+                    )),
+                  if (shelf.recipes.isNotEmpty)
+                    _pad(Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                      const SectionHeader('Recipes'),
+                      for (final r in shelf.recipes)
+                        FoodHitTile(
+                          hit: FoodHit(id: r.recipe.id, name: r.recipe.name, source: 'recipe', verified: false, kcalPer100: r.per100[NutrientKeys.energy], proteinPer100: r.per100[NutrientKeys.protein], isRecipe: true),
+                          onTap: () => unawaited(_open(FoodHit(id: r.recipe.id, name: r.recipe.name, source: 'recipe', verified: false, kcalPer100: r.per100[NutrientKeys.energy], proteinPer100: r.per100[NutrientKeys.protein], isRecipe: true))),
+                          onEdit: () => _push(RecipeComposerScreen(recipeId: r.recipe.id)),
+                        ),
+                    ])),
+                ],
+                const SliverToBoxAdapter(child: Gap.v40),
+              ],
+            ),
+          ),
+          AnimatedSize(
+            duration: Motion.of(context, Motion.base),
+            curve: Motion.emphasized,
+            child: logged.isEmpty ? const SizedBox(width: double.infinity) : _Tray(entries: logged, slot: _target.slot),
+          ),
+        ]),
+      ),
+    );
+  }
+
+  Widget _pad(Widget child) => SliverPadding(padding: Insets.fromLTRB(Space.screen, Space.x3, Space.screen, 0), sliver: SliverToBoxAdapter(child: child));
+
+  Future<void> _deleteMeal(({MealTemplate template, List<MealTemplateItem> items}) m) async {
+    final foods = ref.read(foodRepoProvider);
+    final app = ref.read(appActionsProvider);
+    final toast = Toaster.of(context);
+    await foods.deleteTemplate(m.template.id);
+    app.changed();
+    toast.show('Deleted ${m.template.name}', icon: FcIcons.delete, action: 'Undo', onAction: () => unawaited(foods.restoreTemplate(m.template, m.items).then((_) => app.changed())));
+  }
+}
+
+/// After midnight: does this belong to the evening before?
+class _LateNight extends StatelessWidget {
+  const _LateNight({required this.day, required this.onYesterday});
+  final DateTime day;
+  final VoidCallback onYesterday;
+  @override
+  Widget build(BuildContext context) => Row(children: [
+        Icon(FcIcons.moon, size: Sizes.icon, color: context.fc.textSecondary),
+        Gap.h12,
+        Expanded(child: Text('Past midnight. Still part of ${Fmt.weekdayLong(day)}?', style: FcType.subhead.tint(context.fc.textPrimary))),
+        FcButton.secondary(label: 'Yes', size: FcButtonSize.small, expand: false, onPressed: onYesterday),
+      ]);
+}
+
+/// The other ways in, side by side.
+class _Ways extends StatelessWidget {
+  const _Ways({required this.onPaste, required this.onQuick, required this.onFood, required this.onRecipe});
+  final VoidCallback onPaste;
+  final VoidCallback onQuick;
+  final VoidCallback onFood;
+  final VoidCallback onRecipe;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.fc;
+    Widget way(IconData icon, String label, VoidCallback onTap) => Expanded(
+          child: Pressable(
+            onTap: onTap,
+            semanticLabel: label,
+            child: Padding(
+              padding: Insets.v(Space.x2),
+              child: Column(children: [
+                Container(width: Space.x12, height: Space.x12, decoration: BoxDecoration(color: c.surface2, shape: BoxShape.circle), child: Icon(icon, size: Sizes.icon + 2, color: c.textPrimary)),
+                Gap.v8,
+                Text(label, style: FcType.footnote.semibold.tint(c.textPrimary), textAlign: TextAlign.center, maxLines: 2),
               ]),
-            ]);
-          },
+            ),
+          ),
+        );
+    return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      way(FcIcons.paste, 'Paste from Gemini', onPaste),
+      way(FcIcons.quickAdd, 'Quick calories', onQuick),
+      way(FcIcons.add, 'New food', onFood),
+      way(FcIcons.recipe, 'New recipe', onRecipe),
+    ]);
+  }
+}
+
+/// The meal this person usually has now: one tap.
+class _Usual extends StatelessWidget {
+  const _Usual({required this.meal, required this.slot, required this.onAdd});
+  final UsualMeal meal;
+  final MealSlot slot;
+  final VoidCallback onAdd;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.fc;
+    final names = meal.entries.map((e) => e.name.split(',').first).join(', ');
+    return FcCard(
+      child: Row(children: [
+        SizedBox(
+          width: Space.x10 + Space.x4 * (meal.entries.length.clamp(1, 3) - 1) + Space.x1,
+          height: Space.touch,
+          child: Stack(children: [
+            for (final (i, e) in meal.entries.take(3).indexed) Positioned(left: i * Space.x4, child: FoodGlyph(FoodArt.of(e.name))),
+          ]),
         ),
+        Gap.h12,
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('Your usual ${slot.label.toLowerCase()}', style: FcType.headline.tint(c.textPrimary)),
+            Text('$names · ${Fmt.kcal(meal.kcal)}', style: FcType.footnote.tint(c.textSecondary), maxLines: 2, overflow: TextOverflow.ellipsis),
+          ]),
+        ),
+        Gap.h8,
+        FcButton(label: 'Add', size: FcButtonSize.small, expand: false, onPressed: onAdd),
       ]),
     );
   }
 }
 
-/// Quiet tonal action tile; the wide variant (with [sub]) leads the row.
-class _ActionTile extends StatelessWidget {
-  const _ActionTile({required this.icon, required this.label, required this.onTap, this.sub});
-  final IconData icon;
-  final String label;
-  final String? sub;
+/// A food in a list: what it looks like, its name, and either the amount you
+/// had last time (one tap to repeat) or its energy per 100 g.
+class FoodHitTile extends StatelessWidget {
+  const FoodHitTile({required this.hit, required this.onTap, super.key, this.onAdd, this.onEdit});
+  final FoodHit hit;
   final VoidCallback onTap;
+  final VoidCallback? onAdd;
+  final VoidCallback? onEdit;
 
   @override
   Widget build(BuildContext context) {
     final c = context.fc;
-    final wide = sub != null;
-    return FcCard(
-      onTap: onTap,
-      semanticLabel: label,
-      padding: wide ? Insets.hv(Space.x4, Space.x3) : Insets.hv(Space.x2, Space.x3),
-      child: wide
-          ? Row(children: [
-              Container(
-                width: Space.touch - Space.x1,
-                height: Space.touch - Space.x1,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(color: c.surface2, borderRadius: Radii.chipR),
-                child: Icon(icon, size: Sizes.icon, color: c.textPrimary),
-              ),
+    final kcal = hit.kcalPer100;
+    final last = hit.lastGrams;
+    final meta = [
+      if (kcal == null) 'calories unknown' else if (last != null) '${Fmt.grams(last)} · ${Fmt.kcal(kcal * last / 100)}' else '${kcal.round()} kcal per 100 g',
+      ?hit.brand,
+    ].join(' · ');
+    return Row(children: [
+      Expanded(
+        child: Pressable(
+          onTap: onTap,
+          scale: .985,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: Space.x12 + Space.x3),
+            child: Row(children: [
+              ExcludeSemantics(child: FoodGlyph(FoodArt.of(hit.name, group: hit.isRecipe ? 'recipe' : hit.group), size: Space.x12)),
               Gap.h12,
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                  Text(label, style: FcType.headline.tint(c.textPrimary)),
-                  Text(sub!, style: FcType.footnote.tint(c.textSecondary), maxLines: 2),
+                  Text(hit.name, style: FcType.body.tint(c.textPrimary), maxLines: 2, overflow: TextOverflow.ellipsis),
+                  Row(children: [
+                    SourceBadge(source: hit.source, verified: hit.verified, recipe: hit.isRecipe, compact: true),
+                    Gap.h4,
+                    Flexible(child: Text(meta, style: FcType.footnote.tabular.tint(c.textSecondary), maxLines: 1, overflow: TextOverflow.ellipsis)),
+                  ]),
                 ]),
               ),
-              Icon(FcIcons.chevron, size: Sizes.iconSmall, color: c.textTertiary),
-            ])
-          : Column(mainAxisSize: MainAxisSize.min, children: [
-              Icon(icon, size: Sizes.icon, color: c.textSecondary),
-              Gap.v8,
-              Text(label, style: FcType.footnote.semibold.tint(c.textPrimary), maxLines: 2, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center),
             ]),
-    );
-  }
-}
-
-class _RecentChip extends StatelessWidget {
-  const _RecentChip({required this.label, required this.onTap});
-  final String label;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.fc;
-    return Pressable(
-      onTap: onTap,
-      semanticLabel: 'Add $label',
-      scale: 0.95,
-      child: Container(
-        constraints: const BoxConstraints(minHeight: Space.touch - Space.x1),
-        padding: Insets.hv(Space.x3 + 2, Space.x2),
-        decoration: BoxDecoration(color: c.surface2, borderRadius: Radii.pillR),
-        child: Row(mainAxisSize: MainAxisSize.min, children: [
-          Icon(FcIcons.add, size: Sizes.iconSmall - 2, color: c.textTertiary),
-          Gap.h4,
-          Flexible(child: Text(label, style: FcType.subhead.tint(c.textPrimary), maxLines: 1, overflow: TextOverflow.ellipsis)),
-        ]),
+          ),
+        ),
       ),
-    );
+      if (onEdit != null) FcIconButton(icon: FcIcons.edit, label: 'Edit ${hit.name}', color: c.textSecondary, onPressed: onEdit),
+      if (onAdd != null) FcIconButton(icon: FcIcons.add, label: 'Add ${Fmt.grams(last!)} ${hit.name}', color: c.accent, onPressed: onAdd),
+    ]);
   }
 }
 
-class _ListRow extends StatelessWidget {
-  const _ListRow({required this.icon, required this.title, required this.sub, this.trailing, this.onTap, this.onLongPress});
-  final IconData icon;
-  final String title;
-  final String sub;
-  final Widget? trailing;
-  final VoidCallback? onTap;
-  final VoidCallback? onLongPress;
+class _MealRow extends StatelessWidget {
+  const _MealRow({required this.meal, required this.onAdd, required this.onDelete});
+  final ({MealTemplate template, List<MealTemplateItem> items}) meal;
+  final VoidCallback onAdd;
+  final VoidCallback onDelete;
 
   @override
   Widget build(BuildContext context) {
     final c = context.fc;
-    return Material(
-      color: c.surface1,
-      child: InkWell(
-        onTap: onTap,
-        onLongPress: onLongPress,
+    final kcal = meal.items.fold<double>(0, (a, i) => a + (decodeNutrients(i.nutrientsJson ?? '{}')[NutrientKeys.energy] ?? 0));
+    return ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: Space.x12 + Space.x3),
+      child: Row(children: [
+        FoodGlyph(meal.items.isEmpty ? FoodArt.of(meal.template.name) : FoodArt.of(meal.items.first.name), size: Space.x12),
+        Gap.h12,
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(meal.template.name, style: FcType.body.tint(c.textPrimary), maxLines: 2, overflow: TextOverflow.ellipsis),
+            Text('${plural(meal.items.length, 'food')} · ${Fmt.kcal(kcal)}', style: FcType.footnote.tabular.tint(c.textSecondary)),
+          ]),
+        ),
+        FcIconButton(icon: FcIcons.delete, label: 'Delete ${meal.template.name}', color: c.textSecondary, onPressed: onDelete),
+        FcIconButton(icon: FcIcons.add, label: 'Add ${meal.template.name}', color: c.accent, onPressed: onAdd),
+      ]),
+    );
+  }
+}
+
+class _NoMatch extends StatelessWidget {
+  const _NoMatch({required this.query, required this.onCreate});
+  final String query;
+  final VoidCallback onCreate;
+  @override
+  Widget build(BuildContext context) => EmptyState(
+        art: EmptyArt.search,
+        title: query.isEmpty ? 'Nothing here yet' : 'No “$query” yet',
+        message: query.isEmpty ? 'Foods you create or save will show up here.' : 'Try fewer letters, or add it once and it’s yours.',
+        action: FcButton.secondary(label: query.isEmpty ? 'New food' : 'Create “$query”', icon: FcIcons.add, expand: false, onPressed: onCreate),
+      );
+}
+
+/// What is in this meal so far. Appears with the first food.
+class _Tray extends StatelessWidget {
+  const _Tray({required this.entries, required this.slot});
+  final List<LogEntry> entries;
+  final MealSlot slot;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.fc;
+    final kcal = entries.fold<double>(0, (a, e) => a + e.kcal);
+    return DecoratedBox(
+      decoration: BoxDecoration(color: c.surface1, borderRadius: Radii.sheetTop),
+      child: SafeArea(
+        top: false,
+        minimum: Insets.only(b: Space.x3),
         child: Padding(
-          padding: Insets.fromLTRB(Space.x4, Space.x2, Space.x1, Space.x2),
+          padding: Insets.fromLTRB(Space.screen, Space.x3, Space.screen, 0),
           child: Row(children: [
-            Icon(icon, size: Sizes.icon - 2, color: c.textSecondary),
-            Gap.h12,
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                Text(title, style: FcType.body.tint(c.textPrimary), maxLines: 1, overflow: TextOverflow.ellipsis),
-                Text(sub, style: FcType.footnote.tabular.tint(c.textSecondary), maxLines: 1, overflow: TextOverflow.ellipsis),
+                CountUp(kcal, suffix: ' kcal', style: FcType.headline.tint(c.textPrimary)),
+                Text('${plural(entries.length, 'food')} in ${slot.label.toLowerCase()}', style: FcType.footnote.tint(c.textSecondary)),
               ]),
             ),
-            ?trailing,
+            FcButton(label: 'Done', size: FcButtonSize.small, expand: false, onPressed: () => Navigator.of(context).maybePop()),
           ]),
         ),
       ),

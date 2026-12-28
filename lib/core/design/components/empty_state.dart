@@ -1,11 +1,12 @@
 import 'dart:math' as math;
 
+import 'package:forkcast/core/design/art/fig.dart';
 import 'package:forkcast/core/design/colors.dart';
 import 'package:forkcast/core/design/spacing.dart';
 import 'package:forkcast/core/design/typography.dart';
 import 'package:material_ui/material_ui.dart';
 
-enum EmptyArt { plate, scale, trophy, chart, search, spark, pot }
+enum EmptyArt { plate, scale, trophy, chart, search, fig, pot }
 
 /// Simple custom illustration, one line, one action.
 class EmptyState extends StatelessWidget {
@@ -23,7 +24,7 @@ class EmptyState extends StatelessWidget {
     return Padding(
       padding: Insets.hv(Space.x6, compact ? Space.x4 : Space.x8),
       child: Column(mainAxisSize: MainAxisSize.min, children: [
-        ExcludeSemantics(child: SizedBox.square(dimension: size, child: CustomPaint(painter: EmptyArtPainter(art, c)))),
+        ExcludeSemantics(child: art == EmptyArt.fig ? FigView(mood: FigMood.curious, size: size) : SizedBox.square(dimension: size, child: CustomPaint(painter: EmptyArtPainter(art, c)))),
         Gap.v16,
         Text(title, style: FcType.headline.tint(c.textPrimary), textAlign: TextAlign.center),
         if (message != null) ...[
@@ -96,9 +97,8 @@ class EmptyArtPainter extends CustomPainter {
       case EmptyArt.search:
         canvas.drawCircle(o.translate(-s * 0.05, -s * 0.05), s * 0.15, line);
         canvas.drawLine(o.translate(s * 0.06, s * 0.06), o.translate(s * 0.17, s * 0.17), accent);
-      case EmptyArt.spark:
-        _star(canvas, o, s * 0.16, fillAccent);
-        _star(canvas, o.translate(s * 0.18, -s * 0.16), s * 0.05, Paint()..color = c.textTertiary);
+      case EmptyArt.fig:
+        break; // drawn by FigView
       case EmptyArt.pot:
         final body = RRect.fromRectAndRadius(Rect.fromCenter(center: o.translate(0, s * 0.06), width: s * 0.46, height: s * 0.28), Radius.circular(s * 0.08));
         canvas.drawRRect(body, line);

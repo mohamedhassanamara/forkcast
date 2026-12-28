@@ -72,7 +72,7 @@ protein|Goat cheese, soft|cheese, goat, soft type
 protein|Gouda|cheese, gouda
 protein|Edam|cheese, edam
 protein|Cream cheese|cheese, cream
-protein|Halloumi-style (Provolone proxy)|cheese, provolone
+protein|Provolone (closest to halloumi)|cheese, provolone
 protein|Processed cheese wedge|cheese, pasteurized process, american, fortified with vitamin d
 protein|Whey protein powder|beverages, protein powder whey based
 protein|Whey protein isolate|beverages, whey protein powder isolate
@@ -265,7 +265,7 @@ other|Sugar, white|sugars, granulated
 other|Brown sugar|sugars, brown
 other|Maple syrup|syrups, maple
 other|Jam|jams and preserves
-other|Date syrup (molasses proxy)|molasses
+other|Molasses (closest to date syrup)|molasses
 other|Harissa-style chili paste (sriracha)|sauce, hot chile, sriracha
 other|Hot sauce|sauce, ready-to-serve, pepper or hot
 other|Ketchup|catsup
@@ -309,15 +309,15 @@ other|Milk chocolate|candies, milk chocolate
 other|Ice cream, vanilla|ice creams, vanilla
 other|Pizza, cheese|pizza, cheese topping, regular crust, frozen, cooked
 other|Hamburger, fast food|fast foods, hamburger; single, regular patty; plain
-other|Shawarma-style chicken wrap proxy (chicken sandwich)|fast foods, chicken fillet sandwich, plain with pickles
-other|Baklava proxy (pastry, puff)|puff pastry, frozen, ready-to-bake
+other|Chicken sandwich (closest to a shawarma wrap)|fast foods, chicken fillet sandwich, plain with pickles
+other|Puff pastry (closest to baklava)|puff pastry, frozen, ready-to-bake
 other|Halva|candies, halavah, plain
 other|Cookies, butter|cookies, butter, commercially prepared, enriched
 other|Doughnut|doughnuts, cake-type, plain (includes unsugared, old-fashioned)
 other|Cake, yellow|cake, yellow, commercially prepared, with chocolate frosting
 protein|Chicken wings, roasted|chicken, broilers or fryers, wing, meat and skin, cooked, roasted
 protein|Rotisserie chicken, breast|chicken, broilers or fryers, rotisserie, original seasoning, breast, meat only, cooked
-protein|Chicken breast, grilled (stewed proxy)|chicken, broilers or fryers, breast, meat only, cooked, stewed
+protein|Chicken breast, stewed|chicken, broilers or fryers, breast, meat only, cooked, stewed
 protein|Turkey sausage|sausage, turkey, reduced fat, brown and serve, cooked
 protein|Salami|salami, cooked, beef and pork
 protein|Bacon, cooked|pork, cured, bacon, pan-fried

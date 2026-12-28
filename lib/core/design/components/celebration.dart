@@ -4,9 +4,11 @@ import 'package:forkcast/core/design/colors.dart';
 import 'package:forkcast/core/design/motion.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// One-shot confetti (Wins only). Renders nothing under Reduce Motion.
+/// One burst of cut-paper leaves, seeds and strips thrown up from [origin],
+/// tumbling back down. Renders nothing under Reduce Motion.
 class Confetti extends StatefulWidget {
-  const Confetti({super.key, this.count = 70, this.colors});
+  const Confetti({super.key, this.count = 70, this.colors, this.origin = const Alignment(0, .1)});
+  final Alignment origin;
   final int count;
   final List<Color>? colors;
 
@@ -25,13 +27,12 @@ class _ConfettiState extends State<Confetti> with SingleTickerProviderStateMixin
     _pieces = [
       for (var i = 0; i < widget.count; i++)
         _Piece(
-          x: r.nextDouble(),
-          vx: (r.nextDouble() - 0.5) * 0.5,
-          vy: 0.9 + r.nextDouble() * 0.7,
-          spin: (r.nextDouble() - 0.5) * 14,
-          size: 5 + r.nextDouble() * 6,
+          angle: -math.pi / 2 + (r.nextDouble() - .5) * 2.1,
+          speed: .55 + r.nextDouble() * .75,
+          spin: (r.nextDouble() - 0.5) * 16,
+          size: 7 + r.nextDouble() * 7,
           color: i,
-          delay: r.nextDouble() * 0.2,
+          delay: r.nextDouble() * 0.05,
         ),
     ];
   }
@@ -57,7 +58,7 @@ class _ConfettiState extends State<Confetti> with SingleTickerProviderStateMixin
       child: RepaintBoundary(
         child: AnimatedBuilder(
           animation: _c,
-          builder: (_, _) => CustomPaint(size: Size.infinite, painter: _ConfettiPainter(_pieces, _c.value, colors)),
+          builder: (_, _) => CustomPaint(size: Size.infinite, painter: _ConfettiPainter(_pieces, _c.value, colors, widget.origin)),
         ),
       ),
     );
@@ -65,10 +66,9 @@ class _ConfettiState extends State<Confetti> with SingleTickerProviderStateMixin
 }
 
 class _Piece {
-  _Piece({required this.x, required this.vx, required this.vy, required this.spin, required this.size, required this.color, required this.delay});
-  final double x;
-  final double vx;
-  final double vy;
+  _Piece({required this.angle, required this.speed, required this.spin, required this.size, required this.color, required this.delay});
+  final double angle;
+  final double speed;
   final double spin;
   final double size;
   final int color;
@@ -76,27 +76,46 @@ class _Piece {
 }
 
 class _ConfettiPainter extends CustomPainter {
-  _ConfettiPainter(this.pieces, this.t, this.colors);
+  _ConfettiPainter(this.pieces, this.t, this.colors, this.origin);
+  final Alignment origin;
   final List<_Piece> pieces;
   final double t;
   final List<Color> colors;
 
   @override
   void paint(Canvas canvas, Size size) {
+    final o = origin.alongSize(size);
+    final reach = size.shortestSide;
     for (final p in pieces) {
       final lt = ((t - p.delay) / (1 - p.delay)).clamp(0.0, 1.0);
       if (lt <= 0) continue;
-      // Burst up from the top third, then fall with gravity.
-      final y = size.height * (0.32 - p.vy * 0.45 * lt + 1.25 * lt * lt);
-      final x = size.width * (p.x + p.vx * lt);
-      final fade = lt > 0.8 ? (1 - lt) / 0.2 : 1.0;
-      canvas.save();
-      canvas.translate(x, y);
-      canvas.rotate(p.spin * lt);
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(Rect.fromCenter(center: Offset.zero, width: p.size, height: p.size * 0.5), Radius.circular(p.size * 0.15)),
-        Paint()..color = colors[p.color % colors.length].withValues(alpha: fade),
-      );
+      // Air slows the throw, then paper drifts down.
+      final out = (1 - math.exp(-5 * lt)) * p.speed * reach * .8;
+      final x = o.dx + math.cos(p.angle) * out + math.sin(lt * 7 + p.color) * 9 * lt;
+      final y = o.dy + math.sin(p.angle) * out + reach * 1.15 * lt * lt;
+      final fade = lt > 0.75 ? (1 - lt) / 0.25 : 1.0;
+      final flip = math.cos(p.spin * lt * 1.4).abs() * .8 + .2;
+      final paint = Paint()..color = colors[p.color % colors.length].withValues(alpha: fade);
+      canvas
+        ..save()
+        ..translate(x, y)
+        ..rotate(p.spin * lt * .5)
+        ..scale(1, flip);
+      final w = p.size;
+      switch (p.color % 3) {
+        case 0: // leaf
+          canvas.drawPath(
+            Path()
+              ..moveTo(-w, 0)
+              ..quadraticBezierTo(0, -w * .9, w, 0)
+              ..quadraticBezierTo(0, w * .9, -w, 0),
+            paint,
+          );
+        case 1: // seed
+          canvas.drawCircle(Offset.zero, w * .42, paint);
+        case _:
+          canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromCenter(center: Offset.zero, width: w * 1.5, height: w * .55), Radius.circular(w * .2)), paint);
+      }
       canvas.restore();
     }
   }

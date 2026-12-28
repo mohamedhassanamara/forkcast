@@ -1,16 +1,18 @@
 /**
- * Site-wide settings. Edit the CTA values here; an empty string hides that button.
+ * Site-wide settings. An empty string hides the matching button or link.
  */
+const repo = process.env.GITHUB_REPOSITORY;
+
 export const config = {
   siteName: 'Forkcast',
-  tagline: 'Eat smarter. Win the day.',
+  tagline: 'Eat well. See it work.',
   description:
-    'Forkcast is an iOS food, micronutrient and weight tracker. Paste an AI meal capture or search verified USDA foods, track 24 vitamins and minerals, and turn every day into a match.',
-  /** Repository link. Primary call to action ("View on GitHub"). Empty → hidden. */
-  githubUrl: 'https://github.com/OWNER/forkcast',
-  /** Optional: a `mailto:` address or a form URL for TestFlight requests. Empty → hidden. */
+    'Forkcast is a food, vitamin and weight tracker for iPhone. Paste a meal from Gemini and watch it land on your plate, see which vitamins run low, and get a target that learns from you.',
+  /** Repository link. GitHub Actions fills it in; set GITHUB_REPOSITORY=owner/name to see it locally. */
+  githubUrl: repo ? `https://github.com/${repo}` : '',
+  /** Optional: a `mailto:` address or a form URL for TestFlight requests. */
   testflightUrl: '',
-  /** Optional contact address shown on the privacy page. Empty → hidden. */
+  /** Optional contact address shown on the privacy page. */
   contactEmail: '',
 } as const;
 

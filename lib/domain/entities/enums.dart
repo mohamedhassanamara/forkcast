@@ -2,10 +2,10 @@ enum Sex { male, female }
 
 enum ActivityLevel {
   sedentary(1.2, 'Sedentary', 'Desk job, little exercise'),
-  light(1.375, 'Lightly active', 'Light exercise 1–3 days/week'),
-  moderate(1.55, 'Moderately active', 'Training 3–5 days/week'),
-  high(1.725, 'Very active', 'Hard training 6–7 days/week'),
-  extreme(1.9, 'Extremely active', 'Physical job plus training');
+  light(1.375, 'Lightly active', 'Exercise 1 to 3 days a week'),
+  moderate(1.55, 'Moderately active', 'Training 3 to 5 days a week'),
+  high(1.725, 'Very active', 'Hard training 6 or 7 days a week'),
+  extreme(1.9, 'Extremely active', 'A physical job plus training');
 
   const ActivityLevel(this.factor, this.label, this.description);
   final double factor;
@@ -50,6 +50,7 @@ enum MealSlot {
   /// Guess a slot from the time of day.
   static MealSlot fromTime(DateTime t) {
     final m = t.hour * 60 + t.minute;
+    if (m < 4 * 60) return MealSlot.snack; // a late night, not an early breakfast
     if (m < 10 * 60 + 30) return MealSlot.breakfast;
     if (m < 15 * 60) return MealSlot.lunch;
     if (m < 17 * 60 + 30) return MealSlot.snack;

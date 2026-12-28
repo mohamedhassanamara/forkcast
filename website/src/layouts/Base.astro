@@ -27,10 +27,9 @@ const sectionHref = (id: string) => (isHome ? `#${id}` : `${url()}#${id}`);
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#faf8f5" />
-    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0e0d0c" />
-    <link rel="icon" href={url('favicon.svg')} type="image/svg+xml" />
-    <link rel="icon" href={url('favicon-32.png')} type="image/png" sizes="32x32" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#fff7ec" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1c1416" />
+    <link rel="icon" href={url('favicon.png')} type="image/png" sizes="64x64" />
     <link rel="apple-touch-icon" href={url('apple-touch-icon.png')} />
     <link rel="sitemap" href={url('sitemap-index.xml')} />
 
@@ -42,7 +41,7 @@ const sectionHref = (id: string) => (isHome ? `#${id}` : `${url()}#${id}`);
     <meta property="og:image" content={ogImage} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content={`${config.siteName} app icon and the tagline “${config.tagline}”`} />
+    <meta property="og:image:alt" content={`Fig, Forkcast’s companion, on a plate, next to the words “${config.tagline}”`} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={fullTitle} />
     <meta name="twitter:description" content={description} />
@@ -60,10 +59,10 @@ const sectionHref = (id: string) => (isHome ? `#${id}` : `${url()}#${id}`);
         </a>
         <nav class="site-nav" aria-label="Main">
           <ul>
-            <li class="site-nav__section"><a href={sectionHref('capture')}>Capture</a></li>
-            <li class="site-nav__section"><a href={sectionHref('engine')}>Engine</a></li>
+            <li class="site-nav__section"><a href={sectionHref('paste')}>Logging</a></li>
+            <li class="site-nav__section"><a href={sectionHref('pantry')}>Vitamins</a></li>
+            <li class="site-nav__section"><a href={sectionHref('target')}>Your target</a></li>
             <li class="site-nav__section"><a href={sectionHref('game')}>Game</a></li>
-            <li class="site-nav__section"><a href={sectionHref('health')}>Health</a></li>
             <li><a href={url('privacy/')}>Privacy</a></li>
           </ul>
         </nav>
@@ -100,7 +99,7 @@ const sectionHref = (id: string) => (isHome ? `#${id}` : `${url()}#${id}`);
             <a href="https://ods.od.nih.gov/factsheets/list-all/">NIH Office of Dietary Supplements fact sheets</a>.
           </p>
           <p><strong>Forkcast is not medical advice.</strong> Talk to a doctor or registered dietitian about your health and diet.</p>
-          <p class="muted">Apple Health and iPhone are trademarks of Apple Inc. Forkcast is an independent project and is not affiliated with Apple.</p>
+          <p class="muted">Apple Health and iPhone are trademarks of Apple Inc. Gemini is a trademark of Google LLC. Forkcast is an independent project and is not affiliated with either.</p>
         </div>
       </div>
     </footer>

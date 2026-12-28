@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:forkcast/app/appearance.dart';
 import 'package:forkcast/app/home_shell.dart';
 import 'package:forkcast/app/providers.dart';
+import 'package:forkcast/app/ui_prefs.dart';
 import 'package:forkcast/core/design/design.dart';
 import 'package:forkcast/features/onboarding/onboarding_screen.dart';
 import 'package:forkcast/features/tour/tour_host.dart';
@@ -14,14 +14,15 @@ class ForkcastApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final profile = ref.watch(profileProvider);
+    final (mode, skin) = ref.watch(uiPrefsProvider.select((p) => (p.themeMode, p.skin)));
     // TourHost swaps in a sandboxed practice copy while a guided tour runs.
     return TourHost(
         child: MaterialApp(
       title: 'Forkcast',
       debugShowCheckedModeBanner: false,
-      theme: FcTheme.light(),
-      darkTheme: FcTheme.dark(),
-      themeMode: ref.watch(appearanceProvider),
+      theme: FcTheme.light(skin),
+      darkTheme: FcTheme.dark(skin),
+      themeMode: mode,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       // Tap anywhere outside a field to dismiss the keyboard (iOS number pads
@@ -44,8 +45,7 @@ class ForkcastApp extends ConsumerWidget {
 class _Splash extends StatelessWidget {
   const _Splash();
   @override
-  // Matches the launch screen: Ember background, glyph, no text.
-  Widget build(BuildContext context) => const ColoredBox(color: LaunchColors.background, child: Center(child: LaunchGlyph()));
+  Widget build(BuildContext context) => const LaunchView();
 }
 
 class _Fatal extends StatelessWidget {
@@ -56,7 +56,7 @@ class _Fatal extends StatelessWidget {
         body: Center(
           child: Padding(
             padding: Insets.all(Space.x6),
-            child: EmptyState(art: EmptyArt.spark, title: 'Forkcast could not open its database', message: '$error'),
+            child: EmptyState(art: EmptyArt.fig, title: 'Forkcast could not open your data', message: 'Nothing was deleted. Restart the app and try again; if it keeps happening, keep the app installed and make sure your iPhone has free space.\n\n$error'),
           ),
         ),
       );

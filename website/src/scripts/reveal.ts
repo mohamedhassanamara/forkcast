@@ -1,42 +1,52 @@
 /**
- * Fallback for browsers without CSS scroll-driven animations: adds `.is-in`
- * to [data-reveal] elements as they enter the viewport, and marks the active
- * capture step. Does nothing when scroll timelines are supported or when the
- * visitor prefers reduced motion (the CSS then shows final states).
+ * 1. Recordings: play while on screen, pause otherwise, with a real button.
+ * 2. Scenes: where CSS scroll timelines are missing, play each scene once when
+ *    it arrives. With reduced motion, everything is simply in place.
  */
-const root = document.documentElement;
-const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-const scrollTimelines = typeof CSS !== 'undefined' && CSS.supports('animation-timeline: view()');
+const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-if (!reduced && !scrollTimelines && 'IntersectionObserver' in window) {
-  root.classList.add('io');
+for (const clip of document.querySelectorAll<HTMLElement>('[data-clip]')) {
+  const video = clip.querySelector('video');
+  const button = clip.querySelector('button');
+  const text = clip.querySelector('[data-clip-text]');
+  if (!video || !button || !text) continue;
+  const label = video.getAttribute('aria-label') ?? '';
+  video.controls = false;
+  button.hidden = false;
+  let stopped = reduced.matches;
+  const show = () => {
+    clip.classList.toggle('is-playing', !video.paused);
+    const verb = video.paused ? 'Play' : 'Pause';
+    text.textContent = verb;
+    button.setAttribute('aria-label', `${verb}: ${label}`);
+  };
+  video.addEventListener('play', show);
+  video.addEventListener('pause', show);
+  button.addEventListener('click', () => {
+    stopped = !video.paused;
+    if (stopped) video.pause();
+    else void video.play().catch(() => {});
+  });
+  new IntersectionObserver(
+    ([e]) => {
+      if (!e?.isIntersecting) video.pause();
+      else if (!stopped) void video.play().catch(() => {});
+    },
+    { threshold: 0.5 },
+  ).observe(video);
+}
 
-  const reveal = new IntersectionObserver(
+if (!reduced.matches && !CSS.supports('animation-timeline: view()')) {
+  document.documentElement.classList.add('io');
+  const seen = new IntersectionObserver(
     (entries) => {
       for (const e of entries) {
-        if (e.isIntersecting) {
-          e.target.classList.add('is-in');
-          reveal.unobserve(e.target);
-        }
+        if (!e.isIntersecting) continue;
+        e.target.classList.add('is-in');
+        seen.unobserve(e.target);
       }
     },
-    { rootMargin: '0px 0px -12% 0px', threshold: 0.15 },
+    { rootMargin: '0px 0px -25% 0px', threshold: 0.1 },
   );
-  document.querySelectorAll('[data-reveal], [data-stagger]').forEach((el) => reveal.observe(el));
-
-  const capture = document.querySelector<HTMLElement>('[data-capture]');
-  if (capture) {
-    const steps = new IntersectionObserver(
-      (entries) => {
-        for (const e of entries) {
-          if (e.isIntersecting) {
-            const n = (e.target as HTMLElement).dataset['step'] ?? '1';
-            capture.dataset['active'] = n;
-          }
-        }
-      },
-      { rootMargin: '-45% 0px -45% 0px' },
-    );
-    capture.querySelectorAll('[data-step]').forEach((el) => steps.observe(el));
-  }
+  document.querySelectorAll('[data-scene]').forEach((el) => seen.observe(el));
 }

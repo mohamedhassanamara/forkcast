@@ -11,6 +11,21 @@ abstract final class Motion {
   static const slow = Duration(milliseconds: 400);
   static const celebrate = Duration(milliseconds: 900);
 
+  /// A food put down on the plate: fall, squash, settle.
+  static const drop = Duration(milliseconds: 620);
+
+  /// Rims, jars and bars filling.
+  static const pour = Duration(milliseconds: 800);
+
+  /// Between foods when a whole meal sets itself.
+  static const serve = Duration(milliseconds: 170);
+
+  /// How long a full celebration may run before it rests.
+  static const show = Duration(milliseconds: 3200);
+
+  /// One breath of the companion.
+  static const breath = Duration(milliseconds: 3600);
+
   /// Delay between staggered items.
   static const stagger = Duration(milliseconds: 50);
 
@@ -22,6 +37,12 @@ abstract final class Motion {
 
   /// Toast on screen.
   static const toast = Duration(seconds: 3);
+
+  /// One tick of a live countdown.
+  static const second = Duration(seconds: 1);
+
+  /// Longer when there is something to undo.
+  static const toastWithAction = Duration(seconds: 6);
 
   /// How long a guided-tour step looks for its target before showing a
   /// centred card instead.

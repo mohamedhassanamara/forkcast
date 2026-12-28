@@ -49,11 +49,12 @@ class _PressableState extends State<Pressable> {
       onLongPress: widget.onLongPress,
       child: child,
     );
-    return Semantics(button: true, label: widget.semanticLabel, child: child);
+    return Semantics(button: true, label: widget.semanticLabel, excludeSemantics: widget.semanticLabel != null, onTap: widget.semanticLabel == null ? null : widget.onTap, child: child);
   }
 }
 
-/// The one card: surface1, radius 16, no border in dark, soft shadow in light.
+/// The tray: a flat filled surface for things that belong together. Most
+/// content sits on the page without one.
 class FcCard extends StatelessWidget {
   const FcCard({required this.child, super.key, this.padding = Insets.card, this.onTap, this.color, this.semanticLabel});
   final Widget child;
@@ -90,7 +91,7 @@ class FcGroup extends StatelessWidget {
         if (header != null)
           Padding(
             padding: Insets.only(l: Space.x4, b: Space.x2),
-            child: Semantics(header: true, child: Text(header!.toUpperCase(), style: FcType.footnote.tint(c.textSecondary))),
+            child: Semantics(header: true, child: Text(header!, style: FcType.headline.tint(c.textPrimary))),
           ),
         DecoratedBox(
           decoration: BoxDecoration(color: c.surface1, borderRadius: Radii.cardR, boxShadow: Elevation.soft(c.shadow)),
@@ -153,13 +154,7 @@ class FcRow extends StatelessWidget {
               child: Row(
                 children: [
                   if (icon != null) ...[
-                    Container(
-                      width: Space.x8,
-                      height: Space.x8,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(color: c.soft(tint), borderRadius: Radii.chipR),
-                      child: Icon(icon, size: Sizes.iconSmall + 2, color: tint),
-                    ),
+                    SizedBox(width: Space.x8, child: Icon(icon, size: Sizes.icon + 2, color: tint)),
                     Gap.h12,
                   ],
                   Expanded(

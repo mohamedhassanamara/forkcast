@@ -1,11 +1,16 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forkcast/app/app.dart';
-import 'package:forkcast/app/navigation.dart';
 import 'package:forkcast/core/design/design.dart';
+import 'package:forkcast/features/settings/settings_screen.dart';
+import 'package:forkcast/features/today/today_screen.dart';
 import 'package:forkcast/features/tour/tour_controller.dart';
+import 'package:forkcast/features/tour/tour_entry.dart';
 import 'package:forkcast/features/tour/tour_models.dart';
 import 'package:forkcast/features/tour/tour_overlay.dart';
+import 'package:forkcast/features/tour/tour_prefs.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../widget/widget_helpers.dart';
@@ -28,10 +33,12 @@ TourController? tourController(WidgetTester t) {
 
 /// Settings → Help → Take a tour → [id], then waits for the sandbox.
 Future<void> startTourFromHub(WidgetTester t, TourId id) async {
-  realContainer(t).read(tabProvider.notifier).go(AppTab.settings);
+  unawaited(openSettings(t.element(find.byType(TodayScreen))));
   await settle(t);
   final row = find.byKey(const Key('settings-take-tour'));
-  await t.scrollUntilVisible(row, 200, scrollable: find.byType(Scrollable).first);
+  await t.scrollUntilVisible(row, 200, scrollable: find.byType(Scrollable).last);
+  await t.ensureVisible(row);
+  await settle(t);
   await t.tap(row);
   await settle(t);
   final tour = find.byKey(Key('tour-${id.name}'));
@@ -79,4 +86,27 @@ Future<void> nextThrough(WidgetTester t, List<String> ids) async {
     await waitStep(t, id);
     await tapNext(t);
   }
+}
+
+/// Runs [tours] one after another in one app, as a person would, split over
+/// two test files so they run side by side.
+void toursRunOnNextAlone(List<TourId> tours) {
+  testWidgets('${tours.map((t) => t.name).join(', ')} run to the end on Next alone', (t) async {
+    await pumpForkcast(t);
+    for (final id in tours) {
+      await startTourFromHub(t, id);
+      final tour = tourController(t)!.tour;
+      for (final s in tour.steps) {
+        await waitStep(t, s.id, rounds: 120);
+        expect(tourController(t)!.fallback, isFalse, reason: '${s.id} lost its target');
+        await tapNext(t);
+      }
+      await spin(t, rounds: 10);
+      expect(find.byType(TourOverlay), findsNothing);
+      expect(realContainer(t).read(tourPrefsProvider).completed, contains(id));
+      // Close the hub; the next tour starts from Settings again.
+      Navigator.of(t.element(find.byType(TourHubScreen))).popUntil((r) => r.isFirst);
+      await settle(t);
+    }
+  });
 }

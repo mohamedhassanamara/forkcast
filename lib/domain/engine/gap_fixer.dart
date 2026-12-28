@@ -71,33 +71,40 @@ abstract final class GapFixer {
     final out = <NutrientGap>[];
     for (final (key, ratio) in gaps.take(maxGaps)) {
       final missing = targets[key]! - (intake[key] ?? 0);
-      final ranked = <(double, GapFood)>[];
-      for (final f in foods) {
-        if (f.group != null && !eligibleGroups.contains(f.group)) continue;
-        final v = f.per100[key];
-        final kcal = f.per100[NutrientKeys.energy];
-        if (v == null || v <= 0 || kcal == null || kcal < 10) continue;
-        final density = v / kcal * 100;
-        ranked.add((density * (f.familiar ? 1.6 : 1.0), f));
-      }
-      ranked.sort((a, b) => b.$1.compareTo(a.$1));
-      final picks = <GapSuggestion>[];
-      final usedNames = <String>{};
-      for (final (_, f) in ranked) {
-        if (picks.length >= 3) break;
-        final stem = f.name.split(',').first.toLowerCase();
-        if (!usedNames.add(stem)) continue;
-        final v = f.per100[key]!;
-        final kcal100 = f.per100[NutrientKeys.energy]!;
-        // Cover ~half the gap, but keep portions realistic (≤ 250 kcal).
-        var grams = missing * 0.5 / v * 100;
-        grams = math.min(grams, 250 / kcal100 * 100);
-        grams = (grams / 5).roundToDouble() * 5;
-        grams = grams.clamp(15, 250);
-        picks.add(GapSuggestion(foodId: f.id, name: f.name, grams: grams, amount: v * grams / 100, kcal: kcal100 * grams / 100));
-      }
+      final picks = foodsFor(key, missing: missing, foods: foods);
       if (picks.isNotEmpty) out.add(NutrientGap(key: key, ratio: ratio, missing: missing, suggestions: picks));
     }
     return out;
+  }
+
+  /// Foods that close a gap in [key], densest per calorie first, familiar
+  /// foods preferred, in portions people really eat.
+  static List<GapSuggestion> foodsFor(String key, {required double missing, required List<GapFood> foods, int limit = 3}) {
+    final ranked = <(double, GapFood)>[];
+    for (final f in foods) {
+      if (f.group != null && !eligibleGroups.contains(f.group)) continue;
+      final v = f.per100[key];
+      final kcal = f.per100[NutrientKeys.energy];
+      if (v == null || v <= 0 || kcal == null || kcal < 10) continue;
+      final density = v / kcal * 100;
+      ranked.add((density * (f.familiar ? 1.6 : 1.0), f));
+    }
+    ranked.sort((a, b) => b.$1.compareTo(a.$1));
+    final picks = <GapSuggestion>[];
+    final usedNames = <String>{};
+    for (final (_, f) in ranked) {
+      if (picks.length >= limit) break;
+      final stem = f.name.split(',').first.toLowerCase();
+      if (!usedNames.add(stem)) continue;
+      final v = f.per100[key]!;
+      final kcal100 = f.per100[NutrientKeys.energy]!;
+      // Cover ~half the gap, but keep portions realistic (≤ 250 kcal).
+      var grams = missing * 0.5 / v * 100;
+      grams = math.min(grams, 250 / kcal100 * 100);
+      grams = (grams / 5).roundToDouble() * 5;
+      grams = grams.clamp(15, 250);
+      picks.add(GapSuggestion(foodId: f.id, name: f.name, grams: grams, amount: v * grams / 100, kcal: kcal100 * grams / 100));
+    }
+    return picks;
   }
 }

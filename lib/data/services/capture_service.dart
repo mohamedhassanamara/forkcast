@@ -22,7 +22,15 @@ class ReviewItem {
     this.match,
     this.useVerified = false,
     this.logIt = true,
+    this.day,
+    this.correction,
   });
+
+  /// Day it counts towards when that is not [eatenAt]'s date.
+  DateTime? day;
+
+  /// What the user changed the last time this name was captured.
+  final FoodCorrection? correction;
 
   final CaptureItem source;
   String name;
@@ -75,22 +83,39 @@ class CaptureService {
       (db.select(db.captureBatches)..orderBy([(b) => OrderingTerm(expression: b.createdAt, mode: OrderingMode.desc)])..limit(50)).get();
 
   /// Build review items, with verified-food suggestions.
-  Future<List<ReviewItem>> reviewItems(CaptureResult r, {DateTime? now}) async {
+  ///
+  /// The slot, day and time are where the user asked to log; a meal or time
+  /// written in the capture wins. A swap or a new name from last time is
+  /// applied again (the review says so); a changed amount is only suggested.
+  Future<List<ReviewItem>> reviewItems(CaptureResult r, {DateTime? now, MealSlot? slot, DateTime? day, DateTime? time}) async {
     final t = now ?? DateTime.now();
     final verified = await foods.verifiedFoods();
+    final past = {for (final c in await db.select(db.foodCorrections).get()) c.nameKey: c};
+    final own = <int, ({int id, String name, NutrientMap per100, double score})>{};
+    for (final c in past.values) {
+      final id = c.foodId;
+      if (id == null || own.containsKey(id)) continue;
+      final d = await foods.detail(id);
+      if (d != null && !d.food.archived) own[id] = (id: id, name: d.food.name, per100: d.per100, score: 1);
+    }
     final out = <ReviewItem>[];
     void add(CaptureItem i, MealSlot? meal, DateTime? at, {bool log = true}) {
       final m = FoodMatcher.best(i.name, verified, (f) => f.name);
-      final when = at ?? t;
+      final when = at ?? time ?? t;
+      final c = past[correctionKey(i.name)];
+      final swapped = c?.foodId == null ? null : own[c!.foodId];
       out.add(ReviewItem(
         source: i,
-        name: i.name,
+        name: c?.rename ?? i.name,
         grams: i.grams,
-        slot: meal ?? MealSlot.fromTime(when),
+        slot: meal ?? slot ?? MealSlot.fromTime(when),
+        day: at == null ? day : null,
+        correction: c,
+        useVerified: swapped != null,
         eatenAt: when,
         saveAsFood: i.saveAsFood,
         logIt: log,
-        match: m == null ? null : (id: m.item.id, name: m.item.name, per100: m.item.per100, score: m.score),
+        match: swapped ?? (m == null ? null : (id: m.item.id, name: m.item.name, per100: m.item.per100, score: m.score)),
       ));
     }
 
@@ -106,8 +131,8 @@ class CaptureService {
   }
 
   /// Persist reviewed items: log entries and/or reusable foods.
-  Future<({int logged, int foodsCreated})> save(int batchId, List<ReviewItem> items) async {
-    var logged = 0;
+  Future<({List<int> ids, int logged, int foodsCreated})> save(int batchId, List<ReviewItem> items) async {
+    final ids = <int>[];
     var created = 0;
     for (final it in items) {
       final g = it.grams ?? it.source.grams;
@@ -132,7 +157,7 @@ class CaptureService {
         }
       }
       if (it.logIt) {
-        await logs.add(LogDraft(
+        ids.add(await logs.add(LogDraft(
           name: it.name,
           slot: it.slot,
           eatenAt: it.eatenAt,
@@ -142,12 +167,41 @@ class CaptureService {
           inline: foodId == null,
           captureConfidence: it.source.confidence,
           captureBatchId: batchId,
-        ));
-        logged++;
+          day: it.day,
+        )));
       }
     }
+    await _learn(items);
     await setBatchResult(batchId, 'saved');
-    return (logged: logged, foodsCreated: created);
+    return (ids: ids, logged: ids.length, foodsCreated: created);
+  }
+
+  static String correctionKey(String name) => name.toLowerCase().replaceAll(RegExp(r'\s+'), ' ').trim();
+
+  /// Remembers what was changed in a review, for the next capture of the same
+  /// thing. Taking a change back forgets it.
+  Future<void> _learn(List<ReviewItem> items) async {
+    for (final it in items) {
+      if (!it.logIt && !it.saveAsFood) continue;
+      final key = correctionKey(it.source.name);
+      final est = it.source.grams;
+      final g = it.grams;
+      final ratio = est != null && est > 0 && g != null && (g / est - 1).abs() > .02 ? g / est : null;
+      final rename = it.name != it.source.name ? it.name : null;
+      final foodId = it.useVerified ? it.match?.id : null;
+      if (ratio == null && rename == null && foodId == null) {
+        await (db.delete(db.foodCorrections)..where((c) => c.nameKey.equals(key))).go();
+        continue;
+      }
+      await db.into(db.foodCorrections).insertOnConflictUpdate(FoodCorrectionsCompanion.insert(
+            nameKey: key,
+            rename: Value(rename),
+            foodId: Value(foodId),
+            gramsRatio: Value(ratio),
+            uses: Value((it.correction?.uses ?? 0) + 1),
+            updatedAt: DateTime.now(),
+          ));
+    }
   }
 
   CaptureResult parse(String raw) => const CaptureParser().parse(raw);

@@ -1,3 +1,4 @@
+import 'package:forkcast/core/design/art/fig.dart';
 import 'package:forkcast/core/design/colors.dart';
 import 'package:forkcast/core/design/components/buttons.dart';
 import 'package:forkcast/core/design/components/empty_state.dart';
@@ -137,7 +138,7 @@ class TourProgress extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = context.fc;
     // Long tours: dots for a window around the current step, so the row stays short.
-    const window = 8;
+    const window = 6;
     final start = (index - window ~/ 2).clamp(0, (total - window).clamp(0, total));
     final end = (start + window).clamp(0, total);
     return Semantics(
@@ -214,7 +215,7 @@ class TourCard extends StatelessWidget {
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               if (art != null) ...[
                 Gap.v4,
-                ExcludeSemantics(child: SizedBox.square(dimension: Space.x10 + Space.x8, child: CustomPaint(painter: EmptyArtPainter(art!, c)))),
+                ExcludeSemantics(child: art == EmptyArt.fig ? const FigView(mood: FigMood.curious, size: Space.x10 * 2) : SizedBox.square(dimension: Space.x10 + Space.x8, child: CustomPaint(painter: EmptyArtPainter(art!, c)))),
                 Gap.v8,
               ],
               Semantics(header: true, child: Text(title, style: FcType.title2.tint(c.textPrimary))),

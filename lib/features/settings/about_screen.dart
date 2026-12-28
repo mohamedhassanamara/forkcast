@@ -6,18 +6,18 @@ class AboutScreen extends StatelessWidget {
   const AboutScreen({super.key});
 
   static const _engine = [
-    ('Weight trend', 'Time-aware exponential moving average (α 0.1 per day), outliers damped.'),
-    ('Expenditure (TDEE)', 'Starts from Mifflin–St Jeor × activity, then learns from your intake and trend over a 21-day window (≈7,700 kcal per kg), with daily and weekly change limits.'),
-    ('Targets', 'Deficit or surplus from your chosen rate, capped at 1%/week loss and 0.5%/week gain, never below a safety floor; protein 1.8 g/kg by default; fiber 14 g per 1,000 kcal.'),
-    ('Check-ins', 'Targets change at most once a week, on your check-in day.'),
-    ('Micronutrients', 'NIH/National Academies DRIs (RDA or AI) by age and sex; unknown values are never counted as zero.'),
+    ('Your trend', 'A moving average of your weigh-ins that shrugs off water and odd readings (10% of the gap per day).'),
+    ('What you burn', 'Starts from the Mifflin–St Jeor formula and your activity. Then it learns from 21 days of meals and trend, at about 7,700 kcal per kg, in small steps.'),
+    ('Your target', 'What you burn, plus or minus your chosen pace. Never more than 1% of your weight down or 0.5% up in a week, and never below your personal floor.'),
+    ('When it moves', 'At most once a week, on your check-in day. Every change is explained in Progress.'),
+    ('The jars', 'US National Academies reference intakes for your age and sex. A food that doesn’t list a nutrient leaves it unknown, never zero.'),
   ];
 
   @override
   Widget build(BuildContext context) {
     final c = context.fc;
     return FcDetailPage(
-      title: 'About & sources',
+      title: 'How Forkcast works',
       body: FutureBuilder<String>(
         future: rootBundle.loadString('assets/db/SOURCES.md'),
         builder: (context, snap) => ListView(
@@ -25,33 +25,25 @@ class AboutScreen extends StatelessWidget {
           children: [
             Gap.v16,
             Row(children: [
-              Container(
-                width: Space.x10 + Space.x4,
-                height: Space.x10 + Space.x4,
-                decoration: const BoxDecoration(
-                  borderRadius: Radii.cardR,
-                  gradient: LinearGradient(colors: RankGradients.ember, begin: Alignment.topLeft, end: Alignment.bottomRight),
-                ),
-                child: const Center(child: LaunchGlyph(size: Space.x10 + Space.x2)),
-              ),
+              const FigView(),
               Gap.h16,
-              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('Forkcast', style: FcType.title2.tint(c.textPrimary)),
-                Text('Version 0.1.0', style: FcType.footnote.tint(c.textSecondary)),
-              ]),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text('Forkcast', style: FcType.title1.tint(c.textPrimary)),
+                  Text('Version 0.1.0', style: FcType.subhead.tint(c.textSecondary)),
+                ]),
+              ),
             ]),
             Gap.v32,
-            const SectionHeader('How the engine works'),
-            FcCard(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                for (var i = 0; i < _engine.length; i++) ...[
-                  if (i > 0) Divider(height: Space.x6, color: c.border),
-                  Text(_engine[i].$1, style: FcType.subhead.semibold.tint(c.textPrimary)),
+            for (final (title, text) in _engine)
+              Padding(
+                padding: Insets.only(b: Space.x5),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(title, style: FcType.title2.tint(c.textPrimary)),
                   Gap.v4,
-                  Text(_engine[i].$2, style: FcType.footnote.tint(c.textSecondary)),
-                ],
-              ]),
-            ),
+                  Text(text, style: FcType.body.tint(c.textSecondary)),
+                ]),
+              ),
             Gap.v32,
             const SectionHeader('Not medical advice'),
             Text(
@@ -59,7 +51,7 @@ class AboutScreen extends StatelessWidget {
               style: FcType.subhead.tint(c.textSecondary),
             ),
             Gap.v32,
-            const SectionHeader('Data sources'),
+            const SectionHeader('Where the food data comes from'),
             FcCard(child: SelectableText(snap.data ?? '', style: FcType.footnote.tint(c.textSecondary))),
           ],
         ),

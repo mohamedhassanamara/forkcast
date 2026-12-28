@@ -112,7 +112,7 @@ abstract final class ReminderPlanner {
       if (ignores >= ignoreThreshold) {
         adaptations[t] = 'You skipped the last $ignores ${t.label.toLowerCase()} reminders, so they now come every other day.';
         // Every other day.
-        return day.difference(DateTime(2000)).inDays.isEven;
+        return daysBetween(DateTime(2000), day).isEven;
       }
       return true;
     }
@@ -127,7 +127,7 @@ abstract final class ReminderPlanner {
     }
 
     if (on(ReminderType.weighIn) && !i.weighedIn) {
-      add(90, ReminderType.weighIn, 0, i.wakeMinute + 15, 'Morning weigh-in', 'Step on the scale before breakfast — the trend does the rest.', 'weight');
+      add(90, ReminderType.weighIn, 0, i.wakeMinute + 15, 'Morning weigh-in', 'Step on the scale before breakfast. The trend does the rest.', 'weight');
     }
     if (on(ReminderType.meal)) {
       var idx = 0;
@@ -141,12 +141,14 @@ abstract final class ReminderPlanner {
     if (on(ReminderType.walk)) {
       var idx = 0;
       for (final w in i.walks) {
-        add(70 - idx, ReminderType.walk, idx, minuteOfDay(w.plan.start), 'Walk quest is live', '${w.plan.minutes} minutes now — ${w.plan.reason}', 'quest?id=${w.questId}');
+        add(70 - idx, ReminderType.walk, idx, minuteOfDay(w.plan.start), 'Walk quest is live', '${w.plan.minutes} minutes now. ${w.plan.reason}', 'quest?id=${w.questId}');
         idx++;
       }
     }
     if (on(ReminderType.closeDay) && !i.dayClosed) {
-      final m = math.min(21 * 60 + 30, i.sleepMinute - 90);
+      // A bedtime of 00:30 belongs to the following night.
+      final bed = i.sleepMinute <= i.wakeMinute ? i.sleepMinute + 24 * 60 : i.sleepMinute;
+      final m = math.min(21 * 60 + 30, bed - 90);
       add(60, ReminderType.closeDay, 0, m, 'Close your day', 'Log anything missing and see today’s match result.', 'today?close=1');
     }
     if (on(ReminderType.checkIn) && i.isCheckInDay) {

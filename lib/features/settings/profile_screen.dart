@@ -100,10 +100,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     if (mounted) Navigator.pop(context);
   }
 
-  Future<int?> _pickTime(int minute) async {
-    final t = await showTimePicker(context: context, initialTime: TimeOfDay(hour: minute ~/ 60, minute: minute % 60));
-    return t == null ? null : t.hour * 60 + t.minute;
-  }
+  Future<int?> _pickTime(String title, int minute) => pickMinuteWheel(context, title: title, minute: minute);
 
   String _fmtMin(int m) => TimeOfDay(hour: m ~/ 60, minute: m % 60).format(context);
 
@@ -144,8 +141,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final maxRate = _goal == GoalType.gain ? 0.5 : 1.0;
     final now = DateTime.now();
     return FcDetailPage(
-      title: 'Profile & goals',
-      actions: [TextButton(onPressed: _save, child: Text('Save', style: FcType.body.semibold.tint(c.accent)))],
+      title: 'You and your goal',
+      bottomBar: StickyActionBar(child: FcButton(label: 'Save', onPressed: _save)),
       body: ListView(
         padding: Insets.screenList,
         children: [
@@ -160,14 +157,14 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               title: 'Birth date',
               value: DateFormat.yMMMd().format(_birth),
               onTap: () async {
-                final d = await showDatePicker(context: context, initialDate: _birth, firstDate: DateTime(1920), lastDate: DateTime(now.year - 16, now.month, now.day));
+                final d = await pickDateWheel(context, title: 'Birthday', initial: _birth, first: DateTime(1920), last: DateTime(now.year - 16, now.month, now.day));
                 if (d != null) setState(() => _birth = d);
               },
             ),
             _field('Height', _height, suffix: _imperial ? 'in' : 'cm'),
           ]),
           Gap.v24,
-          FcGroup(header: 'Activity', footer: 'Only the starting estimate. The adaptive TDEE takes over after 2–3 weeks.', children: [
+          FcGroup(header: 'Activity', footer: 'Only the first guess. After two or three weeks Forkcast uses what it learned from you.', children: [
             for (final a in ActivityLevel.values)
               FcRow(
                 title: a.label,
@@ -180,7 +177,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           Gap.v24,
           FcGroup(
             header: 'Goal',
-            footer: 'The engine caps loss at 1% and gain at 0.5% of body weight per week.',
+            footer: 'Forkcast never plans more than 1% of your weight down, or 0.5% up, in a week.',
             children: [
               Padding(
                 padding: Insets.hv(Space.x4, Space.x3),
@@ -205,12 +202,12 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 ]),
               ),
               _field('Goal weight', _goalWeight, suffix: _imperial ? 'lb' : 'kg', hint: 'Optional', decimal: true),
-              _field('Protein', _protein, suffix: 'g/kg', decimal: true),
+              _field('Protein', _protein, suffix: 'g per kg', decimal: true),
             ],
           ),
           Padding(
             padding: Insets.fromLTRB(Space.x4, Space.x2, Space.x4, 0),
-            child: Text('Protein: 1.6–2.2 g/kg supports muscle; default 1.8.', style: FcType.footnote.tint(c.textTertiary)),
+            child: Text('Protein between 1.6 and 2.2 g per kg helps keep muscle. The default is 1.8.', style: FcType.footnote.tint(c.textTertiary)),
           ),
           Gap.v24,
           FcGroup(header: 'Routine', footer: 'Reminders are planned around these times and never sent in quiet hours.', children: [
@@ -230,17 +227,17 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               ),
             ),
             FcRow(title: 'Wake time', value: _fmtMin(_wake), onTap: () async {
-              final m = await _pickTime(_wake);
+              final m = await _pickTime('Wake time', _wake);
               if (m != null) setState(() => _wake = m);
             }),
             FcRow(title: 'Bedtime', value: _fmtMin(_sleep), onTap: () async {
-              final m = await _pickTime(_sleep);
+              final m = await _pickTime('Bedtime', _sleep);
               if (m != null) setState(() => _sleep = m);
             }),
             FcRow(title: 'Quiet hours', value: '${_fmtMin(_quietStart)} – ${_fmtMin(_quietEnd)}', onTap: () async {
-              final a = await _pickTime(_quietStart);
+              final a = await _pickTime('Quiet from', _quietStart);
               if (a == null || !mounted) return;
-              final b = await _pickTime(_quietEnd);
+              final b = await _pickTime('Quiet until', _quietEnd);
               if (b != null) {
                 setState(() {
                   _quietStart = a;
@@ -268,13 +265,11 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             ),
             FcRow(
               title: 'Hide weight numbers',
-              subtitle: 'Show trends and percentages instead of kilos or pounds',
+              subtitle: 'See the trend and percentages instead of kilos or pounds',
               chevron: false,
               trailing: Switch(value: _hide, onChanged: (v) => setState(() => _hide = v)),
             ),
           ]),
-          Gap.v24,
-          FcButton(label: 'Save', onPressed: _save),
         ],
       ),
     );

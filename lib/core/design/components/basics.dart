@@ -125,64 +125,6 @@ class WarningChip extends StatelessWidget {
   }
 }
 
-/// How sure the AI was: a small segmented meter plus a percentage.
-class ConfidenceBadge extends StatelessWidget {
-  const ConfidenceBadge(this.confidence, {super.key});
-  final double confidence;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.fc;
-    final pct = (confidence * 100).round();
-    final level = confidence >= 0.75 ? 3 : confidence >= 0.5 ? 2 : 1;
-    final color = level == 1 ? c.warning : c.ai;
-    return Semantics(
-      label: 'AI confidence $pct percent',
-      excludeSemantics: true,
-      child: Row(mainAxisSize: MainAxisSize.min, children: [
-        for (var i = 1; i <= 3; i++)
-          Container(
-            width: Space.x1,
-            height: Space.x1 + 2.0 * i,
-            margin: Insets.only(r: 2),
-            decoration: BoxDecoration(color: i <= level ? color : c.border, borderRadius: Radii.pillR),
-          ),
-        Gap.h4,
-        Text('$pct%', style: FcType.caption.semibold.tabular.tint(color)),
-      ]),
-    );
-  }
-}
-
-/// Number + quiet label (+ optional sub line).
-class StatTile extends StatelessWidget {
-  const StatTile({required this.label, required this.value, super.key, this.sub, this.color, this.icon, this.large = false});
-  final String label;
-  final String value;
-  final String? sub;
-  final Color? color;
-  final IconData? icon;
-  final bool large;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.fc;
-    return Semantics(
-      label: '$label: $value${sub != null ? ', $sub' : ''}',
-      excludeSemantics: true,
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-        Row(mainAxisSize: MainAxisSize.min, children: [
-          if (icon != null) ...[Icon(icon, size: Sizes.iconSmall - 2, color: color ?? c.textSecondary), const SizedBox(width: Space.x1)],
-          Flexible(child: Text(label, style: FcType.footnote.tint(c.textSecondary), maxLines: 1, overflow: TextOverflow.ellipsis)),
-        ]),
-        Gap.v4,
-        Text(value, style: (large ? FcType.title1 : FcType.title2).tabular.tint(color ?? c.textPrimary), maxLines: 2, overflow: TextOverflow.ellipsis),
-        if (sub != null) ...[const SizedBox(height: 2), Text(sub!, style: FcType.footnote.tint(c.textTertiary), maxLines: 2, overflow: TextOverflow.ellipsis)],
-      ]),
-    );
-  }
-}
-
 /// iOS-style segmented control.
 class FcSegmented<T> extends StatelessWidget {
   const FcSegmented({required this.values, required this.selected, required this.label, required this.onChanged, super.key});
@@ -196,8 +138,8 @@ class FcSegmented<T> extends StatelessWidget {
     final c = context.fc;
     final index = values.indexOf(selected);
     return Container(
-      padding: Insets.all(2),
-      decoration: BoxDecoration(color: c.surface2, borderRadius: Radii.chipR),
+      padding: Insets.all(Space.x1),
+      decoration: BoxDecoration(color: c.surface2, borderRadius: Radii.pillR),
       child: LayoutBuilder(builder: (context, box) {
         final w = box.maxWidth / values.length;
         return Stack(children: [
@@ -210,9 +152,8 @@ class FcSegmented<T> extends StatelessWidget {
             width: w,
             child: DecoratedBox(
               decoration: BoxDecoration(
-                color: c.isDark ? c.border : c.surface1,
-                borderRadius: Radii.circular(Radii.chip - 2),
-                boxShadow: Elevation.soft(c.shadow),
+                color: c.textPrimary,
+                borderRadius: Radii.pillR,
               ),
             ),
           ),
@@ -231,11 +172,11 @@ class FcSegmented<T> extends StatelessWidget {
                       onChanged(v);
                     },
                     child: ConstrainedBox(
-                      constraints: const BoxConstraints(minHeight: Space.x8 + 2),
+                      constraints: const BoxConstraints(minHeight: Space.x10),
                       child: Center(
                         child: Padding(
                           padding: Insets.v(Space.x1 + 2),
-                          child: Text(label(v), style: FcType.footnote.semibold.tint(v == selected ? c.textPrimary : c.textSecondary), maxLines: 1, overflow: TextOverflow.ellipsis),
+                          child: Text(label(v), style: FcType.subhead.semibold.tint(v == selected ? c.bg : c.textSecondary), maxLines: 1, overflow: TextOverflow.ellipsis),
                         ),
                       ),
                     ),
@@ -279,13 +220,12 @@ class FcChoiceChip extends StatelessWidget {
               duration: Motion.fast,
               padding: Insets.hv(Space.x3 + 2, Space.x2 - 1),
               decoration: BoxDecoration(
-                color: selected ? c.accentSoft : c.surface2,
+                color: selected ? c.textPrimary : c.surface2,
                 borderRadius: Radii.pillR,
-                border: Border.all(color: selected ? c.accent.withValues(alpha: 0.6) : Colors.transparent),
               ),
               child: Row(mainAxisSize: MainAxisSize.min, children: [
-                if (icon != null) ...[Icon(icon, size: Sizes.iconSmall - 2, color: selected ? c.accent : c.textSecondary), Gap.h4],
-                Flexible(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: FcType.subhead.copyWith(fontWeight: selected ? FontWeight.w600 : FontWeight.w400).tint(selected ? c.accent : c.textPrimary))),
+                if (icon != null) ...[Icon(icon, size: Sizes.iconSmall - 2, color: selected ? c.bg : c.textSecondary), Gap.h4],
+                Flexible(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: FcType.subhead.copyWith(fontWeight: selected ? FontWeight.w600 : FontWeight.w500).tint(selected ? c.bg : c.textPrimary))),
               ]),
             ),
           ),
@@ -401,85 +341,29 @@ class _SkeletonState extends State<Skeleton> with SingleTickerProviderStateMixin
   }
 }
 
-/// A nutrient's share of target as a tiny ring with a label.
-/// A dotted outline marks partly-unknown data (some items didn't report it).
-class NutrientChip extends StatelessWidget {
-  const NutrientChip({required this.label, required this.ratio, required this.color, super.key, this.completeness = 1, this.size = Space.x10 + Space.x1});
-  final String label;
-  final double ratio;
-  final double completeness;
-  final Color color;
-  final double size;
+/// Shows toasts after the widget that started an action is gone (a closed
+/// sheet, a removed row).
+class Toaster {
+  Toaster.of(BuildContext context) : _messenger = ScaffoldMessenger.of(context), _c = context.fc;
+  final ScaffoldMessengerState _messenger;
+  final ForkcastColors _c;
 
-  @override
-  Widget build(BuildContext context) {
-    final c = context.fc;
-    final pct = (ratio * 100).round();
-    final partial = completeness < 0.999;
-    return Semantics(
-      label: '$label $pct percent of target${partial ? ', partly unknown' : ''}',
-      excludeSemantics: true,
-      child: SizedBox(
-        width: size + Space.x3,
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          SizedBox.square(
-            dimension: size,
-            child: CustomPaint(
-              painter: _MiniRing(ratio.clamp(0, 1), color, c.track, partial ? c.textTertiary : null),
-              child: Center(child: Text('$pct', style: FcType.caption.semibold.tabular.tint(c.textPrimary))),
-            ),
-          ),
-          Gap.v4,
-          Text(label, style: FcType.caption.tint(c.textSecondary), maxLines: 1, overflow: TextOverflow.ellipsis),
-        ]),
-      ),
-    );
-  }
-}
-
-class _MiniRing extends CustomPainter {
-  _MiniRing(this.v, this.color, this.track, this.dotted);
-  final double v;
-  final Color color;
-  final Color track;
-  final Color? dotted;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    const stroke = 4.0;
-    final rect = (Offset.zero & size).deflate(stroke / 2 + 2);
-    final p = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = stroke
-      ..strokeCap = StrokeCap.round;
-    canvas.drawArc(rect, 0, 6.2832, false, p..color = track);
-    if (v > 0) canvas.drawArc(rect, -1.5708, 6.2832 * v, false, p..color = color);
-    if (dotted != null) {
-      final outer = (Offset.zero & size).deflate(0.75);
-      final dp = Paint()..color = dotted!;
-      const n = 24;
-      for (var i = 0; i < n; i++) {
-        final a = i * 6.2832 / n;
-        canvas.drawCircle(outer.center + Offset.fromDirection(a, outer.width / 2), 0.9, dp);
-      }
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant _MiniRing old) => old.v != v || old.color != color || old.dotted != dotted;
+  void show(String message, {String? action, VoidCallback? onAction, IconData? icon}) => _messenger
+    ..hideCurrentSnackBar()
+    ..showSnackBar(_toast(_c, message, action: action, onAction: onAction, icon: icon));
 }
 
 /// Toast: short confirmation above the tab bar, optional action.
 void showToast(BuildContext context, String message, {String? action, VoidCallback? onAction, IconData? icon}) {
-  final c = context.fc;
-  ScaffoldMessenger.of(context)
-    ..hideCurrentSnackBar()
-    ..showSnackBar(SnackBar(
-      duration: Motion.toast,
+  Toaster.of(context).show(message, action: action, onAction: onAction, icon: icon);
+}
+
+SnackBar _toast(ForkcastColors c, String message, {String? action, VoidCallback? onAction, IconData? icon}) => SnackBar(
+      duration: action == null ? Motion.toast : Motion.toastWithAction,
+      persist: false,
       content: Row(children: [
         if (icon != null) ...[Icon(icon, size: Sizes.iconSmall + 2, color: c.bg), Gap.h8],
-        Expanded(child: Text(message)),
+        Expanded(child: Text(message, maxLines: 2, overflow: TextOverflow.ellipsis)),
       ]),
       action: action == null ? null : SnackBarAction(label: action, onPressed: onAction ?? () {}),
-    ));
-}
+    );

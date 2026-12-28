@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:math' as math;
 
 import 'package:drift/drift.dart';
+import 'package:forkcast/core/format.dart';
 import 'package:forkcast/data/db/database.dart';
 import 'package:forkcast/data/health/health_gateway.dart';
 import 'package:forkcast/data/repos/food_repository.dart';
@@ -18,6 +19,7 @@ import 'package:forkcast/domain/engine/trend.dart';
 import 'package:forkcast/domain/engine/walk_planner.dart';
 import 'package:forkcast/domain/entities/enums.dart';
 import 'package:forkcast/domain/game/game_engine.dart';
+import 'package:forkcast/domain/game/shop.dart';
 import 'package:forkcast/domain/health/health_rules.dart';
 import 'package:forkcast/domain/nutrients/catalog.dart';
 import 'package:forkcast/domain/nutrients/dri.dart';
@@ -70,7 +72,22 @@ class Dashboard {
     required this.snapshots,
     required this.tdeeExplanation,
     required this.activityAdjustment,
+    this.weighIns14 = 0,
+    this.completeDays14 = 0,
+    this.purchases = const [],
+    this.results = const {},
+    this.usual,
   });
+
+  /// What the trend is read from: the last 14 days.
+  final int weighIns14;
+  final int completeDays14;
+
+  /// Match result per day (yyyymmdd) of every scored day.
+  final Map<int, MatchResult> results;
+
+  /// What the user usually has around now, when it is not logged yet.
+  final ({MealSlot slot, UsualMeal meal})? usual;
 
   final UserProfile profile;
   final DateTime today;
@@ -102,6 +119,11 @@ class Dashboard {
 
   /// Optional activity-adjusted shift applied to today's target.
   final double activityAdjustment;
+
+  final List<Purchase> purchases;
+
+  int get coins => math.max(0, game.coinsEarned - purchases.fold(0, (a, p) => a + p.price));
+  bool owns(String itemId) => purchases.any((p) => p.itemId == itemId);
 
   bool get dayClosed => status?.markedComplete ?? false;
   bool get restDay => status?.restDay ?? false;
@@ -434,6 +456,16 @@ class EngineService {
     }
     final dayResults = <int, DayScore>{};
     final dayFacts = <int, Map<String, Object?>>{};
+    // The first match is the day after joining, or the day of the first own
+    // meal if that comes later: a day before it was never played.
+    final firstOwn = await (db.select(db.logEntries)
+          ..where((e) => e.external.equals(false))
+          ..orderBy([(e) => OrderingTerm(expression: e.date)])
+          ..limit(1))
+        .getSingleOrNull();
+    final joined = dayOf(p.createdAt);
+    final firstMeal = firstOwn == null ? today : fromDateKey(firstOwn.date);
+    final begins = firstMeal.isAfter(joined) ? firstMeal : joined;
     var pausedUntilOk = false;
     final recentUnder = <bool>[];
     for (var d = start; !d.isAfter(today); d = addDays(d, 1)) {
@@ -442,6 +474,17 @@ class EngineService {
       final st = statuses[k];
       final closed = st?.markedComplete ?? false;
       if (d == today && !closed) continue;
+      // Before the first match only days the user really logged count; weigh-ins imported from Health reach back months
+      // and must not turn into a wall of losses.
+      final ownLogs = s?.entries.any((e) => !e.external) ?? false;
+      final played = closed || (st?.restDay ?? false) || (d == joined ? (intakeByKey[k]?.complete ?? false) : ownLogs);
+      if (!d.isAfter(begins) && !played) {
+        if (st?.matchResult != null) {
+          await (db.update(db.dayStatuses)..where((x) => x.date.equals(k)))
+              .write(const DayStatusesCompanion(matchResult: Value(null), score: Value(null), scoreJson: Value(null)));
+        }
+        continue;
+      }
       final dayTarget = targetOn(k);
       final dayTargets = NutrientTargets.build(dri: dri, sex: sex, age: p.ageOnDay(d), kcal: dayTarget);
       final totals = s?.totals ?? NutrientTotals.empty;
@@ -493,6 +536,7 @@ class EngineService {
         'completeness': ns.completeness,
         'kcal': s?.kcal ?? 0,
         'target': dayTarget,
+        'slots': s?.slotCount ?? 0,
       };
       await db.into(db.dayStatuses).insert(
             DayStatusesCompanion.insert(
@@ -639,9 +683,6 @@ class EngineService {
     todaysQuests = await (db.select(db.quests)..where((q) => q.date.equals(dateKey(today)))).get();
 
     // Gap fixer (evenings, or weak 7-day averages).
-    final familiar = (await foods.foodUseCounts(today: today)).keys.toSet();
-    final verified = await foods.verifiedFoods();
-    final groups = await _foodGroups();
     final weekRatio = <String, double>{};
     for (final n in NutrientCatalog.codex) {
       final target = nutrientTargets[n.key]?.value ?? 0;
@@ -656,7 +697,7 @@ class EngineService {
     final gaps = GapFixer.find(
       intake: summary.totals.totals,
       targets: {for (final e in nutrientTargets.entries) e.key: e.value.value},
-      foods: [for (final f in verified) GapFood(id: f.id, name: f.name, per100: f.per100, group: groups[f.id], familiar: familiar.contains(f.id))],
+      foods: await gapFoods(today),
       threshold: evening ? 0.6 : 0.0,
       weekAverageRatio: weekRatio,
     );
@@ -699,14 +740,37 @@ class EngineService {
       nextCheckInDays: TargetEngine.daysUntilCheckIn(addDays(today, 1), p.checkInWeekday) + 1,
       winsPaused: pausedUntilOk,
       underFuelNote: underFueled7 >= 3
-          ? 'Intake was under your safety floor on $underFueled7 of the last 7 days. Your body needs enough fuel to train and recover — calorie-based wins pause until you’re back above ${floor.round()} kcal.'
+? 'You were under your minimum of ${Fmt.number(floor)} kcal on $underFueled7 of the last 7 days. Wins wait until you’re back above it.'
           : null,
       healthInputs: healthInputs,
       game: game,
       snapshots: await (db.select(db.engineSnapshots)..orderBy([(s) => OrderingTerm(expression: s.date)])).get(),
       tdeeExplanation: tdeeExplanation,
       activityAdjustment: activityAdj,
+      weighIns14: trend.weighInsInLast(14, today),
+      completeDays14: complete14,
+      purchases: await db.select(db.purchases).get(),
+      results: {
+        for (final s in await db.select(db.dayStatuses).get())
+          if (s.matchResult != null && (s.date != dateKey(today) || s.markedComplete)) s.date: MatchResult.values.byName(s.matchResult!),
+      },
+      usual: await _usual(t, summary),
     );
+  }
+
+  Future<({MealSlot slot, UsualMeal meal})?> _usual(DateTime now, DaySummary summary) async {
+    final slot = MealSlot.fromTime(now);
+    if (slot == MealSlot.snack || summary.slots.contains(slot)) return null;
+    final meal = await logs.usualMeal(slot, dayOf(now));
+    return meal == null ? null : (slot: slot, meal: meal);
+  }
+
+  /// Verified foods to suggest from, the ones the user already eats marked.
+  Future<List<GapFood>> gapFoods(DateTime today) async {
+    final familiar = (await foods.foodUseCounts(today: today)).keys.toSet();
+    final verified = await foods.verifiedFoods();
+    final groups = await _foodGroups();
+    return [for (final f in verified) GapFood(id: f.id, name: f.name, per100: f.per100, group: groups[f.id], familiar: familiar.contains(f.id))];
   }
 
   Future<Map<int, String?>> _foodGroups() async {
@@ -784,6 +848,11 @@ class EngineService {
         trendProgress: (extras['trend_progress'] as num?)?.toDouble(),
         proteinHit: facts['protein_hit'] == true,
         fiberHit: facts['fiber_hit'] == true,
+        coins: Shop.forDay(
+          complete: result != null && ((facts['result'] != MatchResult.loss.name) || (st?.markedComplete ?? false)),
+          mealSlots: (facts['slots'] as num?)?.toInt() ?? 0,
+          questsDone: [for (final x in q) QuestType.values.byName(x.type)],
+        ),
       ));
     }
     final counts = GameCounts(
@@ -875,7 +944,7 @@ class EngineService {
     final notes = <String>[];
     final avgSleep = sleepRows.isEmpty ? null : mean(sleepRows.map((r) => r.value));
     if (avgSleep != null && avgSleep < 390) {
-      notes.add('Average sleep was ${(avgSleep / 60).toStringAsFixed(1)} h — short sleep raises appetite and water retention, which can mask fat loss.');
+      notes.add('Average sleep was ${(avgSleep / 60).toStringAsFixed(1)} h. Short sleep raises appetite and water retention, which can mask fat loss.');
     }
     if (weekday.isNotEmpty && weekend.isNotEmpty && mean(weekend) - mean(weekday) > 300) {
       notes.add('Weekends averaged ${(mean(weekend) - mean(weekday)).round()} kcal more than weekdays.');
@@ -883,7 +952,7 @@ class EngineService {
     final adviceDiet = dash.advice.where((a) => a.type == AdviceType.dietBreak);
     if (adviceDiet.isNotEmpty) notes.add(adviceDiet.first.why);
     final rhrRows = dash.healthInputs.where((h) => h.label == 'Resting HR' && h.value.contains('elevated'));
-    if (rhrRows.isNotEmpty) notes.add('Resting heart rate is elevated — a sign to prioritise recovery; consider a diet break sooner.');
+    if (rhrRows.isNotEmpty) notes.add('Resting heart rate is elevated, a sign to rest more. Consider a diet break sooner.');
     return WeeklyReview(
       from: from,
       to: to,

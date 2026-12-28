@@ -1,7 +1,11 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 import 'package:forkcast/data/db/tables.dart';
 import 'package:forkcast/domain/nutrients/catalog.dart';
+import 'package:path_provider/path_provider.dart';
 
 part 'database.g.dart';
 
@@ -33,15 +37,32 @@ part 'database.g.dart';
     CaptureBatches,
     HealthSyncStates,
     ReminderStats,
+    FoodCorrections,
+    Purchases,
+    IgnoredSamples,
   ],
 )
 class AppDatabase extends _$AppDatabase {
-  AppDatabase(super.e);
+  AppDatabase(super.e, {this.writeBackup});
 
-  factory AppDatabase.open() => AppDatabase(driftDatabase(name: 'forkcast'));
+  factory AppDatabase.open() => AppDatabase(driftDatabase(name: 'forkcast'), writeBackup: _writeBackupFile);
+
+  /// Stores the automatic backup taken before a schema change. If it throws,
+  /// the upgrade stops before touching anything.
+  final Future<void> Function(int fromVersion, String json)? writeBackup;
+
+  /// Folder of the automatic backups, inside the app's documents.
+  static Future<Directory> backupFolder() async => Directory('${(await getApplicationDocumentsDirectory()).path}/Backups');
+
+  static Future<void> _writeBackupFile(int from, String json) async {
+    final dir = await backupFolder();
+    await dir.create(recursive: true);
+    final stamp = DateTime.now().toIso8601String().split('.').first.replaceAll(':', '-');
+    await File('${dir.path}/forkcast-before-update-v$from-$stamp.json').writeAsString(json, flush: true);
+  }
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -52,13 +73,65 @@ class AppDatabase extends _$AppDatabase {
           await seedNutrients();
         },
         onUpgrade: (m, from, to) async {
-          // Schema v1 is the first version. Future versions add steps here,
-          // e.g. `if (from < 2) await m.addColumn(foods, foods.someColumn);`
+          await writeBackup?.call(from, await dumpTables(from));
+          await transaction(() async {
+            if (from < 2) {
+              await m.addColumn(weightEntries, weightEntries.bodyFatUuid);
+              await m.createTable(foodCorrections);
+              await m.createTable(purchases);
+              await m.createTable(ignoredSamples);
+              await fixSeparateFibreCarbs();
+              await renameStandIns();
+            }
+          });
         },
         beforeOpen: (details) async {
           await customStatement('PRAGMA foreign_keys = ON');
         },
       );
+
+  /// Every table that exists right now as a Forkcast backup document. Reads
+  /// the schema from the file itself, so it also works before an upgrade.
+  Future<String> dumpTables(int version) async {
+    final names = await customSelect(
+      "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' AND name NOT LIKE 'food_fts%'",
+    ).get();
+    return jsonEncode({
+      'schema': 'forkcast.backup.v1',
+      'schemaVersion': version,
+      'exportedAt': DateTime.now().toIso8601String(),
+      'tables': {
+        for (final n in names)
+          n.read<String>('name'): [for (final r in await customSelect('SELECT * FROM "${n.read<String>('name')}"').get()) r.data],
+      },
+    });
+  }
+
+  /// v1 stored label carbohydrate as typed. More fibre than carbohydrate can
+  /// only be a European label, so those foods get their total. Verified foods
+  /// and logged meals are not touched.
+  Future<void> fixSeparateFibreCarbs() => customStatement('''
+UPDATE food_nutrients SET amount = amount + (
+  SELECT f.amount FROM food_nutrients f WHERE f.food_id = food_nutrients.food_id AND f.nutrient_key = 'fiber_g')
+WHERE nutrient_key = 'carbs_g'
+  AND food_id IN (SELECT id FROM foods WHERE verified = 0)
+  AND amount < (SELECT f.amount FROM food_nutrients f WHERE f.food_id = food_nutrients.food_id AND f.nutrient_key = 'fiber_g')''');
+
+  /// Bundled foods that stand in for another one now say so plainly. Only the
+  /// name in the food database changes; logged meals keep theirs.
+  Future<void> renameStandIns() async {
+    for (final MapEntry(key: old, value: name) in _standIns.entries) {
+      await customStatement('UPDATE foods SET name = ? WHERE name = ? AND verified = 1', [name, old]);
+    }
+  }
+
+  static const _standIns = {
+    'Halloumi-style (Provolone proxy)': 'Provolone (closest to halloumi)',
+    'Date syrup (molasses proxy)': 'Molasses (closest to date syrup)',
+    'Shawarma-style chicken wrap proxy (chicken sandwich)': 'Chicken sandwich (closest to a shawarma wrap)',
+    'Baklava proxy (pastry, puff)': 'Puff pastry (closest to baklava)',
+    'Chicken breast, grilled (stewed proxy)': 'Chicken breast, stewed',
+  };
 
   Future<void> _indexes() async {
     await customStatement('CREATE INDEX IF NOT EXISTS idx_log_date ON log_entries(date)');
@@ -108,6 +181,12 @@ END''');
 
   /// Delete every user row (keeps the seeded nutrient catalog), children
   /// first so foreign keys hold. Verified foods are re-seeded by the caller.
+  /// The copies made before an upgrade. Part of "Delete all data".
+  static Future<void> deleteBackups([Directory? folder]) async {
+    final dir = folder ?? await backupFolder();
+    if (dir.existsSync()) await dir.delete(recursive: true);
+  }
+
   Future<void> wipe() async {
     await transaction(() async {
       for (final t in allTables.toList().reversed) {

@@ -51,6 +51,7 @@ Future<void> loadShotFonts() async {
   for (final fam in ['CupertinoSystemText', 'CupertinoSystemDisplay', '.SF UI Text', '.SF UI Display', '.SF Pro Text', '.SF Pro Display', 'Roboto', '.AppleSystemUIFont', 'SF Pro', 'FlutterTest', 'Ahem']) {
     await load(fam, [sf]);
   }
+  await load('.AppleSystemUIFontRounded', ['/System/Library/Fonts/SFNSRounded.ttf']);
   await load('Menlo', ['/System/Library/Fonts/SFNSMono.ttf']);
   final flutterRoot = Platform.environment['FLUTTER_ROOT'] ?? '${Platform.environment['HOME']}/develop/flutter';
   await load('MaterialIcons', ['$flutterRoot/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf']);
@@ -130,6 +131,7 @@ Future<Shooter> pumpShots(
   required ShotData data,
   Brightness brightness = Brightness.dark,
   double textScale = 1,
+  bool reduceMotion = false,
   DateTime? now,
 }) async {
   debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
@@ -139,6 +141,7 @@ Future<Shooter> pumpShots(
   tester.view.viewPadding = const FakeViewPadding(top: 62 * 3, bottom: 34 * 3);
   tester.platformDispatcher.platformBrightnessTestValue = brightness;
   tester.platformDispatcher.textScaleFactorTestValue = textScale;
+  if (reduceMotion) tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(disableAnimations: true);
   addTearDown(() {
     tester.view.reset();
     tester.platformDispatcher.clearAllTestValues();

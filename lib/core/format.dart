@@ -28,6 +28,10 @@ abstract final class Fmt {
     return '$sign${v.abs().toStringAsFixed(2)} ${imperial ? 'lb' : 'kg'}/wk';
   }
 
+  static String weekdayLong(DateTime d) => DateFormat.EEEE().format(d);
+
+  /// "Wednesday 16".
+  static String weekdayDate(DateTime d) => '${DateFormat.EEEE().format(d)} ${d.day}';
   static String day(DateTime d) => DateFormat.MMMEd().format(d);
   static String shortDay(DateTime d) => DateFormat.MMMd().format(d);
   static String weekday(DateTime d) => DateFormat.E().format(d);

@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:forkcast/core/design/design.dart';
-import 'package:forkcast/core/format.dart';
 import 'package:forkcast/domain/engine/day_scoring.dart';
 import 'package:forkcast/domain/game/game_engine.dart';
 import 'package:material_ui/material_ui.dart';
@@ -17,6 +16,7 @@ class DesignGalleryScreen extends StatefulWidget {
 class _DesignGalleryScreenState extends State<DesignGalleryScreen> {
   Brightness? _mode;
   String _seg = 'Day';
+  double _grams = 150;
   DateTime _day = DateTime(2026, 12, 20);
 
   @override
@@ -55,30 +55,44 @@ class _DesignGalleryScreenState extends State<DesignGalleryScreen> {
                 FcIconButton(icon: FcIcons.edit, label: 'Edit', onPressed: () {}),
                 FcIconButton(icon: FcIcons.add, label: 'Add', filled: true, onPressed: () {}),
               ]),
-              _section('Metric ring'),
-              Row(mainAxisAlignment: MainAxisAlignment.spaceAround, children: [
-                for (final (v, label) in [(1200.0, 'Under'), (2000.0, 'At'), (2400.0, 'Over')])
-                  Column(children: [
-                    MetricRing(value: v, target: 2000, size: Space.x10 * 2 + Space.x5, stroke: Space.x2 + 2, center: Text(Fmt.number(v), style: FcType.footnote.semibold.tabular.tint(c.textPrimary))),
-                    Gap.v4,
-                    Text(label, style: FcType.caption.tint(c.textSecondary)),
-                  ]),
+              _section('The plate'),
+              Wrap(alignment: WrapAlignment.spaceAround, spacing: Space.x4, runSpacing: Space.x4, children: [
+                for (final (n, p, o) in [(0, 0.0, 0.0), (3, .45, 0.0), (7, 1.0, 0.0), (9, 1.0, .25)])
+                  PlateView(items: [for (var i = 0; i < n; i++) PlateItem(id: i, art: FoodArt.values[i * 3], weight: 300.0 - i * 20)], progress: p, overBy: o, size: Space.x20 * 1.8),
               ]),
-              _section('Macro bars'),
-              MacroBar(label: 'Protein', value: 96, target: 150, color: c.protein),
+              Gap.v16,
+              MacroTrio(items: [
+                (label: 'Protein', value: 96, target: 150, color: c.protein),
+                (label: 'Carbs', value: 120, target: 210, color: c.carbs),
+                (label: 'Fat', value: 70, target: 65, color: c.fat),
+              ]),
+              _section('Every food'),
+              Wrap(spacing: Space.x2, runSpacing: Space.x2, children: [for (final a in FoodArt.values) FoodGlyph(a, size: Space.x12)]),
+              _section('Jars'),
+              Wrap(spacing: Space.x4, runSpacing: Space.x4, children: [
+                NutrientJar(color: c.mineral(0, 6), ratio: 0),
+                NutrientJar(color: c.mineral(1, 6), ratio: .4, tier: 1),
+                NutrientJar(color: c.vitamin(1, 6), ratio: .8, tier: 2),
+                NutrientJar(color: c.vitamin(3, 6), ratio: 1.1, tier: 3),
+                NutrientJar(color: c.vitamin(4, 6), ratio: .3, known: .2),
+              ]),
+              _section('Fig'),
+              Wrap(spacing: Space.x3, runSpacing: Space.x3, children: [
+                for (final m in FigMood.values) Column(mainAxisSize: MainAxisSize.min, children: [FigView(mood: m), Text(m.name, style: FcType.caption.tint(c.textSecondary))]),
+                for (final o in FigOutfit.values) FigView(outfit: o),
+              ]),
               Gap.v12,
-              MacroBar(label: 'Fat', value: 84, target: 65, color: c.fat),
-              Gap.v12,
-              MacroBar(label: 'Sodium', value: 2900, target: 2300, color: c.warning, unit: 'mg', limit: true),
+              const FigSays(text: 'Good colors on that plate.', mood: FigMood.happy),
+              _section('The Plateau and the lid'),
+              const Row(mainAxisAlignment: MainAxisAlignment.spaceAround, children: [
+                BossView(hp: 1, size: Space.x20 * 1.2),
+                BossView(hp: .3, size: Space.x20 * 1.2),
+                ClocheView(),
+              ]),
               Gap.v12,
               const HpBar(hp: 62, max: 100),
-              _section('Nutrient chips'),
-              Wrap(spacing: Space.x4, runSpacing: Space.x3, children: [
-                NutrientChip(label: 'Iron', ratio: 1.1, color: c.mineral(0, 6)),
-                NutrientChip(label: 'Mg', ratio: 0.62, color: c.mineral(2, 6)),
-                NutrientChip(label: 'Vit C', ratio: 0.4, color: c.vitamin(1, 6), completeness: 0.5),
-                NutrientChip(label: 'B12', ratio: 0.9, color: c.vitamin(4, 6), completeness: 0.8),
-              ]),
+              _section('Portion'),
+              PortionDial(value: _grams, onChanged: (v) => setState(() => _grams = v)),
               _section('Meal sections'),
               MealSection(title: 'Breakfast', entries: const [], onAdd: () {}),
               Gap.v12,
@@ -111,47 +125,16 @@ class _DesignGalleryScreenState extends State<DesignGalleryScreen> {
                 for (final r in [MatchResult.win, MatchResult.draw, MatchResult.loss]) MatchBadge(r, live: true),
                 const MatchBadge(MatchResult.win, large: true),
               ]),
-              Gap.v12,
-              const RecordPills(w: 4, d: 2, l: 1),
-              _section('Rank badges'),
-              for (var t = 0; t < RankTier.values.length; t++)
-                Padding(
-                  padding: Insets.only(b: Space.x2),
-                  child: Row(children: [
-                    SizedBox(width: Space.x10 * 2, child: Text(RankTier.values[t].label, style: FcType.subhead.tint(c.textPrimary))),
-                    for (var d = 3; d >= 1; d--) ...[
-                      RankBadge(tier: t, division: d, label: '${RankTier.values[t].label} $d', size: Space.x10 + Space.x4),
-                      Gap.h8,
-                    ],
-                  ]),
-                ),
-              _section('Codex cards'),
-              GridView.count(
-                crossAxisCount: 2,
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                mainAxisSpacing: Space.x2,
-                crossAxisSpacing: Space.x2,
-                childAspectRatio: 1.4,
-                children: [
-                  for (var t = 0; t < 4; t++) CodexCard(label: ['Iron', 'Magnesium', 'Vitamin C', 'Fiber'][t], tier: t, days: [0, 4, 12, 30][t], nextAt: [3, 7, 14, 30][t], onTap: () {}),
-                ],
-              ),
-              _section('Stat tiles · tags · badges'),
-              Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                const Expanded(child: StatTile(label: 'Rate', value: '−0.42', sub: 'kg / week')),
-                Expanded(child: StatTile(label: 'Streak', value: '12', sub: 'days', color: c.win, icon: FcIcons.streak)),
-                const Expanded(child: StatTile(label: 'TDEE', value: '2,480', sub: '± 150', large: true)),
+              _section('Rank medals'),
+              Wrap(spacing: Space.x3, runSpacing: Space.x3, children: [
+                for (var t = 0; t < RankTier.values.length; t++) RankMedal(tier: t, division: 2, label: RankTier.values[t].label, size: Space.x20 * 1.2, frame: MedalFrame.values[t % MedalFrame.values.length]),
               ]),
-              Gap.v12,
+              _section('Tags and badges'),
               Wrap(spacing: Space.x2, runSpacing: Space.x2, children: [
                 for (final o in FoodOrigin.values) SourceBadge(o),
                 FcTag('Tag', color: c.accent),
                 FcTag('Filled', color: c.win, filled: true, icon: FcIcons.check),
                 const WarningChip('Sodium high'),
-                const ConfidenceBadge(0.3),
-                const ConfidenceBadge(0.6),
-                const ConfidenceBadge(0.9),
               ]),
               _section('Section header'),
               SectionHeader('Today', trailing: '3 of 5', action: 'See all', onAction: () {}),

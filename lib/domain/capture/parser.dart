@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:math' as math;
 
 import 'package:forkcast/domain/capture/aliases.dart';
 import 'package:forkcast/domain/capture/capture_models.dart';
@@ -278,6 +277,13 @@ class CaptureParser {
       nutrients[key] = v;
     }
 
+    final conventions = nutrientSource.keys.map(normalizeKey);
+    final total = NutrientMath.totalCarbs(
+      nutrients,
+      separate: carbsExcludeFibre(m['carb_convention'] ?? m['carbs_basis']) || conventions.any((k) => k.startsWith('net_carb')),
+    );
+    nutrients.addAll(total.nutrients);
+
     if (nutrients[NutrientKeys.energy] == null) {
       final p = nutrients[NutrientKeys.protein];
       final c = nutrients[NutrientKeys.carbs];
@@ -335,22 +341,16 @@ class CaptureParser {
     CaptureIssue Function(IssueCode, String, {IssueLevel level, String? key}) issue,
     List<CaptureIssue> issues,
   ) {
-    // Atwater: accept either carb convention (fiber included or not).
+    // Stated energy against what the macros can explain, fibre counted once.
     final energy = n[NutrientKeys.energy];
-    final hasMacros = n[NutrientKeys.protein] != null || n[NutrientKeys.carbs] != null || n[NutrientKeys.fat] != null;
-    if (energy != null && hasMacros) {
-      final a1 = NutrientMath.atwater(n);
-      final a2 = NutrientMath.atwaterCarbIncludesFiber(n);
-      double rel(double a) => energy == 0 ? (a == 0 ? 0 : 1) : (energy - a).abs() / energy;
-      final best = math.min(rel(a1), rel(a2));
-      final absDiff = math.min((energy - a1).abs(), (energy - a2).abs());
-      if (best > 0.15 && absDiff > 15) {
-        issues.add(issue(
-          IssueCode.atwaterMismatch,
-          'Energy ${energy.round()} kcal differs ${(best * 100).round()}% from macros (≈${a1.round()} kcal).',
-          key: NutrientKeys.energy,
-        ));
-      }
+    if (energy != null && !NutrientMath.energyPlausible(n)) {
+      final expected = NutrientMath.atwater(n);
+      final off = energy == 0 ? 100 : ((energy - expected).abs() / energy * 100).round();
+      issues.add(issue(
+        IssueCode.atwaterMismatch,
+        'Energy ${energy.round()} kcal differs $off% from macros (≈${expected.round()} kcal).',
+        key: NutrientKeys.energy,
+      ));
     }
 
     // Plausibility per 100 g.
@@ -399,7 +399,7 @@ class CaptureParser {
     'weight_g', 'weight', 'serving_g', 'serving_size_g', 'household_measure', 'measure',
     'portion', 'basis', 'confidence', 'assumptions', 'assumption', 'save_as_food',
     'nutrients', 'nutrition', 'macros', 'brand', 'portions', 'micros', 'micronutrients',
-    'vitamins', 'minerals', 'notes',
+    'vitamins', 'minerals', 'notes', 'carb_convention', 'carbs_basis',
   };
 }
 

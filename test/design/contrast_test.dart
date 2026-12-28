@@ -16,7 +16,7 @@ double contrast(Color a, Color b) {
 }
 
 void main() {
-  for (final (name, c) in [('dark', ForkcastColors.dark), ('light', ForkcastColors.light)]) {
+  for (final (name, c) in [for (final s in AppSkin.values) for (final b in Brightness.values) ('${s.name} ${b.name}', s.colors(b))]) {
     group('$name tokens meet WCAG AA', () {
       final text = {
         'textPrimary': c.textPrimary,

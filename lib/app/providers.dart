@@ -8,12 +8,14 @@ import 'package:forkcast/data/repos/body_repository.dart';
 import 'package:forkcast/data/repos/food_repository.dart';
 import 'package:forkcast/data/repos/log_repository.dart';
 import 'package:forkcast/data/repos/profile_repository.dart';
+import 'package:forkcast/data/repos/shop_repository.dart';
 import 'package:forkcast/data/services/backup_service.dart';
 import 'package:forkcast/data/services/capture_service.dart';
 import 'package:forkcast/data/services/day_service.dart';
 import 'package:forkcast/data/services/engine_service.dart';
 import 'package:forkcast/data/services/health_sync_service.dart';
 import 'package:forkcast/data/services/notification_service.dart';
+import 'package:forkcast/data/services/system_bridge.dart';
 import 'package:forkcast/domain/nutrients/dri.dart';
 
 // ---- Environment (overridden in main / tests) ---------------------------------
@@ -31,8 +33,17 @@ final developerModeProvider = Provider<bool>((ref) => false);
 
 final healthSyncProvider = Provider((ref) => HealthSyncService(ref.watch(dbProvider), ref.watch(healthGatewayProvider)));
 final foodRepoProvider = Provider((ref) => FoodRepository(ref.watch(dbProvider)));
-final logRepoProvider = Provider((ref) => LogRepository(ref.watch(dbProvider), onChanged: ref.watch(healthSyncProvider).enqueueLog));
+final logRepoProvider = Provider((ref) {
+  final health = ref.watch(healthSyncProvider);
+  final foods = ref.watch(foodRepoProvider);
+  return LogRepository(ref.watch(dbProvider), onChanged: (id, op) {
+    foods.invalidateUse();
+    return health.enqueueLog(id, op);
+  });
+});
 final profileRepoProvider = Provider((ref) => ProfileRepository(ref.watch(dbProvider)));
+final shopRepoProvider = Provider((ref) => ShopRepository(ref.watch(dbProvider)));
+
 final bodyRepoProvider = Provider((ref) {
   final sync = ref.watch(healthSyncProvider);
   return BodyRepository(ref.watch(dbProvider), onWeightWritten: sync.enqueueWeight, onSamplesRemoved: sync.enqueueDeleteSamples);
@@ -61,10 +72,14 @@ final dataVersionProvider = NotifierProvider<DataVersion, int>(DataVersion.new);
 final profileProvider = StreamProvider<UserProfile?>((ref) => ref.watch(profileRepoProvider).watch());
 
 /// The whole engine output for "now". Notifications re-sync after each run.
+/// Widgets and share sheet; the real one is set in main.
+final systemBridgeProvider = Provider<SystemBridge>((ref) => const SystemBridge());
+
 final dashboardProvider = FutureProvider<Dashboard?>((ref) async {
   ref.watch(dataVersionProvider);
   await ref.watch(profileProvider.future);
   final dash = await ref.read(engineServiceProvider).refresh(now: ref.read(clockProvider)());
+  unawaited(ref.read(systemBridgeProvider).publish(dash).catchError((Object _) {}));
   if (dash != null) unawaited(ref.read(notificationServiceProvider).sync(dash).catchError((Object _) => const <Never>[]));
   return dash;
 });

@@ -1,9 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:forkcast/app/appearance.dart';
 import 'package:forkcast/app/home_shell.dart';
 import 'package:forkcast/app/providers.dart';
+import 'package:forkcast/app/ui_prefs.dart';
 import 'package:forkcast/core/design/design.dart';
 import 'package:forkcast/features/tour/tour_anchor.dart';
 import 'package:forkcast/features/tour/tour_content.dart';
@@ -81,7 +81,7 @@ class TourHostState extends ConsumerState<TourHost> {
       db: ref.read(tourDatabaseFactoryProvider)(),
       dri: ref.read(driProvider),
       clock: ref.read(clockProvider),
-      themeMode: ref.read(appearanceProvider),
+      uiPrefs: ref.read(uiPrefsProvider),
     );
     final prefsNotifier = ref.read(tourPrefsProvider.notifier);
     final controller = TourController(tour, startAt: start, onStep: (i) => unawaited(prefsNotifier.progress(id, i)));
@@ -166,9 +166,9 @@ class _SandboxApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) => MaterialApp(
         title: 'Forkcast',
         debugShowCheckedModeBanner: false,
-        theme: FcTheme.light(),
-        darkTheme: FcTheme.dark(),
-        themeMode: ref.watch(appearanceProvider),
+        theme: FcTheme.light(ref.watch(uiPrefsProvider.select((p) => p.skin))),
+        darkTheme: FcTheme.dark(ref.watch(uiPrefsProvider.select((p) => p.skin))),
+        themeMode: ref.watch(uiPrefsProvider.select((p) => p.themeMode)),
         navigatorKey: session.navigatorKey,
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: AppLocalizations.supportedLocales,
@@ -229,7 +229,7 @@ class _Preparing extends StatelessWidget {
           child: Padding(
             padding: Insets.all(Space.x8),
             child: Column(mainAxisSize: MainAxisSize.min, children: [
-              EmptyState(art: EmptyArt.spark, title: l.tourPreparing, message: l.tourPreparingBody),
+              EmptyState(art: EmptyArt.fig, title: l.tourPreparing, message: l.tourPreparingBody),
               FcProgressBar(value: progress),
               Gap.v24,
               FcButton.tertiary(label: l.tourSkip, onPressed: onCancel),

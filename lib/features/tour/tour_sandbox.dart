@@ -3,9 +3,9 @@ import 'dart:async';
 import 'package:drift/drift.dart' show Value;
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:forkcast/app/appearance.dart';
 import 'package:forkcast/app/bootstrap.dart';
 import 'package:forkcast/app/providers.dart';
+import 'package:forkcast/app/ui_prefs.dart';
 import 'package:forkcast/data/db/database.dart';
 import 'package:forkcast/data/health/health_gateway.dart';
 import 'package:forkcast/data/repos/food_repository.dart';
@@ -15,7 +15,6 @@ import 'package:forkcast/domain/engine/dates.dart';
 import 'package:forkcast/domain/engine/reminder_planner.dart';
 import 'package:forkcast/domain/entities/enums.dart';
 import 'package:forkcast/domain/nutrients/dri.dart';
-import 'package:material_ui/material_ui.dart';
 
 /// Apple Health stand-in for the tour: an in-memory store. Nothing reaches
 /// HealthKit.
@@ -38,14 +37,14 @@ class NoopNotificationScheduler implements NotificationScheduler {
   Future<void> cancel(int id) async {}
 }
 
-/// Appearance inside the tour: starts from the real choice, never saved.
-class _SandboxAppearance extends AppearanceNotifier {
-  _SandboxAppearance(this._initial);
-  final ThemeMode _initial;
+/// Display choices inside the tour: start from the real ones, never saved.
+class _SandboxPrefs extends UiPrefsNotifier {
+  _SandboxPrefs(this._initial);
+  final UiPrefs _initial;
   @override
-  ThemeMode build() => _initial;
+  UiPrefs build() => _initial;
   @override
-  Future<void> set(ThemeMode mode) async => state = mode;
+  Future<void> change(UiPrefs Function(UiPrefs) f) async => state = f(state);
 }
 
 /// Opens the sandbox database. In-memory by default; tests swap it.
@@ -59,7 +58,7 @@ final tourDatabaseFactoryProvider = Provider<TourDatabaseFactory>((ref) => () =>
 /// shares state with the real container, so disposing it leaves the real
 /// app exactly as it was.
 class TourSandbox {
-  TourSandbox({required this.db, required DriTable dri, required DateTime Function() clock, required ThemeMode themeMode})
+  TourSandbox({required this.db, required DriTable dri, required DateTime Function() clock, UiPrefs uiPrefs = const UiPrefs()})
       : health = SandboxHealthGateway(),
         clock = clock {
     container = ProviderContainer(overrides: [
@@ -69,7 +68,7 @@ class TourSandbox {
       healthGatewayProvider.overrideWithValue(health),
       notificationSchedulerProvider.overrideWithValue(const NoopNotificationScheduler()),
       developerModeProvider.overrideWithValue(false),
-      appearanceProvider.overrideWith(() => _SandboxAppearance(themeMode)),
+      uiPrefsProvider.overrideWith(() => _SandboxPrefs(uiPrefs)),
     ]);
   }
 
