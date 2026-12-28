@@ -31,7 +31,7 @@ class TodayScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => switch (ref.watch(dashboardProvider)) {
-        AsyncValue(value: final Dashboard d) => _TodayBody(dash: d),
+        AsyncValue(value: final Dashboard d) => _TodayBody(dash: ref.watch(underTheLidProvider) ?? d),
         AsyncError(:final error) => LargeTitlePage(
             title: 'Today',
             slivers: [SliverToBoxAdapter(child: EmptyState(art: EmptyArt.chart, title: 'Today could not be worked out', message: 'Your log is safe. Pull down or restart the app to try again.\n\n$error'))],

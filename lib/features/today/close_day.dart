@@ -15,9 +15,24 @@ import 'package:forkcast/features/today/meal_list.dart';
 import 'package:forkcast/features/tour/tour_anchor.dart';
 import 'package:material_ui/material_ui.dart';
 
+/// Today as it was before closing, shown until the lid has been lifted: the
+/// screen underneath must not give the result away.
+final underTheLidProvider = NotifierProvider<UnderTheLid, Dashboard?>(UnderTheLid.new);
+
+class UnderTheLid extends Notifier<Dashboard?> {
+  @override
+  Dashboard? build() => null;
+  Dashboard? get shown => state;
+  set shown(Dashboard? d) => state = d;
+}
+
 /// Close today, score it, and lift the lid on the result.
 Future<void> closeDayAndReveal(BuildContext context, WidgetRef ref, Dashboard shown) async {
-  // Read once: the button that owns [ref] is replaced as soon as the day closes.
+  // Read once: the button that owns [ref] and [context] goes when the day closes.
+  final container = ProviderScope.containerOf(context, listen: false);
+  if (container.read(underTheLidProvider) != null) return;
+  final navigator = Navigator.of(context);
+  final touring = TourScope.active(context);
   final days = ref.read(dayServiceProvider);
   final app = ref.read(appActionsProvider);
   final db = ref.read(dbProvider);
@@ -25,23 +40,30 @@ Future<void> closeDayAndReveal(BuildContext context, WidgetRef ref, Dashboard sh
   final before = await ref.read(dashboardProvider.future) ?? shown;
   if (!context.mounted) return;
   final at = ref.read(clockProvider)();
-  final container = ProviderScope.containerOf(context, listen: false);
-  await days.closeDay(before.today, at: at);
-  app.changed();
-  final after = await container.read(dashboardProvider.future);
-  if (after == null || !context.mounted) return;
-  await Navigator.of(context).push(PageRouteBuilder<void>(
-    transitionDuration: Motion.of(context, Motion.base),
-    reverseTransitionDuration: Motion.of(context, Motion.base),
-    pageBuilder: (_, _, _) => ResultReveal(before: before, after: after),
-    transitionsBuilder: (_, a, _, child) => FadeTransition(opacity: a, child: child),
-  ));
+  final lid = container.read(underTheLidProvider.notifier)..shown = before;
+  final Dashboard? after;
+  try {
+    await days.closeDay(before.today, at: at);
+    app.changed();
+    after = await container.read(dashboardProvider.future);
+    if (after == null || !navigator.mounted) return;
+    await _reveal(navigator, before, after);
+  } finally {
+    lid.shown = null;
+  }
   await days.markRevealed(after.today);
   final moments = Moment.between(before.game, after.game);
-  if (moments.isEmpty || !context.mounted || TourScope.active(context)) return;
+  if (moments.isEmpty || touring) return;
   if (moments.any((m) => m is RankMoment)) await markRankSeenIn(db, after.game.rank);
-  if (context.mounted) await celebrate(context, moments);
+  if (navigator.mounted) await celebrate(navigator.context, moments);
 }
+
+Future<void> _reveal(NavigatorState navigator, Dashboard before, Dashboard after) => navigator.push(PageRouteBuilder<void>(
+      transitionDuration: Motion.of(navigator.context, Motion.base),
+      reverseTransitionDuration: Motion.of(navigator.context, Motion.base),
+      pageBuilder: (_, _, _) => ResultReveal(before: before, after: after),
+      transitionsBuilder: (_, a, _, child) => FadeTransition(opacity: a, child: child),
+    ));
 
 /// The dome rattles, lifts, and there is the day: the word, the points, and
 /// in one sentence what made it. Calm for a loss, never sad.

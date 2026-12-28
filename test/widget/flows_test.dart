@@ -11,6 +11,8 @@ import 'package:forkcast/domain/engine/day_scoring.dart';
 import 'package:forkcast/domain/entities/enums.dart';
 import 'package:forkcast/domain/nutrients/catalog.dart';
 import 'package:forkcast/domain/nutrients/nutrient_math.dart';
+import 'package:forkcast/features/game/celebrations.dart';
+import 'package:forkcast/features/today/close_day.dart';
 import 'package:forkcast/features/today/today_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -146,6 +148,34 @@ void main() {
     final days = await tester.runAsync(() => app.db.select(app.db.dayStatuses).get());
     final closed = days!.singleWhere((d) => d.closedAt != null);
     expect(find.text(MatchResult.values.byName(closed.matchResult!).label), findsWidgets, reason: 'the reveal names the stored result');
+  });
+
+  testWidgets('the result stays under the lid, and a streak is celebrated after it', (tester) async {
+    final app = await pumpForkcast(tester);
+    final container = ProviderScope.containerOf(tester.element(find.byType(TodayScreen)));
+    await tester.runAsync(() async {
+      for (var back = 2; back >= 0; back--) {
+        final day = dayOf(testNow).subtract(Duration(days: back));
+        for (final slot in [MealSlot.breakfast, MealSlot.lunch, MealSlot.dinner]) {
+          await LogRepository(app.db).add(LogDraft(name: 'Rice bowl', slot: slot, eatenAt: day.add(const Duration(hours: 9)), grams: 300, nutrients: const {NutrientKeys.energy: 750, NutrientKeys.protein: 50}));
+        }
+        if (back > 0) await container.read(dayServiceProvider).closeDay(day, at: day.add(const Duration(hours: 21)));
+      }
+    });
+    container.read(appActionsProvider).changed();
+    await settle(tester, rounds: 10);
+    await tester.scrollUntilVisible(find.byKey(const Key('close-day')), 300, scrollable: find.byType(Scrollable).first);
+    await tester.tap(find.byKey(const Key('close-day')));
+    for (var i = 0; i < 60 && find.byType(ResultReveal).evaluate().isEmpty; i++) {
+      await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 5)));
+      await tester.pump(const Duration(milliseconds: 16));
+      expect(find.textContaining('Today is closed', skipOffstage: false), findsNothing, reason: 'no spoiler before the lid lifts');
+    }
+    expect(find.byType(ResultReveal), findsOneWidget);
+    await settle(tester, rounds: 40);
+    await tester.tap(find.text('Continue'));
+    await settle(tester, rounds: 20);
+    expect(find.byType(MomentScreen), findsOneWidget, reason: 'three days logged in a row');
   });
 
   testWidgets('create food: copy template, paste JSON fills the form, save', (tester) async {
