@@ -169,14 +169,14 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get tEssRingBody =>
-      'Tout ce que vous saisissez arrive dans l\'assiette. Le grand nombre indique ce qu\'il vous reste aujourd\'hui.';
+      'Tout ce que vous saisissez arrive dans l\'assiette. Le grand nombre indique ce qu\'il vous reste, et ce que vous avez mangé est juste dessous.';
 
   @override
   String get tEssMacrosTitle => 'Protéines, glucides, lipides';
 
   @override
   String get tEssMacrosBody =>
-      'Les barres se remplissent, les nombres montrent ce qu\'il reste. Les protéines aident à garder du muscle.';
+      'Chacun montre ce qu\'il reste, puis ce que vous avez mangé. Les protéines aident à garder du muscle.';
 
   @override
   String get tEssMicrosTitle => 'Vos bocaux les plus vides';

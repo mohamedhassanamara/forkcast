@@ -104,6 +104,10 @@ void screenShots(Brightness mode) {
       await s.shot('${m}_03_log_add_sheet');
     });
 
+    testWidgets('my foods $m', skip: skip, (tester) async {
+      await _mine(await pumpShots(tester, data: ShotData.demo, brightness: mode), m);
+    });
+
     testWidgets('tempo $m', skip: skip, (tester) async {
       final s = await pumpShots(tester, data: ShotData.demo, brightness: mode);
       await _tempo(s, m);
@@ -209,6 +213,17 @@ void screenShots(Brightness mode) {
     });
 }
 
+/// My foods with foods in it.
+Future<void> _mine(Shooter s, String m) async {
+  final tester = s.tester;
+  await tester.runAsync(() => s.container.read(foodRepoProvider).createFood(name: 'House granola', source: FoodSource.custom, per100: const {NutrientKeys.energy: 450}));
+  await tester.tap(find.byKey(const Key('today-add-food')));
+  await settle(tester);
+  await tester.tap(find.text('My foods'));
+  await settle(tester);
+  await s.shot('${m}_13_my_foods');
+}
+
 /// Tempo empty, its review, and with foods waiting.
 Future<void> _tempo(Shooter s, String m) async {
   final tester = s.tester;
@@ -250,6 +265,13 @@ void largeTextShots() {
     await settle(tester, rounds: 8);
     await s.popAll();
     await _scrollShots(s, 'xl_07_game', pages: 2);
+  });
+
+  testWidgets('today on a small iPhone', skip: skip, (tester) async {
+    final s = await pumpShots(tester, data: ShotData.demo);
+    tester.view.physicalSize = const Size(375 * 3, 667 * 3);
+    await settle(tester);
+    await s.shot('se_02_today');
   });
 
   testWidgets('large text, tempo', skip: skip, (tester) async {

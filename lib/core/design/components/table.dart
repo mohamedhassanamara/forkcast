@@ -433,6 +433,7 @@ class _Macro extends StatelessWidget {
           if (done) ...[Gap.h4, Icon(FcIcons.check, size: Sizes.iconSmall, color: m.color)],
         ]),
         Text(done || plan ? m.label : '${m.label} left', style: FcType.footnote.tint(c.textSecondary), maxLines: 1, overflow: TextOverflow.ellipsis),
+        if (!plan) Text('${m.value.round()} of ${m.target.round()} g', style: FcType.footnote.semibold.tabular.tint(c.textPrimary), maxLines: 1, overflow: TextOverflow.ellipsis),
       ]),
     );
   }

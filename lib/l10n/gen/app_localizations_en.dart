@@ -165,14 +165,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tEssRingBody =>
-      'Everything you log lands on the plate. The big number is what you have left today.';
+      'Everything you log lands on the plate. The big number is what you have left, and what you ate is under it.';
 
   @override
   String get tEssMacrosTitle => 'Protein, carbs and fat';
 
   @override
   String get tEssMacrosBody =>
-      'The bars fill as you eat, the numbers show what is left. Protein helps you keep muscle.';
+      'Each shows what is left, then what you ate. Protein helps you keep muscle.';
 
   @override
   String get tEssMicrosTitle => 'Your emptiest jars';

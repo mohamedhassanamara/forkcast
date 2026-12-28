@@ -374,7 +374,7 @@ abstract class AppLocalizations {
   /// No description provided for @tEssRingBody.
   ///
   /// In en, this message translates to:
-  /// **'Everything you log lands on the plate. The big number is what you have left today.'**
+  /// **'Everything you log lands on the plate. The big number is what you have left, and what you ate is under it.'**
   String get tEssRingBody;
 
   /// No description provided for @tEssMacrosTitle.
@@ -386,7 +386,7 @@ abstract class AppLocalizations {
   /// No description provided for @tEssMacrosBody.
   ///
   /// In en, this message translates to:
-  /// **'The bars fill as you eat, the numbers show what is left. Protein helps you keep muscle.'**
+  /// **'Each shows what is left, then what you ate. Protein helps you keep muscle.'**
   String get tEssMacrosBody;
 
   /// No description provided for @tEssMicrosTitle.

@@ -48,3 +48,5 @@
 - **My foods now also lists foods kept from an AI chat.** They used to be only under "From Gemini".
 - **The website says "your favorite AI chat"**; no product is named, in words or in recordings.
 - **The app names no AI product either.** Buttons, the tour (English and French), the share sheet and error messages say "AI chat" or "the AI".
+- **Today shows eaten and left together**, for calories and each macro, with nothing to tap. The plate is a little smaller so it all still fits above the paste button.
+- **My foods always offers "Create food"**, not only when it is empty.

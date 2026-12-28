@@ -258,6 +258,14 @@ class _LogScreenState extends ConsumerState<LogScreen> {
                 if (!_browsing) ...[
                   if (_filter == FoodFilter.tempo && _query.text.trim().isEmpty)
                     _pad(_TempoIntro(empty: hits?.isEmpty ?? true, onPaste: () => unawaited(PasteFlow.fromClipboard(context, ref, target: _target, tempo: true)))),
+                  // Always there in My foods; an empty list offers it in its own note.
+                  if (_filter == FoodFilter.mine && (hits?.isNotEmpty ?? false))
+                    _pad(FcButton.secondary(
+                      key: const Key('my-foods-create'),
+                      label: 'Create food',
+                      icon: FcIcons.add,
+                      onPressed: () => _push(CustomFoodScreen(initialName: _query.text.trim())),
+                    )),
                   if (hits == null)
                     const SliverToBoxAdapter()
                   else if (hits.isEmpty && _filter == FoodFilter.tempo && _query.text.trim().isEmpty)
@@ -559,7 +567,7 @@ class _NoMatch extends StatelessWidget {
         art: EmptyArt.search,
         title: query.isEmpty ? 'Nothing here yet' : 'No “$query” yet',
         message: query.isEmpty ? 'Foods you create or save will show up here.' : 'Try fewer letters, or add it once and it’s yours.',
-        action: FcButton.secondary(label: query.isEmpty ? 'New food' : 'Create “$query”', icon: FcIcons.add, expand: false, onPressed: onCreate),
+        action: FcButton.secondary(label: query.isEmpty ? 'Create food' : 'Create “$query”', icon: FcIcons.add, expand: false, onPressed: onCreate),
       );
 }
 

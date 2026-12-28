@@ -250,6 +250,13 @@ class _Hero extends StatelessWidget {
           // A few bites past the target is on target, not over it.
           CountUp(onTarget ? eaten : left.abs(), style: FcType.hero.tint(c.textPrimary)),
           Text(onTarget ? 'kcal, right on target' : over ? 'kcal over your target' : 'kcal left today', style: FcType.headline.tint(c.textSecondary)),
+          Gap.v4,
+          Text(
+            onTarget ? 'Target ${Fmt.number(target)}' : '${Fmt.number(eaten)} eaten of ${Fmt.number(target)}',
+            key: const Key('today-eaten'),
+            textAlign: TextAlign.center,
+            style: FcType.headline.tabular.tint(c.textPrimary),
+          ),
         ]),
       ),
       Gap.v8,
@@ -263,7 +270,7 @@ class _Hero extends StatelessWidget {
         ),
       if (d.activityAdjustment != 0)
         Text('Includes ${d.activityAdjustment > 0 ? '+' : ''}${d.activityAdjustment.round()} kcal for activity', style: FcType.footnote.tint(c.textSecondary)),
-      Gap.v32,
+      Gap.v20,
       TourAnchor(
         target: TourTarget.todayMacros,
         child: MacroTrio(items: [
