@@ -227,4 +227,4 @@ Phone width: [before](website/before_360.jpg), [after](website/after_360.jpg).
 14. Turn on the largest text, Reduce Motion and VoiceOver, one at a time, and log a food with each.
 15. Export a new backup from this version and keep both files.
 
-If step 4 or 5 is wrong, stop and keep the file from step 1. The app's own copy from before the upgrade is in its `Backups` folder.
+If step 4 or 5 is wrong, stop, and keep the file from step 1: it is your way back. The app also keeps its own copy from before the upgrade, but only Xcode can reach it (*Devices and Simulators › Forkcast › Download Container*).
