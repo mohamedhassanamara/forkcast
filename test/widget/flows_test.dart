@@ -7,6 +7,7 @@ import 'package:forkcast/data/repos/food_repository.dart';
 import 'package:forkcast/data/repos/log_repository.dart';
 import 'package:forkcast/domain/capture/food_json.dart';
 import 'package:forkcast/domain/engine/dates.dart';
+import 'package:forkcast/domain/engine/day_scoring.dart';
 import 'package:forkcast/domain/entities/enums.dart';
 import 'package:forkcast/domain/nutrients/catalog.dart';
 import 'package:forkcast/domain/nutrients/nutrient_math.dart';
@@ -18,29 +19,48 @@ import 'widget_helpers.dart';
 void main() {
   testWidgets('onboarding happy path ends on Today with a target', (tester) async {
     final app = await pumpForkcast(tester, withProfile: false);
-    expect(find.text('Get started'), findsOneWidget);
+    expect(find.text('Set my table'), findsOneWidget);
 
     await tapAndSettle(tester, find.byKey(const Key('onb-next')));
-    // Body page: Continue is disabled until birth date, height and weight are valid.
+    // Continue stays off until sex and birthday are known.
     final next = find.byKey(const Key('onb-next'));
     expect(tester.widget<FcButton>(next).onPressed, isNull);
-
-    await tester.enterText(find.byKey(const Key('onb-height')), '175');
-    await tester.enterText(find.byKey(const Key('onb-weight')), '80');
+    await tapAndSettle(tester, find.text('Male'));
+    expect(tester.widget<FcButton>(next).onPressed, isNull);
     await tapAndSettle(tester, find.byKey(const Key('onb-birth')));
-    await tapAndSettle(tester, find.text('OK'));
-    await tester.pump();
+    await tapAndSettle(tester, find.byKey(const Key('wheel-done')));
     expect(tester.widget<FcButton>(next).onPressed, isNotNull);
-
+    await tapAndSettle(tester, next); // → height
+    await tapAndSettle(tester, find.text('cm, kg'));
+    await tester.enterText(find.byKey(const Key('onb-height')), '90');
+    await tester.pump();
+    expect(tester.widget<FcButton>(next).onPressed, isNull, reason: 'not a real height');
+    await tester.enterText(find.byKey(const Key('onb-height')), '175');
+    await tester.pump();
+    await tapAndSettle(tester, next); // → weight
+    await tester.enterText(find.byKey(const Key('onb-weight')), '80');
+    await tester.pump();
     await tapAndSettle(tester, next); // → activity
     await tapAndSettle(tester, next); // → goal
-    expect(find.text('Starting target'), findsOneWidget);
+    expect(tester.widget<FcButton>(next).onPressed, isNull, reason: 'the goal is never guessed');
+    await tapAndSettle(tester, find.text('Lose weight, gently'));
     await tapAndSettle(tester, next); // → Apple Health
-    await tapAndSettle(tester, next); // → reminders
-    await tapAndSettle(tester, next); // → summary
-    expect(find.text('Start tracking'), findsOneWidget);
+    await tapAndSettle(tester, find.byKey(const Key('onb-skip'))); // → plan
+    expect(find.text('kcal a day to start with'), findsOneWidget);
+
+    // It ends with a first logged meal: common foods wait, two taps log one.
     await tapAndSettle(tester, next);
     await settle(tester, rounds: 10);
+    await tapAndSettle(tester, find.text('Chicken breast, roasted'));
+    await tapAndSettle(tester, find.byKey(const Key('add-food')));
+    final logged = await tester.runAsync(() => LogRepository(app.db).forDay(dayOf(testNow)));
+    expect(logged, hasLength(1));
+    await tapAndSettle(tester, find.bySemanticsLabel('Close'));
+    await settle(tester);
+    // Reminders are asked about only now, with the reason.
+    expect(find.byKey(const Key('first-reminders')), findsOneWidget);
+    await tapAndSettle(tester, find.byKey(const Key('first-reminders-skip')));
+    expect(find.text('Want a 3-minute tour?'), findsNothing, reason: 'one thing at a time');
 
     expect(find.byType(TodayScreen), findsOneWidget);
     final profile = await tester.runAsync(() => app.db.select(app.db.userProfiles).getSingle());
@@ -79,7 +99,7 @@ void main() {
 
   testWidgets('logging a food from search adds it to the day', (tester) async {
     final app = await pumpForkcast(tester);
-    await tapAndSettle(tester, find.text('Log'));
+    await tapAndSettle(tester, find.byKey(const Key('today-add-food')));
     await tester.enterText(find.byKey(const Key('food-search')), 'banana');
     await settle(tester);
     final hit = find.textContaining('Banana').first;
@@ -119,12 +139,13 @@ void main() {
     await settle(tester);
     await tester.scrollUntilVisible(find.byKey(const Key('close-day')), 300, scrollable: find.byType(Scrollable).first);
     await tapAndSettle(tester, find.byKey(const Key('close-day')));
-    await settle(tester, rounds: 10);
+    // The lid takes its time: rattle, lift, then the result.
+    await settle(tester, rounds: 40);
 
     expect(find.textContaining('XP'), findsWidgets);
-    expect(find.textContaining(RegExp('Win|Draw|Loss')), findsWidgets);
     final days = await tester.runAsync(() => app.db.select(app.db.dayStatuses).get());
-    expect(days!.any((d) => d.closedAt != null), isTrue);
+    final closed = days!.singleWhere((d) => d.closedAt != null);
+    expect(find.text(MatchResult.values.byName(closed.matchResult!).label), findsWidgets, reason: 'the reveal names the stored result');
   });
 
   testWidgets('create food: copy template, paste JSON fills the form, save', (tester) async {
@@ -140,8 +161,8 @@ void main() {
     });
     addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null));
 
-    await tapAndSettle(tester, find.text('Log'));
-    await tapAndSettle(tester, find.text('Create food').last);
+    await tapAndSettle(tester, find.byKey(const Key('today-add-food')));
+    await tapAndSettle(tester, find.text('New food').last);
     await tapAndSettle(tester, find.byKey(const Key('food-json-copy')));
     expect(copied, foodJsonTemplate);
 
@@ -149,7 +170,7 @@ void main() {
     expect(tester.widget<TextField>(find.byKey(const Key('food-name'))).controller!.text, 'Acme crunch bar');
     expect(tester.widget<TextField>(find.byKey(const Key('nutrient-${NutrientKeys.energy}'))).controller!.text, '200');
 
-    await tapAndSettle(tester, find.widgetWithText(TextButton, 'Save'));
+    await tapAndSettle(tester, find.byKey(const Key('food-save')));
     final foods = FoodRepository(app.db);
     final hit = (await tester.runAsync(() => foods.search('acme crunch')))!.single;
     final per100 = (await tester.runAsync(() => foods.per100(hit.id)))!;

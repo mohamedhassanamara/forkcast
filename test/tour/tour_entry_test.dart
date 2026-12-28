@@ -1,7 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forkcast/app/navigation.dart';
 import 'package:forkcast/core/design/design.dart';
+import 'package:forkcast/features/settings/settings_screen.dart';
+import 'package:forkcast/features/today/today_screen.dart';
 import 'package:forkcast/features/tour/tour_models.dart';
 import 'package:forkcast/features/tour/tour_overlay.dart';
 import 'package:forkcast/features/tour/tour_prefs.dart';
@@ -16,10 +20,12 @@ void main() {
   testWidgets('hub lists every tour and checks off completed ones', (t) async {
     final store = MemoryTourPrefsStore()..data = {'completed': ['game']};
     await pumpForkcast(t, tourPrefs: store);
-    realContainer(t).read(tabProvider.notifier).go(AppTab.settings);
+    unawaited(openSettings(t.element(find.byType(TodayScreen))));
     await settle(t);
     final row = find.byKey(const Key('settings-take-tour'));
-    await t.scrollUntilVisible(row, 200, scrollable: find.byType(Scrollable).first);
+    await t.scrollUntilVisible(row, 200, scrollable: find.byType(Scrollable).last);
+    await t.ensureVisible(row);
+    await settle(t);
     expect(find.text('Take a tour'), findsOneWidget);
     await t.tap(row);
     await settle(t);
@@ -54,7 +60,7 @@ void main() {
     await pumpForkcast(t, tourPrefs: MemoryTourPrefsStore()..data = {'offerPending': true});
     await t.tap(find.byKey(const Key('tour-offer-start')));
     await waitForSandbox(t);
-    expect(find.text('Tour mode — your data is safe'), findsOneWidget);
+    expect(find.text('Tour mode. Your data is safe.'), findsOneWidget);
     expect(tourController(t)!.tour.id, TourId.essentials);
     await t.tap(find.text('Skip tour'));
     await spin(t, rounds: 10);

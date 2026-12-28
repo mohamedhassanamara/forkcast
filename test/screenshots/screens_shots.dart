@@ -3,13 +3,16 @@ import 'package:forkcast/features/capture/capture_prompt_screen.dart';
 import 'package:forkcast/features/foods/custom_food_screen.dart';
 import 'package:forkcast/features/foods/food_detail_screen.dart';
 import 'package:forkcast/features/foods/recipe_composer_screen.dart';
+import 'package:forkcast/features/game/shop_screen.dart';
 import 'package:forkcast/features/log/log_screen.dart';
+import 'package:forkcast/features/pantry/pantry_screen.dart';
 import 'package:forkcast/features/progress/weekly_review_screen.dart';
 import 'package:forkcast/features/settings/about_screen.dart';
 import 'package:forkcast/features/settings/developer_screen.dart';
 import 'package:forkcast/features/settings/health_settings_screen.dart';
 import 'package:forkcast/features/settings/profile_screen.dart';
 import 'package:forkcast/features/settings/reminders_screen.dart';
+import 'package:forkcast/features/settings/settings_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../widget/widget_helpers.dart' show settle;
@@ -40,11 +43,11 @@ Future<void> _reveal(Shooter s, Finder f) async {
   await settle(s.tester, rounds: 2);
 }
 
-void main() {
+/// Every screen in one appearance; one file per appearance, so they run side by side.
+void screenShots(Brightness mode) {
   setUpAll(loadShotFonts);
   final skip = !shotsEnabled;
 
-  for (final mode in [Brightness.dark, Brightness.light]) {
     final m = mode == Brightness.dark ? 'dark' : 'light';
 
     testWidgets('onboarding $m', skip: skip, (tester) async {
@@ -53,25 +56,41 @@ void main() {
       final next = find.byKey(const Key('onb-next'));
       await tester.tap(next);
       await settle(tester);
-      await s.shot('${m}_01_onboarding_2_body');
-      await tester.enterText(find.byKey(const Key('onb-height')), '178');
-      await tester.enterText(find.byKey(const Key('onb-weight')), '84');
+      await tester.tap(find.text('Male'));
       await tester.tap(find.byKey(const Key('onb-birth')));
       await settle(tester);
-      await tester.tap(find.text('OK').last);
+      await tester.tap(find.byKey(const Key('wheel-done')));
       await settle(tester);
-      for (final name in ['3_activity', '4_goal', '5_health', '6_reminders', '7_summary']) {
-        await tester.ensureVisible(next);
+      await s.shot('${m}_01_onboarding_2_you');
+      for (final name in ['3_height', '4_weight', '5_activity', '6_goal']) {
         await tester.tap(next);
         await settle(tester);
+        if (name == '6_goal') {
+          await tester.tap(find.text('Lose weight, gently'));
+          await settle(tester);
+        }
         await s.shot('${m}_01_onboarding_$name');
       }
+      await tester.tap(next);
+      await settle(tester);
+      await s.shot('${m}_01_onboarding_7_health');
+      await tester.tap(find.byKey(const Key('onb-skip')));
+      await settle(tester);
+      await s.shot('${m}_01_onboarding_8_plan');
     });
 
     testWidgets('today and log, demo $m', skip: skip, (tester) async {
       final s = await pumpShots(tester, data: ShotData.demo, brightness: mode);
       await _scrollShots(s, '${m}_02_today_midday', pages: 4);
       await s.tab(1);
+      await _scrollShots(s, '${m}_03_pantry', pages: 2);
+      await tester.tap(find.byType(JarTile).hitTestable().first);
+      await settle(tester);
+      await s.shot('${m}_03_jar');
+      await s.popAll();
+      await s.tab(0);
+      await tester.tap(find.byKey(const Key('today-add-food')));
+      await settle(tester);
       await _scrollShots(s, '${m}_03_log_browse', pages: 2);
       await tester.enterText(find.byKey(const Key('food-search')), 'chicken');
       await settle(tester);
@@ -93,7 +112,7 @@ void main() {
       final s = await pumpShots(tester, data: ShotData.demo, brightness: mode, now: DateTime(2026, 12, 16, 21, 30));
       await _reveal(s, find.byKey(const Key('close-day')));
       await tester.tap(find.byKey(const Key('close-day')));
-      await settle(tester, rounds: 14);
+      await settle(tester, rounds: 40);
       await s.shot('${m}_05_match_reveal');
       await s.popAll();
       await tester.drag(find.byType(Scrollable).first, const Offset(0, 4000));
@@ -113,8 +132,12 @@ void main() {
       await s.shot('${m}_07_rank_up');
       await s.popAll();
       await _scrollShots(s, '${m}_07_game', pages: 4);
-      await s.tab(4);
+      await s.push(const ShopScreen());
+      await _scrollShots(s, '${m}_07_shop', pages: 2);
+      await s.popAll();
+      await s.push(const SettingsScreen());
       await _scrollShots(s, '${m}_08_settings', pages: 2);
+      await s.popAll();
       await s.push(const HealthSettingsScreen());
       await s.shot('${m}_08_health');
       await s.popAll();
@@ -152,22 +175,31 @@ void main() {
       final s = await pumpShots(tester, data: ShotData.profileOnly, brightness: mode);
       await _scrollShots(s, '${m}_10_empty_today', pages: 2);
       await s.tab(1);
+      await s.shot('${m}_10_empty_pantry');
+      await s.tab(0);
+      await tester.tap(find.byKey(const Key('today-add-food')));
+      await settle(tester);
       await s.shot('${m}_10_empty_log');
       await tester.enterText(find.byKey(const Key('food-search')), 'zzzqx');
       await settle(tester);
       await s.shot('${m}_10_empty_search');
+      await s.popAll();
       await s.tab(2);
       await s.shot('${m}_10_empty_progress');
       await s.tab(3);
       await _scrollShots(s, '${m}_10_empty_game', pages: 2);
     });
-  }
+}
+
+void largeTextShots() {
+  setUpAll(loadShotFonts);
+  final skip = !shotsEnabled;
 
   testWidgets('large text', skip: skip, (tester) async {
     final s = await pumpShots(tester, data: ShotData.demo, textScale: 1.8);
     await _scrollShots(s, 'xl_02_today');
     await s.tab(1);
-    await s.shot('xl_03_log');
+    await s.shot('xl_03_pantry');
     await s.tab(3);
     await settle(tester, rounds: 8);
     await s.popAll();

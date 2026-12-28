@@ -28,7 +28,7 @@ void main() {
 
   test('every target is anchored somewhere in lib/', () {
     final src = [
-      for (final f in Directory('lib/features').listSync(recursive: true).whereType<File>())
+      for (final f in Directory('lib').listSync(recursive: true).whereType<File>())
         if (f.path.endsWith('.dart') && !f.path.contains('/tour/')) f.readAsStringSync(),
     ].join('\n');
     final anchored = RegExp(r'TourTarget\.(\w+)').allMatches(src).map((m) => m[1]).toSet();

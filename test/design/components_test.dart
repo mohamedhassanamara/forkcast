@@ -66,30 +66,29 @@ void main() {
         handle.dispose();
       });
 
-      testWidgets('MetricRing reports progress and fires once on crossing target', (tester) async {
-        var hits = 0;
-        Widget ring(double v) => MetricRing(value: v, target: 2000, onTargetHit: () => hits++, semanticLabel: '${v.round()} of 2000');
-        await pump(tester, brightness: b, ring(1200));
-        expect(find.bySemanticsLabel('1200 of 2000'), findsOneWidget);
-        await pump(tester, brightness: b, ring(2100));
-        await pump(tester, brightness: b, ring(2300));
-        expect(hits, 1);
+      testWidgets('PlateView says what is on it and survives every fill', (tester) async {
+        for (final (n, progress, over) in [(0, 0.0, 0.0), (3, .4, 0.0), (12, 1.0, .3)]) {
+          await pump(
+            tester,
+            brightness: b,
+            PlateView(items: [for (var i = 0; i < n; i++) PlateItem(id: i, art: FoodArt.values[i], weight: 100 + i * 10)], progress: progress, overBy: over, semanticLabel: '$n foods'),
+          );
+          expect(find.bySemanticsLabel('$n foods'), findsOneWidget);
+          expect(tester.takeException(), isNull);
+        }
       });
 
-      testWidgets('MacroBar says when a limit is over target, not only by colour', (tester) async {
+      testWidgets('MacroTrio says the amount, the target and when it is reached', (tester) async {
         await pump(
           tester,
           brightness: b,
-          const Column(children: [
-            MacroBar(label: 'Protein', value: 96, target: 150, color: Colors.blue),
-            MacroBar(label: 'Sodium', value: 2900, target: 2300, color: Colors.orange, unit: 'mg', limit: true),
+          const MacroTrio(items: [
+            (label: 'Protein', value: 96, target: 150, color: Colors.blue),
+            (label: 'Fat', value: 70, target: 65, color: Colors.purple),
           ]),
         );
-        expect(find.bySemanticsLabel('Protein 96 of 150 g'), findsOneWidget);
-        expect(find.bySemanticsLabel('Sodium 2900 of 2300 mg, over target'), findsOneWidget);
-        // The bar fills its width (regression: it once collapsed to a dot).
-        final bar = tester.getSize(find.byType(FcProgressBar).first);
-        expect(bar.width, greaterThan(100));
+        expect(find.bySemanticsLabel('Protein 96 of 150 grams'), findsOneWidget);
+        expect(find.bySemanticsLabel('Fat 70 of 65 grams, reached'), findsOneWidget);
       });
 
       testWidgets('MatchBadge shows a word and an icon for every result', (tester) async {
@@ -101,18 +100,14 @@ void main() {
         expect(find.textContaining('Projected'), findsOneWidget);
       });
 
-      testWidgets('RankBadge paints every tier and division', (tester) async {
-        await pump(
-          tester,
-          brightness: b,
-          Wrap(children: [
-            for (var t = 0; t < RankGradients.tiers.length; t++)
-              for (var d = 1; d <= 3; d++) RankBadge(tier: t, division: d, label: 'T$t D$d', size: 48),
-          ]),
-        );
-        expect(find.byType(RankBadge), findsNWidgets(RankGradients.tiers.length * 3));
-        expect(find.bySemanticsLabel('Rank T5 D3'), findsOneWidget);
-        expect(tester.takeException(), isNull);
+      testWidgets('RankMedal draws every tier and division', (tester) async {
+        for (var t = 0; t < RankGradients.tiers.length; t++) {
+          for (var d = 1; d <= 3; d++) {
+            await pump(tester, brightness: b, RankMedal(tier: t, division: d, label: 'T$t D$d', size: 120));
+            expect(find.bySemanticsLabel(RegExp('T$t D$d')), findsOneWidget);
+            expect(tester.takeException(), isNull);
+          }
+        }
       });
 
       testWidgets('QuestCard: every state renders, manual Done calls back', (tester) async {
@@ -152,20 +147,22 @@ void main() {
         expect(deleted, 1);
       });
 
-      testWidgets('MealSection shows an empty row when nothing is logged', (tester) async {
-        await pump(tester, brightness: b, MealSection(title: 'Dinner', onAdd: () {}, entries: const []));
-        expect(find.text('Nothing logged'), findsOneWidget);
+      testWidgets('MealSection invites a food when nothing is logged', (tester) async {
+        var added = 0;
+        await pump(tester, brightness: b, MealSection(title: 'Dinner', onAdd: () => added++, entries: const []));
+        expect(find.textContaining('kcal'), findsNothing, reason: 'no made-up zero');
+        await tester.tap(find.bySemanticsLabel('Add to Dinner'));
+        expect(added, 1);
       });
 
-      testWidgets('Source and confidence badges are words, not colour only', (tester) async {
+      testWidgets('Source badges are words, not colour only', (tester) async {
         await pump(
           tester,
           brightness: b,
-          Wrap(children: [for (final o in FoodOrigin.values) SourceBadge(o), const ConfidenceBadge(0.4), const WarningChip('Grams unknown')]),
+          Wrap(children: [for (final o in FoodOrigin.values) SourceBadge(o), const WarningChip('Grams unknown')]),
         );
         expect(find.text('Verified'), findsOneWidget);
         expect(find.text('AI'), findsOneWidget);
-        expect(find.textContaining('40%'), findsOneWidget);
         expect(find.text('Grams unknown'), findsOneWidget);
       });
 
@@ -187,32 +184,29 @@ void main() {
         expect(day, DateTime(2026, 12, 15));
       });
 
-      testWidgets('NutrientChip marks partly unknown values', (tester) async {
+      testWidgets('NutrientJar draws every level, lid and unknown state', (tester) async {
         await pump(
           tester,
           brightness: b,
-          const Row(children: [
-            NutrientChip(label: 'Iron', ratio: 0.6, color: Colors.teal),
-            NutrientChip(label: 'Zinc', ratio: 0.3, color: Colors.teal, completeness: 0.5),
+          Wrap(children: [
+            for (var lid = 0; lid < 4; lid++)
+              for (final (ratio, known) in [(0.0, 1.0), (.5, 1.0), (1.2, 1.0), (.3, .2)]) NutrientJar(color: Colors.teal, ratio: ratio, known: known, tier: lid),
           ]),
         );
-        expect(find.bySemanticsLabel(RegExp('Zinc.*partly unknown', caseSensitive: false)), findsOneWidget);
+        expect(find.byType(NutrientJar), findsNWidgets(16));
+        expect(tester.takeException(), isNull);
       });
 
-      testWidgets('EmptyState, StatTile, CodexCard, Skeleton render', (tester) async {
+      testWidgets('EmptyState and Skeleton render', (tester) async {
         await pump(
           tester,
           brightness: b,
           Column(children: [
             EmptyState(art: EmptyArt.plate, title: 'Nothing yet', message: 'Log a meal', action: FcButton(label: 'Add', onPressed: () {})),
-            const StatTile(label: 'Streak', value: '12'),
-            const CodexCard(label: 'Iron', tier: 2, days: 12, nextAt: 30),
             const Skeleton(height: 40),
           ]),
         );
         expect(find.text('Nothing yet'), findsOneWidget);
-        expect(find.text('12'), findsOneWidget);
-        expect(find.text('Iron'), findsOneWidget);
       });
     });
   }

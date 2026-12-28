@@ -7,6 +7,7 @@ import 'package:forkcast/domain/engine/day_scoring.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../screenshots/shot_harness.dart';
+import '../widget/widget_helpers.dart' show settle;
 
 /// Golden images of the core components and of Today with demo data, light
 /// and dark. Rendered with the macOS system font, so they run only on macOS.
@@ -38,13 +39,17 @@ void main() {
         ]),
         Gap.v16,
         Row(children: [
-          MetricRing(value: 1400, target: 2000, size: 120, center: Text('600', style: FcType.title2.tabular.tint(c.textPrimary))),
+          const PlateView(
+            size: 130,
+            progress: .7,
+            items: [PlateItem(id: 1, art: FoodArt.egg, weight: 200), PlateItem(id: 2, art: FoodArt.broccoli, weight: 90), PlateItem(id: 3, art: FoodArt.fish, weight: 300)],
+          ),
           Gap.h16,
           Expanded(
-            child: Column(children: [
-              MacroBar(label: 'Protein', value: 96, target: 150, color: c.protein),
-              Gap.v8,
-              MacroBar(label: 'Sodium', value: 2900, target: 2300, color: c.warning, unit: 'mg', limit: true),
+            child: MacroTrio(items: [
+              (label: 'Protein', value: 96, target: 150, color: c.protein),
+              (label: 'Carbs', value: 120, target: 210, color: c.carbs),
+              (label: 'Fat', value: 70, target: 65, color: c.fat),
             ]),
           ),
         ]),
@@ -53,16 +58,15 @@ void main() {
           for (final r in [MatchResult.win, MatchResult.draw, MatchResult.loss, MatchResult.underFueled]) MatchBadge(r),
           const MatchBadge(MatchResult.win, live: true),
           for (final o in [FoodOrigin.verified, FoodOrigin.ai, FoodOrigin.custom]) SourceBadge(o),
-          const ConfidenceBadge(0.7),
           const WarningChip('Grams unknown'),
         ]),
         Gap.v16,
-        Row(children: [
-          NutrientChip(label: 'Iron', ratio: 0.8, color: c.mineral(0, 6)),
-          NutrientChip(label: 'Zinc', ratio: 0.3, color: c.mineral(3, 6), completeness: 0.5),
-          NutrientChip(label: 'Vit C', ratio: 1.2, color: c.vitamin(1, 6)),
-          const Spacer(),
-          for (var t = 0; t < RankGradients.tiers.length; t += 1) RankBadge(tier: t, division: 2, label: 'Tier $t', size: 32),
+        Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+          NutrientJar(color: c.mineral(0, 6), ratio: .8, tier: 1, width: 44),
+          NutrientJar(color: c.mineral(3, 6), ratio: .3, known: .2, width: 44),
+          NutrientJar(color: c.vitamin(1, 6), ratio: 1.2, tier: 3, width: 44),
+          const FigView(size: 64),
+          const RankMedal(tier: 2, division: 2, label: 'Cook II', size: 64),
         ]),
         Gap.v16,
         FcCard(
@@ -107,9 +111,19 @@ void main() {
     });
 
     testWidgets('today demo ${b.name}', skip: !hasSystemFont, (tester) async {
-      await pumpShots(tester, data: ShotData.demo, brightness: b);
+      await pumpShots(tester, data: ShotData.demo, brightness: b, reduceMotion: true);
       await tester.pump(const Duration(seconds: 2));
       await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/today_demo_${b.name}.png'));
+    });
+
+    testWidgets('pantry, progress and game demo ${b.name}', skip: !hasSystemFont, (tester) async {
+      final s = await pumpShots(tester, data: ShotData.demo, brightness: b, reduceMotion: true);
+      for (final (i, name) in [(1, 'pantry'), (2, 'progress'), (3, 'game')]) {
+        await s.tab(i);
+        await s.popAll(); // a rank-up celebration may be on top of Game
+        await settle(tester);
+        await expectLater(find.byType(MaterialApp), matchesGoldenFile('goldens/${name}_demo_${b.name}.png'));
+      }
     });
 
     testWidgets('tour spotlight ${b.name}', skip: !hasSystemFont, (tester) async {
@@ -129,9 +143,9 @@ void main() {
                   padding: Insets.screen,
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Gap.v24,
-                    MetricRing(value: 1400, target: 2000, size: 140, center: Text('600', style: FcType.title2.tabular.tint(c.textPrimary))),
+                    const PlateView(size: 140, progress: .7, items: [PlateItem(id: 1, art: FoodArt.egg, weight: 200), PlateItem(id: 2, art: FoodArt.broccoli, weight: 90)]),
                     Gap.v16,
-                    MacroBar(label: 'Protein', value: 96, target: 150, color: c.protein),
+                    MacroTrio(items: [(label: 'Protein', value: 96, target: 150, color: c.protein)]),
                     const SizedBox(height: 230),
                     FcCard(
                       padding: Insets.hv(Space.x4, Space.x1),
@@ -149,7 +163,7 @@ void main() {
                   top: 200,
                   child: TourCard(
                     title: 'Your day at a glance',
-                    body: 'The ring shows what you have left to eat today. It fills as you log.',
+                    body: 'The rim shows how much of today you have eaten. It fills as you log.',
                     progress: const TourProgress(index: 1, total: 16, label: '2 / 16', semanticLabel: 'Step 2 of 16'),
                     skipLabel: 'Skip tour',
                     onSkip: () {},

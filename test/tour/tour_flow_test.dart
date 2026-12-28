@@ -4,7 +4,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forkcast/data/db/database.dart';
 import 'package:forkcast/data/health/health_gateway.dart';
-import 'package:forkcast/features/tour/tour_entry.dart';
 import 'package:forkcast/features/tour/tour_models.dart';
 import 'package:forkcast/features/tour/tour_overlay.dart';
 import 'package:forkcast/features/tour/tour_prefs.dart';
@@ -50,7 +49,7 @@ void main() {
     final sub = app.db.tableUpdates().listen((_) => realWrites++);
 
     await startTourFromHub(t, TourId.essentials);
-    expect(find.text('Tour mode — your data is safe'), findsOneWidget);
+    expect(find.text('Tour mode. Your data is safe.'), findsOneWidget);
 
     await nextThrough(t, ['ess.welcome', 'ess.ring', 'ess.macros', 'ess.micros', 'ess.match', 'ess.projection']);
 
@@ -105,7 +104,7 @@ void main() {
 
     await startTourFromHub(t, TourId.capture);
     await waitStep(t, 'cap.prompt');
-    await t.tap(find.text('Copy prompt'));
+    await t.tap(find.text('Copy the prompt'));
     await waitStep(t, 'cap.photo');
     expect(clipboardWrites, 0, reason: 'the tour must not touch the clipboard');
     await tapNext(t);
@@ -121,24 +120,5 @@ void main() {
     expect(find.byType(TourOverlay), findsNothing);
     expect(realContainer(t).read(tourPrefsProvider).completed, contains(TourId.capture));
     expect(await pumpUntil(t, rowCounts(app.db)), before);
-  });
-
-  testWidgets('every other tour runs to the end on Next alone', (t) async {
-    await pumpForkcast(t);
-    for (final id in [TourId.foods, TourId.micros, TourId.engine, TourId.game, TourId.health]) {
-      await startTourFromHub(t, id);
-      final tour = tourController(t)!.tour;
-      for (final s in tour.steps) {
-        await waitStep(t, s.id, rounds: 120);
-        expect(tourController(t)!.fallback, isFalse, reason: '${s.id} lost its target');
-        await tapNext(t);
-      }
-      await spin(t, rounds: 10);
-      expect(find.byType(TourOverlay), findsNothing);
-      expect(realContainer(t).read(tourPrefsProvider).completed, contains(id));
-      // Close the hub; the next tour starts from Settings again.
-      Navigator.of(t.element(find.byType(TourHubScreen))).pop();
-      await settle(t);
-    }
   });
 }

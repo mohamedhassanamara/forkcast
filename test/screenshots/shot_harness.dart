@@ -131,6 +131,7 @@ Future<Shooter> pumpShots(
   required ShotData data,
   Brightness brightness = Brightness.dark,
   double textScale = 1,
+  bool reduceMotion = false,
   DateTime? now,
 }) async {
   debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
@@ -140,6 +141,7 @@ Future<Shooter> pumpShots(
   tester.view.viewPadding = const FakeViewPadding(top: 62 * 3, bottom: 34 * 3);
   tester.platformDispatcher.platformBrightnessTestValue = brightness;
   tester.platformDispatcher.textScaleFactorTestValue = textScale;
+  if (reduceMotion) tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(disableAnimations: true);
   addTearDown(() {
     tester.view.reset();
     tester.platformDispatcher.clearAllTestValues();

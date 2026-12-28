@@ -28,16 +28,18 @@ void main() {
     }
   }
 
-  testWidgets('Today, Log and Game fit at 2× text', skip: skip != null, (tester) async {
+  testWidgets('every tab and the finder fit at 2× text', skip: skip != null, (tester) async {
     final s = await pumpShots(tester, data: ShotData.demo, textScale: 2);
-    expect(find.text('Paste capture'), findsWidgets);
-    await scrollThrough(tester);
-    await s.tab(1);
-    expect(find.text('Log food'), findsWidgets);
-    await scrollThrough(tester);
-    await s.tab(3);
-    await settle(tester, rounds: 8);
+    for (var i = 0; i < 4; i++) {
+      await s.tab(i);
+      await settle(tester);
+      await scrollThrough(tester);
+    }
     await s.popAll(); // a rank-up celebration may be on top
+    await s.tab(0);
+    await tester.tap(find.byKey(const Key('today-add-food')));
+    await settle(tester);
+    expect(find.byKey(const Key('food-search')), findsOneWidget);
     await scrollThrough(tester);
   });
 
@@ -46,7 +48,7 @@ void main() {
     s.clipboard(sampleCapture);
     await tester.tap(find.byKey(const Key('paste-capture')));
     await settle(tester, rounds: 10);
-    expect(find.text('Review capture'), findsOneWidget);
+    expect(find.byKey(const Key('capture-save')), findsOneWidget);
     await scrollThrough(tester);
   });
 }
