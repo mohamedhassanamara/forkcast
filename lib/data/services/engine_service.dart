@@ -456,6 +456,16 @@ class EngineService {
     }
     final dayResults = <int, DayScore>{};
     final dayFacts = <int, Map<String, Object?>>{};
+    // The first match is the day after joining, or the day of the first own
+    // meal if that comes later: a day before it was never played.
+    final firstOwn = await (db.select(db.logEntries)
+          ..where((e) => e.external.equals(false))
+          ..orderBy([(e) => OrderingTerm(expression: e.date)])
+          ..limit(1))
+        .getSingleOrNull();
+    final joined = dayOf(p.createdAt);
+    final firstMeal = firstOwn == null ? today : fromDateKey(firstOwn.date);
+    final begins = firstMeal.isAfter(joined) ? firstMeal : joined;
     var pausedUntilOk = false;
     final recentUnder = <bool>[];
     for (var d = start; !d.isAfter(today); d = addDays(d, 1)) {
@@ -464,13 +474,11 @@ class EngineService {
       final st = statuses[k];
       final closed = st?.markedComplete ?? false;
       if (d == today && !closed) continue;
-      // Matches start the day after joining. Before that only days the user
-      // really logged count; weigh-ins imported from Health reach back months
+      // Before the first match only days the user really logged count; weigh-ins imported from Health reach back months
       // and must not turn into a wall of losses.
       final ownLogs = s?.entries.any((e) => !e.external) ?? false;
-      final joined = dayOf(p.createdAt);
       final played = closed || (st?.restDay ?? false) || (d == joined ? (intakeByKey[k]?.complete ?? false) : ownLogs);
-      if (!d.isAfter(joined) && !played) {
+      if (!d.isAfter(begins) && !played) {
         if (st?.matchResult != null) {
           await (db.update(db.dayStatuses)..where((x) => x.date.equals(k)))
               .write(const DayStatusesCompanion(matchResult: Value(null), score: Value(null), scoreJson: Value(null)));

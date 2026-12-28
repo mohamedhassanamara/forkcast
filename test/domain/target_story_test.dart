@@ -21,6 +21,9 @@ void main() {
   test('says when the trend, not the burn, moved it', () {
     expect(TargetStory.changes([p(1, 2000, 2500), p(8, 1900, 2500, trend: -100)]).single.why, contains('slower than your plan'));
   });
+  test('says when the minimum itself moved, instead of blaming the person', () {
+    expect(TargetStory.changes([p(1, 2050, 2100, floor: 2044), p(8, 2060, 2095, floor: 2051)]).single.why, contains('minimum moved up'));
+  });
   test('falls back to a changed plan', () {
     expect(TargetStory.changes([p(1, 2000, 2500), p(8, 2400, 2500)]).single.why, 'Your goal or your details changed.');
   });

@@ -48,6 +48,20 @@ void main() {
         captureBatchId: 9,
       );
 
+  test('days before the first meal are not losses', () async {
+    final (db, foods) = await seededDb();
+    addTearDown(db.close);
+    await saveProfile(db, createdAt: DateTime(2026, 12, 9, 18));
+    final logs = LogRepository(db);
+    final engine = EngineService(db: db, foods: foods, logs: logs, dri: driTable());
+    final empty = await engine.refresh(now: DateTime(2026, 12, 13, 12));
+    expect(empty!.results.values.where((r) => r == MatchResult.loss), isEmpty, reason: 'nothing logged yet, so no match was played');
+    await logs.add(meal(DateTime(2026, 12, 13, 13)));
+    final next = await engine.refresh(now: DateTime(2026, 12, 15, 12));
+    expect(next!.results.keys, isNot(contains(20261212)));
+    expect(next.results.keys, contains(20261214), reason: 'after the first meal every day counts');
+  });
+
   group('targets', () {
     test('rounding never lands below the safety floor', () {
       for (var bmr = 1500.0; bmr < 1700; bmr += 3.7) {

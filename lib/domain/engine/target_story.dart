@@ -55,7 +55,8 @@ abstract final class TargetStory {
     final trend = b.trendKcal - a.trendKcal;
     final weeks = (daysBetween(a.day, b.day) / 7).round();
     final since = weeks <= 1 ? 'a week ago' : '$weeks weeks ago';
-    if (b.target <= b.floor + 5 && move < 0) return 'The maths pointed lower, but this is the least your body should get, so it stops here.';
+    if (b.target <= b.floor + 5 && move < 0) return 'The math pointed lower, but this is the least your body should get, so it stops here.';
+    if (move > 0 && b.target <= b.floor + 10) return 'You are at the least your body should get, and that minimum moved up a little.';
     // The trend's own correction explains most of the move.
     if (trend.abs() >= 25 && trend.sign == move.sign && trend.abs() >= burn.abs()) {
       return trend < 0 ? 'Your weight trend moved slower than your plan for a while.' : 'Your weight trend moved faster than your plan, so there is room for more.';
