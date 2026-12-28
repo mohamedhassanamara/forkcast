@@ -420,13 +420,14 @@ class _Ways extends StatelessWidget {
               child: Column(children: [
                 Container(width: Space.x12, height: Space.x12, decoration: BoxDecoration(color: c.surface2, shape: BoxShape.circle), child: Icon(icon, size: Sizes.icon + 2, color: c.textPrimary)),
                 Gap.v8,
-                Text(label, style: FcType.footnote.semibold.tint(c.textPrimary), textAlign: TextAlign.center, maxLines: 2),
+                // "AI chat" stays together when the label wraps.
+                Text(label.replaceAll('AI chat', 'AI\u00A0chat'), style: FcType.footnote.semibold.tint(c.textPrimary), textAlign: TextAlign.center, maxLines: 2),
               ]),
             ),
           ),
         );
     return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      way(FcIcons.paste, 'Paste from Gemini', onPaste),
+      way(FcIcons.paste, 'Paste from AI chat', onPaste),
       way(FcIcons.quickAdd, 'Quick calories', onQuick),
       way(FcIcons.add, 'New food', onFood),
       way(FcIcons.recipe, 'New recipe', onRecipe),

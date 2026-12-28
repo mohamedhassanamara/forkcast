@@ -95,7 +95,7 @@ class _CustomFoodScreenState extends ConsumerState<CustomFoodScreen> {
 
   Future<void> _copyTemplate() async {
     await Clipboard.setData(ClipboardData(text: foodJsonTemplate));
-    if (mounted) showToast(context, 'Copied. Send it to Gemini with a photo of the label.');
+    if (mounted) showToast(context, 'Copied. Send it to your AI chat with a photo of the label.');
   }
 
   Future<void> _pasteJson() async {
@@ -179,7 +179,7 @@ class _CustomFoodScreenState extends ConsumerState<CustomFoodScreen> {
               ]),
               Gap.v4,
               Text(
-                'Copy the request, send it to Gemini with a photo of the label, then paste the answer here.',
+                'Copy the request, send it to your AI chat with a photo of the label, then paste the answer here.',
                 style: FcType.subhead.tint(c.textSecondary),
               ),
               Gap.v12,

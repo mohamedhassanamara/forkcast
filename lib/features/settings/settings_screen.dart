@@ -76,7 +76,7 @@ class SettingsScreen extends ConsumerWidget {
             ]),
             Gap.v24,
             FcGroup(header: 'Logging', children: [
-              FcRow(icon: FcIcons.ai, title: 'Paste from Gemini', subtitle: 'The prompt, how it works, past pastes', onTap: () => _push(context, const CapturePromptScreen())),
+              FcRow(icon: FcIcons.ai, title: 'Paste from AI chat', subtitle: 'The prompt, how it works, past pastes', onTap: () => _push(context, const CapturePromptScreen())),
             ]),
             Gap.v24,
             FcGroup(header: 'Data', footer: 'Backups are a single JSON file you keep. Nothing leaves this device unless you share it.', children: [

@@ -295,7 +295,7 @@ class _Food extends ConsumerWidget {
           if (rough(it))
             TourAnchor(
               target: TourTarget.reviewConfidence,
-              child: _Line(icon: FcIcons.ai, color: c.ai, text: 'Gemini wasn’t sure about this one (${Fmt.pct(it.source.confidence!)}).', action: open ? null : 'Check', onTap: onToggle),
+              child: _Line(icon: FcIcons.ai, color: c.ai, text: 'The AI wasn’t sure about this one (${Fmt.pct(it.source.confidence!)}).', action: open ? null : 'Check', onTap: onToggle),
             ),
           if (suggest != null && suggest > 0)
             _Line(icon: FcIcons.undo, color: c.textSecondary, text: 'Last time you changed this amount.', action: 'Use ${suggest.round()} g', onTap: () {
@@ -449,7 +449,7 @@ class _EditorState extends ConsumerState<_Editor> {
             widget.onChanged();
           },
         ),
-        if (it.source.assumptions != null) ...[Gap.v8, Text('Gemini assumed: ${it.source.assumptions}', style: FcType.footnote.tint(c.textSecondary))],
+        if (it.source.assumptions != null) ...[Gap.v8, Text('The AI assumed: ${it.source.assumptions}', style: FcType.footnote.tint(c.textSecondary))],
         Gap.v12,
         FcSegmented<MealSlot>(
           values: MealSlot.values,

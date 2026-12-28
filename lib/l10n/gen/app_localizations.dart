@@ -284,7 +284,7 @@ abstract class AppLocalizations {
   /// No description provided for @tourCaptureName.
   ///
   /// In en, this message translates to:
-  /// **'Paste from Gemini'**
+  /// **'Paste from AI chat'**
   String get tourCaptureName;
 
   /// No description provided for @tourCaptureSummary.
@@ -494,7 +494,7 @@ abstract class AppLocalizations {
   /// No description provided for @tEssPasteBody.
   ///
   /// In en, this message translates to:
-  /// **'Copy Gemini\'s answer about a meal, then tap here. Every food arrives at once.'**
+  /// **'Copy your AI chat\'s answer about a meal, then tap here. Every food arrives at once.'**
   String get tEssPasteBody;
 
   /// No description provided for @tEssQuestsTitle.
@@ -554,7 +554,7 @@ abstract class AppLocalizations {
   /// No description provided for @tCapPromptBody.
   ///
   /// In en, this message translates to:
-  /// **'It teaches Gemini how to answer. In the tour, nothing is copied.'**
+  /// **'It teaches the AI how to answer. In the tour, nothing is copied.'**
   String get tCapPromptBody;
 
   /// No description provided for @tCapPhotoTitle.
@@ -566,7 +566,7 @@ abstract class AppLocalizations {
   /// No description provided for @tCapPhotoBody.
   ///
   /// In en, this message translates to:
-  /// **'Send Gemini a photo of your plate. Then copy its answer and come back.'**
+  /// **'Send your AI chat a photo of your plate. Then copy its answer and come back.'**
   String get tCapPhotoBody;
 
   /// No description provided for @tCapSampleTitle.
@@ -596,7 +596,7 @@ abstract class AppLocalizations {
   /// No description provided for @tCapConfTitle.
   ///
   /// In en, this message translates to:
-  /// **'When Gemini wasn\'t sure'**
+  /// **'When the AI wasn\'t sure'**
   String get tCapConfTitle;
 
   /// No description provided for @tCapConfBody.

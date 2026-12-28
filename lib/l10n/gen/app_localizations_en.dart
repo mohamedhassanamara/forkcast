@@ -117,7 +117,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Today, logging, quests and closing your day';
 
   @override
-  String get tourCaptureName => 'Paste from Gemini';
+  String get tourCaptureName => 'Paste from AI chat';
 
   @override
   String get tourCaptureSummary => 'Photo to logged meal in one paste';
@@ -233,7 +233,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tEssPasteBody =>
-      'Copy Gemini\'s answer about a meal, then tap here. Every food arrives at once.';
+      'Copy your AI chat\'s answer about a meal, then tap here. Every food arrives at once.';
 
   @override
   String get tEssQuestsTitle => 'Quests and walks';
@@ -268,14 +268,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tCapPromptBody =>
-      'It teaches Gemini how to answer. In the tour, nothing is copied.';
+      'It teaches the AI how to answer. In the tour, nothing is copied.';
 
   @override
   String get tCapPhotoTitle => 'Send a photo';
 
   @override
   String get tCapPhotoBody =>
-      'Send Gemini a photo of your plate. Then copy its answer and come back.';
+      'Send your AI chat a photo of your plate. Then copy its answer and come back.';
 
   @override
   String get tCapSampleTitle => 'Try a sample lunch';
@@ -292,7 +292,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Foods that look right stay quiet. This one\'s calories don\'t add up from protein, carbs and fat.';
 
   @override
-  String get tCapConfTitle => 'When Gemini wasn\'t sure';
+  String get tCapConfTitle => 'When the AI wasn\'t sure';
 
   @override
   String get tCapConfBody =>

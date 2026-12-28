@@ -1,4 +1,4 @@
-/// The prompt the user copies into an AI chat (e.g. Gemini). Keep it in sync
+/// The prompt the user copies into an AI chat. Keep it in sync
 /// with `CaptureParser`: `test/capture/prompt_sync_test.dart` checks that
 /// every key in the schema line resolves to a catalog nutrient.
 const String capturePrompt = '''

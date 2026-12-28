@@ -119,7 +119,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Aujourd\'hui, saisie, quêtes et clôture de la journée';
 
   @override
-  String get tourCaptureName => 'Coller depuis Gemini';
+  String get tourCaptureName => 'Coller depuis le chat IA';
 
   @override
   String get tourCaptureSummary =>
@@ -237,7 +237,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get tEssPasteBody =>
-      'Copiez la réponse de Gemini sur un repas, puis touchez ici. Tous les aliments arrivent d\'un coup.';
+      'Copiez la réponse de votre chat IA sur un repas, puis touchez ici. Tous les aliments arrivent d\'un coup.';
 
   @override
   String get tEssQuestsTitle => 'Quêtes et marches';
@@ -272,14 +272,14 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get tCapPromptBody =>
-      'Il apprend à Gemini comment répondre. Pendant la visite, rien n\'est copié.';
+      'Il apprend à l\'IA comment répondre. Pendant la visite, rien n\'est copié.';
 
   @override
   String get tCapPhotoTitle => 'Envoyez une photo';
 
   @override
   String get tCapPhotoBody =>
-      'Envoyez à Gemini une photo de votre assiette. Copiez sa réponse, puis revenez.';
+      'Envoyez à votre chat IA une photo de votre assiette. Copiez sa réponse, puis revenez.';
 
   @override
   String get tCapSampleTitle => 'Essayez un déjeuner exemple';
@@ -296,7 +296,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Les aliments corrects restent discrets. Ici, les calories ne correspondent pas aux protéines, glucides et lipides.';
 
   @override
-  String get tCapConfTitle => 'Quand Gemini hésite';
+  String get tCapConfTitle => 'Quand l\'IA hésite';
 
   @override
   String get tCapConfBody =>

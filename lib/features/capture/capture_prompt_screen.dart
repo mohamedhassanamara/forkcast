@@ -17,7 +17,7 @@ class CapturePromptScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final c = context.fc;
     return FcDetailPage(
-      title: 'Paste from Gemini',
+      title: 'Paste from AI chat',
       bottomBar: StickyActionBar(
         child: TourAnchor(
           target: TourTarget.promptCopy,
@@ -42,7 +42,7 @@ class CapturePromptScreen extends ConsumerWidget {
         children: [
           Text('A photo in, a meal out', style: FcType.display.tint(c.textPrimary)),
           Gap.v8,
-          Text('Works with Gemini, or any assistant that can see photos. Forkcast itself sends nothing.', style: FcType.body.tint(c.textSecondary)),
+          Text('Works with your favorite AI chat, if it can see photos. Forkcast itself sends nothing.', style: FcType.body.tint(c.textSecondary)),
           Gap.v32,
           const TourAnchor(
             target: TourTarget.promptSteps,
