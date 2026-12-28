@@ -202,6 +202,8 @@ class NotificationService {
         if (q.spec.type == QuestType.walk && q.status == QuestStatus.active && q.spec.windowStart != null)
           (questId: q.row.id, plan: WalkPlan(start: q.spec.windowStart!, end: q.spec.windowEnd!, kind: WalkKind.postMeal, reason: q.spec.description, minutes: q.spec.windowEnd!.difference(q.spec.windowStart!).inMinutes)),
     ];
+    // Meals can be logged ahead; tomorrow's reminders must know about them.
+    final tomorrow = {for (final e in await LogRepository(db).between(addDays(dash.today, 1), addDays(dash.today, 1))) e.mealSlot};
     final out = <PlannedNotification>[];
     final ad = <ReminderType, String>{};
     for (final offset in [0, 1]) {
@@ -214,7 +216,7 @@ class NotificationService {
         quietStart: p.quietStart,
         quietEnd: p.quietEnd,
         typicalMealTimes: typical,
-        loggedSlots: offset == 0 ? dash.summary.slots : const {},
+        loggedSlots: offset == 0 ? dash.summary.slots : tomorrow,
         weighedIn: offset == 0 && dash.weighedInToday,
         dayClosed: offset == 0 && dash.dayClosed,
         walks: offset == 0 ? walks : const [],

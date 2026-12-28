@@ -8,7 +8,10 @@ import 'package:forkcast/data/services/notification_service.dart';
 import 'package:forkcast/domain/engine/dates.dart';
 import 'package:forkcast/domain/engine/day_scoring.dart';
 import 'package:forkcast/domain/engine/drift_detector.dart';
+import 'package:forkcast/domain/engine/reminder_planner.dart';
 import 'package:forkcast/domain/engine/tdee.dart';
+import 'package:forkcast/domain/entities/enums.dart';
+import 'package:forkcast/domain/nutrients/catalog.dart';
 
 import '../helpers.dart';
 
@@ -97,6 +100,25 @@ void main() {
     // Later in the day, past reminders drop out and nothing duplicates.
     final later = await svc.sync(dash, now: DateTime(2026, 12, 10, 15));
     expect(scheduler.scheduled.keys.toSet(), later.map((n) => n.id).toSet());
+  });
+
+  test('a meal already logged for tomorrow is not reminded about', () async {
+    final now = DateTime(2026, 12, 10, 21);
+    Future<int> breakfasts() async {
+      final dash = (await engine.refresh(now: now))!;
+      final plan = await NotificationService(db, FakeNotificationScheduler()).plan(dash, now: now);
+      return plan.where((n) => n.type == ReminderType.meal && n.at.day == 11 && n.at.hour < 11).length;
+    }
+
+    expect(await breakfasts(), 1);
+    await LogRepository(db).add(LogDraft(
+      name: 'Oats',
+      slot: MealSlot.breakfast,
+      eatenAt: DateTime(2026, 12, 11, 8),
+      grams: 60,
+      nutrients: const {NutrientKeys.energy: 230},
+    ));
+    expect(await breakfasts(), 0);
   });
 
   test('a refresh for an earlier day never settles later quests', () async {
