@@ -18,6 +18,7 @@ import 'package:forkcast/domain/engine/trend.dart';
 import 'package:forkcast/domain/engine/walk_planner.dart';
 import 'package:forkcast/domain/entities/enums.dart';
 import 'package:forkcast/domain/game/game_engine.dart';
+import 'package:forkcast/domain/game/shop.dart';
 import 'package:forkcast/domain/health/health_rules.dart';
 import 'package:forkcast/domain/nutrients/catalog.dart';
 import 'package:forkcast/domain/nutrients/dri.dart';
@@ -70,6 +71,7 @@ class Dashboard {
     required this.snapshots,
     required this.tdeeExplanation,
     required this.activityAdjustment,
+    this.purchases = const [],
   });
 
   final UserProfile profile;
@@ -102,6 +104,11 @@ class Dashboard {
 
   /// Optional activity-adjusted shift applied to today's target.
   final double activityAdjustment;
+
+  final List<Purchase> purchases;
+
+  int get coins => math.max(0, game.coinsEarned - purchases.fold(0, (a, p) => a + p.price));
+  bool owns(String itemId) => purchases.any((p) => p.itemId == itemId);
 
   bool get dayClosed => status?.markedComplete ?? false;
   bool get restDay => status?.restDay ?? false;
@@ -506,6 +513,7 @@ class EngineService {
         'completeness': ns.completeness,
         'kcal': s?.kcal ?? 0,
         'target': dayTarget,
+        'slots': s?.slotCount ?? 0,
       };
       await db.into(db.dayStatuses).insert(
             DayStatusesCompanion.insert(
@@ -719,6 +727,7 @@ class EngineService {
       snapshots: await (db.select(db.engineSnapshots)..orderBy([(s) => OrderingTerm(expression: s.date)])).get(),
       tdeeExplanation: tdeeExplanation,
       activityAdjustment: activityAdj,
+      purchases: await db.select(db.purchases).get(),
     );
   }
 
@@ -797,6 +806,11 @@ class EngineService {
         trendProgress: (extras['trend_progress'] as num?)?.toDouble(),
         proteinHit: facts['protein_hit'] == true,
         fiberHit: facts['fiber_hit'] == true,
+        coins: Shop.forDay(
+          complete: result != null && ((facts['result'] != MatchResult.loss.name) || (st?.markedComplete ?? false)),
+          mealSlots: (facts['slots'] as num?)?.toInt() ?? 0,
+          questsDone: [for (final x in q) QuestType.values.byName(x.type)],
+        ),
       ));
     }
     final counts = GameCounts(

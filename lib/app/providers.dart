@@ -31,7 +31,14 @@ final developerModeProvider = Provider<bool>((ref) => false);
 
 final healthSyncProvider = Provider((ref) => HealthSyncService(ref.watch(dbProvider), ref.watch(healthGatewayProvider)));
 final foodRepoProvider = Provider((ref) => FoodRepository(ref.watch(dbProvider)));
-final logRepoProvider = Provider((ref) => LogRepository(ref.watch(dbProvider), onChanged: ref.watch(healthSyncProvider).enqueueLog));
+final logRepoProvider = Provider((ref) {
+  final health = ref.watch(healthSyncProvider);
+  final foods = ref.watch(foodRepoProvider);
+  return LogRepository(ref.watch(dbProvider), onChanged: (id, op) {
+    foods.invalidateUse();
+    return health.enqueueLog(id, op);
+  });
+});
 final profileRepoProvider = Provider((ref) => ProfileRepository(ref.watch(dbProvider)));
 final bodyRepoProvider = Provider((ref) {
   final sync = ref.watch(healthSyncProvider);

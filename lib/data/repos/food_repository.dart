@@ -1,7 +1,9 @@
 import 'dart:convert';
+import 'dart:math' as math;
 
 import 'package:drift/drift.dart';
 import 'package:forkcast/data/db/database.dart';
+import 'package:forkcast/domain/capture/food_search.dart';
 import 'package:forkcast/domain/engine/dates.dart';
 import 'package:forkcast/domain/entities/enums.dart';
 import 'package:forkcast/domain/nutrients/catalog.dart';
@@ -21,6 +23,7 @@ class FoodHit {
     this.isRecipe = false,
     this.brand,
     this.uses = 0,
+    this.group,
   });
 
   final int id;
@@ -32,6 +35,18 @@ class FoodHit {
   final bool isRecipe;
   final String? brand;
   final int uses;
+
+  /// Food group of verified foods, for the artwork.
+  final String? group;
+
+  FoodHit withUses(int n) => FoodHit(
+      id: id, name: name, source: source, verified: verified, kcalPer100: kcalPer100, proteinPer100: proteinPer100, isRecipe: isRecipe, brand: brand, uses: n, group: group);
+}
+
+class _Indexed {
+  _Indexed(this.hit, this.words);
+  final FoodHit hit;
+  final List<String> words;
 }
 
 class PortionOption {
@@ -64,7 +79,10 @@ class FoodRepository {
 
   List<({int id, String name, NutrientMap per100})>? _verifiedCache;
 
-  void invalidate() => _verifiedCache = null;
+  void invalidate() {
+    _verifiedCache = null;
+    _index = null;
+  }
 
   static String sourceName(FoodSource s) => switch (s) {
         FoodSource.usda => 'usda',
@@ -218,93 +236,107 @@ class FoodRepository {
     return {for (final r in rows) r.read(db.logEntries.foodId)!: r.read(c) ?? 0};
   }
 
-  static String ftsQuery(String q) {
-    final toks = q
-        .toLowerCase()
-        .replaceAll(RegExp(r'[^\p{L}\p{N}]+', unicode: true), ' ')
-        .split(' ')
-        .where((t) => t.isNotEmpty)
-        .map((t) => '"$t"*');
-    return toks.join(' ');
-  }
+  List<_Indexed>? _index;
+  Map<int, FoodUse>? _uses;
+  int? _usesAt;
 
-  /// Ranked search: verified first, then frequently/recently used, then FTS
-  /// relevance (bm25).
-  Future<List<FoodHit>> search(String query, {FoodFilter filter = FoodFilter.all, int limit = 50}) async {
-    final uses = await foodUseCounts();
-    final hits = <FoodHit>[];
-    if (filter != FoodFilter.recipes) {
-      final fts = ftsQuery(query);
-      final where = switch (filter) {
-        FoodFilter.verified => 'AND f.verified = 1',
-        FoodFilter.mine => "AND f.source = 'custom'",
-        FoodFilter.ai => "AND f.source = 'ai_capture'",
-        _ => '',
-      };
-      final List<QueryRow> rows;
-      if (fts.isEmpty) {
-        rows = await db.customSelect(
-          'SELECT f.*, 0.0 AS rank, '
-          "(SELECT amount FROM food_nutrients n WHERE n.food_id = f.id AND n.nutrient_key = 'energy_kcal') AS kcal, "
-          "(SELECT amount FROM food_nutrients n WHERE n.food_id = f.id AND n.nutrient_key = 'protein_g') AS protein "
-          'FROM foods f WHERE f.archived = 0 $where ORDER BY f.verified DESC, f.name LIMIT 400',
-          readsFrom: {db.foods, db.foodNutrients},
-        ).get();
-      } else {
-        rows = await db.customSelect(
-          'SELECT f.*, bm25(food_fts, 10.0, 1.0) AS rank, '
-          "(SELECT amount FROM food_nutrients n WHERE n.food_id = f.id AND n.nutrient_key = 'energy_kcal') AS kcal, "
-          "(SELECT amount FROM food_nutrients n WHERE n.food_id = f.id AND n.nutrient_key = 'protein_g') AS protein "
-          'FROM food_fts JOIN foods f ON f.id = food_fts.rowid '
-          'WHERE food_fts MATCH ? AND f.archived = 0 $where ORDER BY rank LIMIT 200',
-          variables: [Variable.withString(fts)],
-          readsFrom: {db.foods, db.foodNutrients},
-        ).get();
-      }
-      final scored = <(double, FoodHit)>[];
-      for (final r in rows) {
-        final id = r.read<int>('id');
-        final verified = r.read<bool>('verified');
-        final u = uses[id] ?? 0;
-        final bm = r.read<double>('rank'); // negative: lower is better
-        final name = r.read<String>('name');
-        final starts = query.isNotEmpty && name.toLowerCase().startsWith(query.toLowerCase()) ? 2.0 : 0.0;
-        final score = (verified ? 3.0 : 0.0) + (u > 0 ? 2.0 + u.clamp(0, 20) / 10 : 0) + starts - bm;
-        scored.add((
-          score,
+  /// Call after logging, so ranking follows along.
+  void invalidateUse() => _uses = null;
+
+  Future<List<_Indexed>> _searchIndex() async {
+    if (_index case final i?) return i;
+    final rows = await db.customSelect(
+      'SELECT f.*, '
+      "(SELECT amount FROM food_nutrients n WHERE n.food_id = f.id AND n.nutrient_key = 'energy_kcal') AS kcal, "
+      "(SELECT amount FROM food_nutrients n WHERE n.food_id = f.id AND n.nutrient_key = 'protein_g') AS protein "
+      'FROM foods f WHERE f.archived = 0 ORDER BY f.verified DESC, f.name',
+      readsFrom: {db.foods, db.foodNutrients},
+    ).get();
+    return _index = [
+      for (final r in rows)
+        _Indexed(
           FoodHit(
-            id: id,
-            name: name,
+            id: r.read<int>('id'),
+            name: r.read<String>('name'),
             source: r.read<String>('source'),
-            verified: verified,
+            verified: r.read<bool>('verified'),
             kcalPer100: r.readNullable<double>('kcal'),
             proteinPer100: r.readNullable<double>('protein'),
             brand: r.readNullable<String>('brand'),
-            uses: u,
+            group: r.readNullable<String>('food_group'),
           ),
-        ));
+          FoodSearch.words('${r.read<String>('name')} ${r.readNullable<String>('brand') ?? ''}'),
+        ),
+    ];
+  }
+
+  /// Use of each food over 90 days, with the hours around [now] singled out.
+  Future<Map<int, FoodUse>> _usage(DateTime now) async {
+    final stamp = dateKey(now) * 24 + now.hour;
+    if (_uses != null && _usesAt == stamp) return _uses!;
+    final from = dateKey(addDays(now, -90));
+    final rows = await (db.selectOnly(db.logEntries)
+          ..addColumns([db.logEntries.foodId, db.logEntries.eatenAt, db.logEntries.date])
+          ..where(db.logEntries.foodId.isNotNull() & db.logEntries.date.isBiggerOrEqualValue(from)))
+        .get();
+    final minute = minuteOfDay(now);
+    final out = <int, FoodUse>{};
+    for (final r in rows) {
+      final id = r.read(db.logEntries.foodId)!;
+      final d = (minuteOfDay(r.read(db.logEntries.eatenAt)!) - minute).abs();
+      final near = math.min(d, 1440 - d) <= 120;
+      final since = daysBetween(fromDateKey(r.read(db.logEntries.date)!), now);
+      final u = out[id] ?? const FoodUse();
+      out[id] = FoodUse(count: u.count + 1, nearNow: u.nearNow + (near ? 1 : 0), daysSince: math.min(u.daysSince ?? since, since));
+    }
+    _usesAt = stamp;
+    return _uses = out;
+  }
+
+  /// Search as you type. Matches prefixes, words in any order and small
+  /// typos; foods usually eaten around this time of day rank first.
+  Future<List<FoodHit>> search(String query, {FoodFilter filter = FoodFilter.all, int limit = 50, DateTime? now}) async {
+    final uses = await _usage(now ?? DateTime.now());
+    final q = FoodSearch.words(query);
+    final scored = <(double, FoodHit)>[];
+    if (filter != FoodFilter.recipes) {
+      for (final f in await _searchIndex()) {
+        final h = f.hit;
+        final keep = switch (filter) {
+          FoodFilter.verified => h.verified,
+          FoodFilter.mine => h.source == 'custom',
+          FoodFilter.ai => h.source == 'ai_capture',
+          _ => true,
+        };
+        if (!keep) continue;
+        final m = FoodSearch.match(q, f.words);
+        if (m == null) continue;
+        final u = uses[h.id] ?? const FoodUse();
+        scored.add((m + FoodSearch.habit(u) + (h.verified ? .8 : 0), h.withUses(u.count)));
       }
-      scored.sort((a, b) => b.$1.compareTo(a.$1));
-      hits.addAll(scored.map((e) => e.$2));
     }
     if (filter == FoodFilter.all || filter == FoodFilter.recipes) {
-      final recipes = await listRecipes();
-      final q = query.toLowerCase();
-      for (final r in recipes) {
-        if (q.isNotEmpty && !r.recipe.name.toLowerCase().contains(q)) continue;
+      for (final r in await listRecipes()) {
+        final m = FoodSearch.match(q, FoodSearch.words(r.recipe.name));
+        if (m == null) continue;
         final p = r.per100;
-        hits.insert(
-          filter == FoodFilter.recipes ? hits.length : 0,
+        scored.add((
+          m + 1.5,
           FoodHit(id: r.recipe.id, name: r.recipe.name, source: 'recipe', verified: false, kcalPer100: p[NutrientKeys.energy], proteinPer100: p[NutrientKeys.protein], isRecipe: true),
-        );
+        ));
       }
     }
-    return hits.take(limit).toList();
+    // Ties keep a stable, readable order.
+    scored.sort((a, b) {
+      final c = b.$1.compareTo(a.$1);
+      return c != 0 ? c : a.$2.name.compareTo(b.$2.name);
+    });
+    return [for (final e in scored.take(limit)) e.$2];
   }
 
   Future<List<FoodHit>> recentFoods({int limit = 12}) async {
     final rows = await db.customSelect(
-      'SELECT f.id, f.name, f.source, f.verified, f.brand, MAX(l.logged_at) AS last, '
+      'SELECT f.id, f.name, f.source, f.verified, f.brand, f.food_group, MAX(l.logged_at) AS last, '
       "(SELECT amount FROM food_nutrients n WHERE n.food_id = f.id AND n.nutrient_key = 'energy_kcal') AS kcal, "
       "(SELECT amount FROM food_nutrients n WHERE n.food_id = f.id AND n.nutrient_key = 'protein_g') AS protein "
       'FROM log_entries l JOIN foods f ON f.id = l.food_id WHERE f.archived = 0 GROUP BY f.id ORDER BY last DESC LIMIT ?',
@@ -316,7 +348,7 @@ class FoodRepository {
 
   Future<List<FoodHit>> frequentFoods({int limit = 12}) async {
     final rows = await db.customSelect(
-      'SELECT f.id, f.name, f.source, f.verified, f.brand, COUNT(*) AS c, '
+      'SELECT f.id, f.name, f.source, f.verified, f.brand, f.food_group, COUNT(*) AS c, '
       "(SELECT amount FROM food_nutrients n WHERE n.food_id = f.id AND n.nutrient_key = 'energy_kcal') AS kcal, "
       "(SELECT amount FROM food_nutrients n WHERE n.food_id = f.id AND n.nutrient_key = 'protein_g') AS protein "
       'FROM log_entries l JOIN foods f ON f.id = l.food_id WHERE f.archived = 0 GROUP BY f.id ORDER BY c DESC LIMIT ?',
@@ -332,6 +364,7 @@ class FoodRepository {
         source: r.read<String>('source'),
         verified: r.read<bool>('verified'),
         brand: r.readNullable<String>('brand'),
+        group: r.readNullable<String>('food_group'),
         kcalPer100: r.readNullable<double>('kcal'),
         proteinPer100: r.readNullable<double>('protein'),
       );

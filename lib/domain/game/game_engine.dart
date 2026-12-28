@@ -133,6 +133,7 @@ class GameDay {
     this.trendProgress,
     this.proteinHit = false,
     this.fiberHit = false,
+    this.coins = 0,
   });
 
   final DateTime day;
@@ -155,6 +156,9 @@ class GameDay {
   final double? trendProgress;
   final bool proteinHit;
   final bool fiberHit;
+
+  /// Coins from `Shop.forDay`.
+  final int coins;
 }
 
 class GameCounts {
@@ -252,6 +256,9 @@ class GameState {
   int weighIns = 0;
   int closedDays = 0;
   int fiberDays = 0;
+
+  /// Coins ever earned; what is left depends on the stored purchases.
+  int coinsEarned = 0;
   int proteinStreak = 0;
   int bestProteinStreak = 0;
   final Map<String, int> codexDays = {};
@@ -304,6 +311,7 @@ abstract final class GameEngine {
         xp(d, q, 'Quest');
       }
       s.walksDone += g.walkQuestsDone;
+      s.coinsEarned += g.coins;
       if (g.closedByUser) s.closedDays++;
       if (g.fiberHit) s.fiberDays++;
       if (g.proteinHit) {

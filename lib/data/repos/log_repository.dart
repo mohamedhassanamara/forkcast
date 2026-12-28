@@ -57,6 +57,18 @@ class LogDraft {
   final String? externalUuid;
 }
 
+/// A meal the user keeps coming back to.
+class UsualMeal {
+  const UsualMeal(this.entries, this.days, this.lastDate);
+  final List<LogEntry> entries;
+
+  /// How many of the last 28 days had it.
+  final int days;
+  final int lastDate;
+
+  double get kcal => entries.fold(0, (a, e) => a + e.kcal);
+}
+
 /// Per-day intake summary used by the engines.
 class DaySummary {
   const DaySummary({required this.day, required this.entries, required this.totals});
@@ -208,6 +220,62 @@ class LogRepository {
     }
     return ids;
   }
+
+  /// The meal usually eaten in [slot]: the set of foods that came back most
+  /// often over the last four weeks, with the amounts of the latest time.
+  /// Null until something was repeated.
+  Future<UsualMeal?> usualMeal(MealSlot slot, DateTime today) async {
+    final rows = await between(addDays(today, -28), addDays(today, -1));
+    final byDay = <int, List<LogEntry>>{};
+    for (final e in rows) {
+      if (e.mealSlot == slot && !e.external && e.kcal > 0) byDay.putIfAbsent(e.date, () => []).add(e);
+    }
+    String key(LogEntry e) => e.foodId != null ? 'f${e.foodId}' : (e.recipeId != null ? 'r${e.recipeId}' : 'n${e.name.toLowerCase()}');
+    UsualMeal? best;
+    void consider(List<LogEntry> entries, int days, int last) {
+      final b = best;
+      if (days < 2) return;
+      // Prefer the whole meal; among equals the more recent one.
+      final score = days * 10 + entries.length * 4;
+      final bScore = b == null ? -1 : b.days * 10 + b.entries.length * 4;
+      if (score > bScore || (score == bScore && last > b!.lastDate)) best = UsualMeal(entries, days, last);
+    }
+
+    final meals = <String, List<int>>{};
+    final foods = <String, List<int>>{};
+    for (final e in byDay.entries) {
+      final ids = {for (final x in e.value) key(x)}.toList()..sort();
+      meals.putIfAbsent(ids.join('+'), () => []).add(e.key);
+      for (final id in ids) {
+        foods.putIfAbsent(id, () => []).add(e.key);
+      }
+    }
+    for (final m in meals.values) {
+      consider(byDay[m.last]!, m.length, m.last);
+    }
+    for (final f in foods.entries) {
+      if (f.value.length < 3) continue;
+      consider([byDay[f.value.last]!.firstWhere((x) => key(x) == f.key)], f.value.length, f.value.last);
+    }
+    return best;
+  }
+
+  /// Log copies of [entries] at [at]; returns the new ids for undo.
+  Future<List<int>> logAgain(List<LogEntry> entries, {required DateTime at, required MealSlot slot, DateTime? day}) async => [
+        for (final e in entries)
+          await add(LogDraft(
+            name: e.name,
+            slot: slot,
+            eatenAt: at,
+            day: day,
+            grams: e.grams,
+            nutrients: e.nutrients,
+            foodId: e.foodId,
+            recipeId: e.recipeId,
+            inline: e.inline,
+            captureConfidence: e.captureConfidence,
+          )),
+      ];
 
   Future<int> countAll() async {
     final c = db.logEntries.id.count();
