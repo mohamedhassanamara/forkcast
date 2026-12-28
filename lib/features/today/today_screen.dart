@@ -46,7 +46,7 @@ class _TodaySkeleton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ColoredBox(
         color: context.fc.bg,
-        child: const SafeArea(child: Center(child: PlateView(items: [], progress: 0))),
+        child: SafeArea(child: Center(child: PlateView(items: const [], progress: 0, size: _plateSize(context)))),
       );
 }
 
@@ -214,6 +214,13 @@ class _Week extends StatelessWidget {
   }
 }
 
+/// As large as it can be while calories and macros stay in the first screenful,
+/// above the paste button, on every iPhone.
+double _plateSize(BuildContext context) {
+  final screen = MediaQuery.sizeOf(context);
+  return math.min<double>(math.min(Sizes.plate, screen.height * Sizes.plateOfHeight), screen.width - Space.screen * 2);
+}
+
 class _Hero extends StatelessWidget {
   const _Hero({required this.dash});
   final Dashboard dash;
@@ -227,7 +234,7 @@ class _Hero extends StatelessWidget {
     final left = target - eaten;
     final over = left < 0;
     final onTarget = over && eaten <= target * 1.05 && d.projection.projected == MatchResult.win;
-    final size = math.min(Sizes.plate, MediaQuery.sizeOf(context).width - Space.screen * 2);
+    final size = _plateSize(context);
     return Column(children: [
       TourAnchor(
         target: TourTarget.todayRing,

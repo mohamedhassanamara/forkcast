@@ -89,6 +89,9 @@ abstract final class Sizes {
   static const double buttonSmall = 38;
   static const double ring = 232;
   static const double plate = 300;
+
+  /// The largest share of the screen height the plate may take.
+  static const double plateOfHeight = .3;
   static const double fig = 84;
   static const double badge = 96;
   static const double bar = 8;
