@@ -45,8 +45,7 @@ class ForkcastApp extends ConsumerWidget {
 class _Splash extends StatelessWidget {
   const _Splash();
   @override
-  // Matches the launch screen: Ember background, glyph, no text.
-  Widget build(BuildContext context) => const ColoredBox(color: LaunchColors.background, child: Center(child: LaunchGlyph()));
+  Widget build(BuildContext context) => const LaunchView();
 }
 
 class _Fatal extends StatelessWidget {

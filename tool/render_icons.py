@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Render the Forkcast app icon from SVG source and build the review sheet.
+"""OLD ICON, kept for reference. The current one (Fig on a plate) comes from
+test/screenshots/brand_art_test.dart; running this overwrites it.
+
+Render the Forkcast app icon from SVG source and build the review sheet.
 
     python3 -m venv .venv && .venv/bin/pip install cairosvg pillow
     DYLD_FALLBACK_LIBRARY_PATH=/opt/homebrew/lib .venv/bin/python tool/render_icons.py
