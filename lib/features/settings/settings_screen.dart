@@ -8,6 +8,7 @@ import 'package:forkcast/app/bootstrap.dart';
 import 'package:forkcast/app/providers.dart';
 import 'package:forkcast/app/ui_prefs.dart';
 import 'package:forkcast/core/design/design.dart';
+import 'package:forkcast/core/format.dart';
 import 'package:forkcast/features/capture/capture_prompt_screen.dart';
 import 'package:forkcast/features/settings/about_screen.dart';
 import 'package:forkcast/features/settings/developer_screen.dart';
@@ -48,12 +49,12 @@ class SettingsScreen extends ConsumerWidget {
           padding: Insets.screenList,
           sliver: SliverList.list(children: [
             FcGroup(header: 'You', children: [
-              FcRow(icon: FcIcons.person, title: 'Profile & goals', subtitle: 'Body, goal rate, protein, check-in day, units', onTap: () => _push(context, const ProfileScreen())),
-              FcRow(icon: FcIcons.bell, title: 'Reminders', subtitle: 'Adaptive, quiet hours respected', onTap: () => _push(context, const RemindersScreen())),
+              FcRow(icon: FcIcons.person, title: 'You and your goal', subtitle: 'Pace, protein, routine, units', onTap: () => _push(context, const ProfileScreen())),
+              FcRow(icon: FcIcons.bell, title: 'Reminders', subtitle: 'What to nudge you about, and when not to', onTap: () => _push(context, const RemindersScreen())),
               FcRow(
                 icon: FcIcons.health,
                 title: 'Apple Health',
-                subtitle: 'Permissions, sync status, resync',
+                subtitle: 'Steps, weight, sleep in. Meals out.',
                 value: health ? 'On' : 'Off',
                 onTap: () => _push(context, const HealthSettingsScreen()),
               ),
@@ -82,7 +83,7 @@ class SettingsScreen extends ConsumerWidget {
                 target: TourTarget.settingsBackup,
                 child: FcRow(icon: FcIcons.share, title: 'Export backup', subtitle: 'Everything as one JSON file', onTap: () => unawaited(_export(context, ref))),
               ),
-              FcRow(icon: FcIcons.download, title: 'Import backup', subtitle: 'Replaces all current data', onTap: () => unawaited(_import(context, ref))),
+              FcRow(icon: FcIcons.download, title: 'Import backup', subtitle: 'Replaces what is here now', onTap: () => unawaited(_import(context, ref))),
               FcRow(icon: FcIcons.delete, title: 'Delete all data', subtitle: 'Removes everything on this device', destructive: true, chevron: false, onTap: () => unawaited(_deleteAll(context, ref))),
             ]),
             Gap.v24,
@@ -100,8 +101,8 @@ class SettingsScreen extends ConsumerWidget {
             ]),
             Gap.v24,
             FcGroup(header: 'About', children: [
-              FcRow(icon: FcIcons.info, title: 'About & sources', subtitle: 'Food data, DRIs, formulas, disclaimers', onTap: () => _push(context, const AboutScreen())),
-              if (dev) FcRow(icon: FcIcons.code, title: 'Developer', subtitle: 'Demo seeder · notifications · outbox · design gallery', onTap: () => _push(context, const DeveloperScreen())),
+              FcRow(icon: FcIcons.info, title: 'How Forkcast works', subtitle: 'The math, the food data, the small print', onTap: () => _push(context, const AboutScreen())),
+              if (dev) FcRow(icon: FcIcons.code, title: 'Developer', subtitle: 'Debug builds only', onTap: () => _push(context, const DeveloperScreen())),
             ]),
           ]),
         ),
@@ -135,7 +136,7 @@ class SettingsScreen extends ConsumerWidget {
       ref.read(foodRepoProvider).invalidate();
       await ensureFoodDb(ref.read(dbProvider), repo: ref.read(foodRepoProvider));
       ref.read(appActionsProvider).changed();
-      if (context.mounted) showToast(context, 'Imported ${counts['log_entries'] ?? 0} log entries');
+      if (context.mounted) showToast(context, 'Restored ${Fmt.number((counts['log_entries'] ?? 0).toDouble())} logged foods');
     } on FormatException catch (e) {
       if (context.mounted) showToast(context, e.message);
     }
@@ -163,7 +164,7 @@ class _SwitchRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => MergeSemantics(
-        child: FcRow(icon: icon, title: title, subtitle: subtitle, chevron: false, trailing: Switch.adaptive(value: value, onChanged: onChanged), onTap: () => onChanged(!value)),
+        child: FcRow(icon: icon, title: title, subtitle: subtitle, chevron: false, trailing: Switch(value: value, onChanged: onChanged), onTap: () => onChanged(!value)),
       );
 }
 

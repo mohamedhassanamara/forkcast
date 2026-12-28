@@ -60,7 +60,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tourDoItHint => 'Do it on screen to continue.';
 
   @override
-  String get tourBanner => 'Tour mode — your data is safe';
+  String get tourBanner => 'Tour mode. Your data is safe.';
 
   @override
   String get tourPreparing => 'Setting up a practice copy';
@@ -117,37 +117,38 @@ class AppLocalizationsEn extends AppLocalizations {
       'Today, logging, quests and closing your day';
 
   @override
-  String get tourCaptureName => 'Capture with AI';
+  String get tourCaptureName => 'Paste from Gemini';
 
   @override
   String get tourCaptureSummary => 'Photo to logged meal in one paste';
 
   @override
-  String get tourFoodsName => 'Foods & recipes';
+  String get tourFoodsName => 'Foods and recipes';
 
   @override
-  String get tourFoodsSummary => 'Badges, recipes, servings and templates';
+  String get tourFoodsSummary =>
+      'Where foods come from, cooking and usual meals';
 
   @override
-  String get tourMicrosName => 'Micronutrients';
+  String get tourMicrosName => 'The pantry';
 
   @override
-  String get tourMicrosSummary => 'Vitamins, minerals and honest gaps';
+  String get tourMicrosSummary => 'Vitamins and minerals as jars';
 
   @override
-  String get tourEngineName => 'Weight & the smart engine';
+  String get tourEngineName => 'The smart part';
 
   @override
-  String get tourEngineSummary => 'Trend, adaptive TDEE and check-ins';
+  String get tourEngineSummary => 'Trend, what you burn and why targets move';
 
   @override
   String get tourGameName => 'The game';
 
   @override
-  String get tourGameSummary => 'XP, ranks, streaks and the Plateau Boss';
+  String get tourGameSummary => 'Season, medals, streaks and the Plateau Boss';
 
   @override
-  String get tourHealthName => 'Apple Health & reminders';
+  String get tourHealthName => 'Health and reminders';
 
   @override
   String get tourHealthSummary => 'Sync, reminders and backups';
@@ -160,65 +161,66 @@ class AppLocalizationsEn extends AppLocalizations {
       'This is a practice copy with 60 days of sample data. Tap freely, your own data stays untouched.';
 
   @override
-  String get tEssRingTitle => 'Your calories today';
+  String get tEssRingTitle => 'Your plate today';
 
   @override
   String get tEssRingBody =>
-      'The ring fills as you log. The big number is what you have left today.';
+      'Everything you log lands on the plate. The big number is what you have left today.';
 
   @override
   String get tEssMacrosTitle => 'Protein, carbs and fat';
 
   @override
   String get tEssMacrosBody =>
-      'Each bar shows today\'s grams against your target. Protein helps you keep muscle.';
+      'The bars fill as you eat, the numbers show what is left. Protein helps you keep muscle.';
 
   @override
-  String get tEssMicrosTitle => 'Vitamins and minerals';
+  String get tEssMicrosTitle => 'Your emptiest jars';
 
   @override
   String get tEssMicrosBody =>
-      'The small rings show the nutrients you are lowest on today. Tap the strip for the full table.';
+      'Each jar is a vitamin or mineral. Tap one to see what fills it, or open the whole pantry.';
 
   @override
   String get tEssMatchTitle => 'Every day is a match';
 
   @override
   String get tEssMatchBody =>
-      'A good day ends as a Win, Draw or Loss. The live badge shows where today is heading.';
+      'A closed day ends as a Win, Draw or Loss. This line tells you where today is heading.';
 
   @override
-  String get tEssProjectionTitle => 'The live projection';
+  String get tEssProjectionTitle => 'It changes as you eat';
 
   @override
   String get tEssProjectionBody =>
-      'This line guesses today\'s result if you carry on as you are. It updates every time you log.';
+      'It names the one thing that helps most right now. Log something and it updates.';
 
   @override
   String get tEssAddTitle => 'Let\'s log a food';
 
   @override
-  String get tEssAddBody => 'Tap Add food to open the food search.';
+  String get tEssAddBody => 'Tap the big plus to find a food.';
 
   @override
   String get tEssSearchTitle => 'Search for yogurt';
 
   @override
-  String get tEssSearchBody => 'Tap the search field and type greek yogurt.';
+  String get tEssSearchBody =>
+      'Tap the search field and type greek yogurt. Typos are fine.';
 
   @override
   String get tEssPickTitle => 'Pick the food';
 
   @override
   String get tEssPickBody =>
-      'Tap the Greek yogurt result. Its badge shows it comes from verified data.';
+      'Tap the Greek yogurt. The check mark means the values are verified.';
 
   @override
   String get tEssGramsTitle => 'Set 150 grams';
 
   @override
   String get tEssGramsBody =>
-      'Type 150, or use the minus and plus buttons. Then tap Next.';
+      'Push the dial, or tap the number and type 150. Then tap Next.';
 
   @override
   String get tEssAddItTitle => 'Add it';
@@ -227,25 +229,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tEssAddItBody => 'Tap Add to log it to this meal.';
 
   @override
-  String get tEssPasteTitle => 'Paste capture';
+  String get tEssPasteTitle => 'Paste a whole meal';
 
   @override
   String get tEssPasteBody =>
-      'Copy a meal reply from any AI chat, then tap Paste. One tap logs the whole meal.';
+      'Copy Gemini\'s answer about a meal, then tap here. Every food arrives at once.';
 
   @override
   String get tEssQuestsTitle => 'Quests and walks';
 
   @override
   String get tEssQuestsBody =>
-      'Small daily goals earn XP. Walk quests suggest a short walk at a time that suits your day.';
+      'Small goals earn XP and coins. A walk ticks itself off when Health sees the steps.';
 
   @override
   String get tEssCloseTitle => 'Close your day';
 
   @override
   String get tEssCloseBody =>
-      'When you\'re done eating, close the day to score it. Try it now.';
+      'When you\'re done eating, close the day and lift the lid. Try it now.';
 
   @override
   String get tEssRevealTitle => 'Your match result';
@@ -266,14 +268,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tCapPromptBody =>
-      'This prompt tells any AI chat how to reply. In the tour, nothing is copied.';
+      'It teaches Gemini how to answer. In the tour, nothing is copied.';
 
   @override
   String get tCapPhotoTitle => 'Send a photo';
 
   @override
   String get tCapPhotoBody =>
-      'Send a photo of your meal to your AI chat. Then copy its reply and come back.';
+      'Send Gemini a photo of your plate. Then copy its answer and come back.';
 
   @override
   String get tCapSampleTitle => 'Try a sample lunch';
@@ -283,32 +285,32 @@ class AppLocalizationsEn extends AppLocalizations {
       'Here is a ready-made reply for a Tunisian lunch: couscous with chicken, bread and olive oil. Tap Paste sample lunch.';
 
   @override
-  String get tCapWarnTitle => 'Warnings worth a look';
+  String get tCapWarnTitle => 'Only what needs you';
 
   @override
   String get tCapWarnBody =>
-      'Forkcast checks the numbers. Here the calories don\'t add up from the protein, carbs and fat.';
+      'Foods that look right stay quiet. This one\'s calories don\'t add up from protein, carbs and fat.';
 
   @override
-  String get tCapConfTitle => 'How sure the AI was';
+  String get tCapConfTitle => 'When Gemini wasn\'t sure';
 
   @override
   String get tCapConfBody =>
-      'A low score means the AI was unsure. Check the portion before you save.';
+      'Check the portion before you save. Forkcast remembers your correction for next time.';
 
   @override
-  String get tCapVerifiedTitle => 'Use verified values?';
+  String get tCapVerifiedTitle => 'Swap in verified values';
 
   @override
   String get tCapVerifiedBody =>
-      'When a verified food matches, you can swap in its measured values with one tap.';
+      'A measured food matches this one. You see what changes before you swap.';
 
   @override
   String get tCapSaveFoodTitle => 'Save as a food';
 
   @override
   String get tCapSaveFoodBody =>
-      'Tap this to keep the item, so you can find it in search later.';
+      'Keep a food you\'ll eat again. Then you\'ll find it in search.';
 
   @override
   String get tCapSaveTitle => 'Save the meal';
@@ -321,28 +323,28 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tCapDoneBody =>
-      'Photo, paste, review, save. Most meals take under a minute.';
+      'Photo, copy, paste, save. Good captures need a single tap.';
 
   @override
   String get tFoodBadgesTitle => 'Where foods come from';
 
   @override
   String get tFoodBadgesBody =>
-      'Verified foods use lab data, AI foods come from captures. Mine are the foods you made yourself.';
+      'Verified foods have measured values, others came from Gemini. My foods are the ones you made.';
 
   @override
-  String get tFoodCookedTitle => 'Recipes by cooked weight';
+  String get tFoodCookedTitle => 'Weigh the finished pot';
 
   @override
   String get tFoodCookedBody =>
-      'Weigh the pot after cooking. Forkcast spreads the nutrients over that weight.';
+      'Water boils off or soaks in, so the cooked weight differs. With it, every portion you weigh is right.';
 
   @override
-  String get tFoodIngredientsTitle => 'Ingredients by weight';
+  String get tFoodIngredientsTitle => 'Drop in the ingredients';
 
   @override
   String get tFoodIngredientsBody =>
-      'Add foods by grams. A recipe can even include another recipe.';
+      'They land in the dish and the totals move. A recipe can even include another recipe.';
 
   @override
   String get tFoodServingsTitle => 'Servings or grams';
@@ -352,60 +354,60 @@ class AppLocalizationsEn extends AppLocalizations {
       'Log a recipe by servings or by the grams on your plate. Both stay accurate.';
 
   @override
-  String get tFoodTemplatesTitle => 'Meal templates';
+  String get tFoodTemplatesTitle => 'Your meals, one tap';
 
   @override
   String get tFoodTemplatesBody =>
-      'Save a meal you eat often. Log it again with one tap.';
+      'Save a meal you eat often. It waits here, and what you usually eat shows up by itself.';
 
   @override
-  String get tMicStripTitle => 'The micro strip';
+  String get tMicStripTitle => 'Lowest jars first';
 
   @override
   String get tMicStripBody =>
-      'It puts the nutrients you are lowest on first. That tells you what to add next.';
+      'Each jar fills toward today\'s target. The emptiest ones stand here.';
 
   @override
   String get tMicUnknownTitle => 'Unknown is not zero';
 
   @override
   String get tMicUnknownBody =>
-      'A faint ring means some foods had no data for that nutrient. Forkcast never counts missing data as zero.';
+      'Many foods don\'t list every nutrient. Those jars say unknown and are never counted as empty.';
 
   @override
-  String get tMicGapTitle => 'Fix a gap';
+  String get tMicGapTitle => 'From gap to plate';
 
   @override
   String get tMicGapBody =>
-      'These foods would close your biggest gap. Tap one to log it.';
+      'Tap any jar to see the foods that fill it. The plus logs one right away.';
 
   @override
-  String get tMicLimitTitle => 'Upper limits';
+  String get tMicLimitTitle => 'Prefer numbers?';
 
   @override
   String get tMicLimitBody =>
-      'Some nutrients have a safe upper limit, the most you should get daily. The full table warns you if you go over.';
+      'This opens every nutrient as a figure. It also warns you above a safe upper limit.';
 
   @override
   String get tMicHeatTitle => 'Two weeks at a glance';
 
   @override
   String get tMicHeatBody =>
-      'The heatmap shows which nutrients you reached each day. Look for patterns, not perfect days.';
+      'One square a day, stronger when the jar was fuller. Look for patterns, not perfect days.';
 
   @override
   String get tMicCodexTitle => 'The Codex';
 
   @override
   String get tMicCodexBody =>
-      'Reach a nutrient often and its card levels up. Bronze, then Silver, then Gold.';
+      'Fill a jar on enough days and it earns a lid. Bronze, then silver, then gold.';
 
   @override
   String get tEngTrendTitle => 'Trend, not daily weight';
 
   @override
   String get tEngTrendBody =>
-      'Dots are your weigh-ins. The line is the trend, which smooths out water and salt swings.';
+      'The dots are your weigh-ins. The line is what your weight is really doing.';
 
   @override
   String get tEngJumpsTitle => 'Daily jumps don\'t matter';
@@ -415,39 +417,39 @@ class AppLocalizationsEn extends AppLocalizations {
       'A kilo up overnight is usually water. Watch the trend over weeks instead.';
 
   @override
-  String get tEngTdeeTitle => 'Your real daily burn';
+  String get tEngTdeeTitle => 'What you really burn';
 
   @override
   String get tEngTdeeBody =>
-      'TDEE is the energy you use in a day. Forkcast learns yours from your intake and trend, and shows how sure it is.';
+      'Forkcast learns this from your meals and your trend. It also says how sure it is.';
 
   @override
-  String get tEngDriftTitle => 'When progress stalls';
+  String get tEngDriftTitle => 'Every change, explained';
 
   @override
   String get tEngDriftBody =>
-      'The engine notices when your trend drifts from the plan. It tells you plainly what it sees.';
+      'When your target moves, you see what changed, why, and which data caused it.';
 
   @override
   String get tEngWalksTitle => 'Walks before cuts';
 
   @override
   String get tEngWalksBody =>
-      'When you stall, Forkcast first suggests extra walks. It lowers calories only if that isn\'t enough.';
+      'When you drift, Forkcast suggests walks first. Calories only move if that isn\'t enough.';
 
   @override
-  String get tEngCheckinTitle => 'Weekly check-in';
+  String get tEngCheckinTitle => 'Your week as a story';
 
   @override
   String get tEngCheckinBody =>
-      'Once a week your targets are reviewed. Everyone responds differently, so changes stay small.';
+      'Five short pages, once a week. They end with a plan for the next one.';
 
   @override
-  String get tGameRankTitle => 'XP, levels and ranks';
+  String get tGameRankTitle => 'Your medal';
 
   @override
   String get tGameRankBody =>
-      'Logging, quests and good days earn XP. Each rank has divisions, so there\'s always a next step.';
+      'Turn it with your finger. Logging, quests and good days earn the XP for the next one.';
 
   @override
   String get tGameStreakTitle => 'Streaks and shields';
@@ -461,7 +463,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tGameBossBody =>
-      'When your trend stalls, a Boss appears. Steady days beat it, not eating less.';
+      'When your trend stalls, he moves in. Steady days beat him, never eating less.';
 
   @override
   String get tGameAchTitle => 'Achievements';

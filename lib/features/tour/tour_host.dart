@@ -229,7 +229,7 @@ class _Preparing extends StatelessWidget {
           child: Padding(
             padding: Insets.all(Space.x8),
             child: Column(mainAxisSize: MainAxisSize.min, children: [
-              EmptyState(art: EmptyArt.spark, title: l.tourPreparing, message: l.tourPreparingBody),
+              EmptyState(art: EmptyArt.fig, title: l.tourPreparing, message: l.tourPreparingBody),
               FcProgressBar(value: progress),
               Gap.v24,
               FcButton.tertiary(label: l.tourSkip, onPressed: onCancel),

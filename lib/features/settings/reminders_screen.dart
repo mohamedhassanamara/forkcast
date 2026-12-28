@@ -14,9 +14,9 @@ class RemindersScreen extends ConsumerWidget {
   static const _descriptions = {
     ReminderType.weighIn: 'Shortly after you usually wake up, if you haven’t weighed in.',
     ReminderType.meal: 'After your usual meal times, only when that meal isn’t logged.',
-    ReminderType.walk: 'At the start of each walk-quest window.',
+    ReminderType.walk: 'When a walk is waiting, until it is done.',
     ReminderType.closeDay: 'In the evening, if the day isn’t closed.',
-    ReminderType.checkIn: 'On your check-in day: the weekly review is ready.',
+    ReminderType.checkIn: 'Once a week, when your review is ready.',
   };
 
   @override
@@ -35,9 +35,8 @@ class RemindersScreen extends ConsumerWidget {
           TourAnchor(
             target: TourTarget.remindersQuiet,
             child: Text(
-              'Forkcast plans reminders around your own routine, never during quiet hours, and at most 6 a day. '
-              'If you ignore a reminder type several times in a row, it drops to every other day.',
-              style: FcType.subhead.tint(c.textSecondary),
+              'Planned around your day, never in quiet hours, six at most. Ignore one a few times and it comes half as often.',
+              style: FcType.body.tint(c.textSecondary),
             ),
           ),
           Gap.v24,
@@ -61,11 +60,11 @@ class RemindersScreen extends ConsumerWidget {
           ]),
           ),
           Gap.v24,
-          FcGroup(header: 'Walk quests', children: [
+          FcGroup(header: 'Walks', children: [
             FcRow(
               icon: FcIcons.steps,
-              title: 'Minimum steps',
-              subtitle: '${p.minWalkSteps} steps within the window',
+              title: 'Steps that count as a walk',
+              subtitle: 'Within the walk’s time',
               chevron: false,
               trailing: DropdownButtonHideUnderline(
                 child: DropdownButton<int>(
@@ -86,7 +85,7 @@ class RemindersScreen extends ConsumerWidget {
           ]),
           Gap.v24,
           FcButton.secondary(
-            label: 'Check notification permission',
+            label: 'Check iOS permission',
             icon: FcIcons.bell,
             onPressed: () async {
               final ok = await ref.read(notificationSchedulerProvider).requestPermission();

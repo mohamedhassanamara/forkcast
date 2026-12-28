@@ -14,7 +14,7 @@ abstract final class Tours {
     name: (l) => l.tourEssentialsName,
     summary: (l) => l.tourEssentialsSummary,
     steps: [
-      TourStep(id: 'ess.welcome', route: TourRoute.today, title: (l) => l.tEssWelcomeTitle, body: (l) => l.tEssWelcomeBody, illustration: EmptyArt.spark),
+      TourStep(id: 'ess.welcome', route: TourRoute.today, title: (l) => l.tEssWelcomeTitle, body: (l) => l.tEssWelcomeBody, illustration: EmptyArt.fig),
       TourStep(id: 'ess.ring', route: TourRoute.today, target: TourTarget.todayRing, title: (l) => l.tEssRingTitle, body: (l) => l.tEssRingBody),
       TourStep(id: 'ess.macros', route: TourRoute.today, target: TourTarget.todayMacros, title: (l) => l.tEssMacrosTitle, body: (l) => l.tEssMacrosBody),
       TourStep(id: 'ess.micros', route: TourRoute.today, target: TourTarget.todayMicros, title: (l) => l.tEssMicrosTitle, body: (l) => l.tEssMicrosBody),
@@ -137,7 +137,7 @@ abstract final class Tours {
         placement: TourPlacement.above,
         advance: const WaitFor(TourEvent.captureSaved),
       ),
-      TourStep(id: 'cap.done', route: TourRoute.today, title: (l) => l.tCapDoneTitle, body: (l) => l.tCapDoneBody, illustration: EmptyArt.spark),
+      TourStep(id: 'cap.done', route: TourRoute.today, title: (l) => l.tCapDoneTitle, body: (l) => l.tCapDoneBody, illustration: EmptyArt.fig),
     ],
   );
 
@@ -165,8 +165,8 @@ abstract final class Tours {
     steps: [
       TourStep(id: 'mic.strip', route: TourRoute.today, target: TourTarget.todayMicros, title: (l) => l.tMicStripTitle, body: (l) => l.tMicStripBody),
       TourStep(id: 'mic.unknown', route: TourRoute.today, target: TourTarget.todayMicroChip, title: (l) => l.tMicUnknownTitle, body: (l) => l.tMicUnknownBody),
-      TourStep(id: 'mic.limit', route: TourRoute.today, target: TourTarget.todayMicros, title: (l) => l.tMicLimitTitle, body: (l) => l.tMicLimitBody),
-      TourStep(id: 'mic.gap', route: TourRoute.today, target: TourTarget.todayGapFix, title: (l) => l.tMicGapTitle, body: (l) => l.tMicGapBody),
+      TourStep(id: 'mic.gap', route: TourRoute.pantry, target: TourTarget.pantryShelf, title: (l) => l.tMicGapTitle, body: (l) => l.tMicGapBody),
+      TourStep(id: 'mic.limit', route: TourRoute.pantry, target: TourTarget.pantryTable, title: (l) => l.tMicLimitTitle, body: (l) => l.tMicLimitBody, placement: TourPlacement.below),
       TourStep(id: 'mic.heat', route: TourRoute.progress, target: TourTarget.progressHeatmap, title: (l) => l.tMicHeatTitle, body: (l) => l.tMicHeatBody),
       TourStep(id: 'mic.codex', route: TourRoute.game, target: TourTarget.gameCodex, title: (l) => l.tMicCodexTitle, body: (l) => l.tMicCodexBody),
     ],

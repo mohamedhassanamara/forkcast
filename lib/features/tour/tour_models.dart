@@ -9,6 +9,7 @@ enum TourId { essentials, capture, foods, micros, engine, game, health }
 /// inside the sandbox.
 enum TourRoute {
   today,
+  pantry,
   log,
   progress,
   game,
@@ -28,7 +29,8 @@ enum TourTarget {
   todayMacros,
   todayMicros,
   todayMicroChip,
-  todayGapFix,
+  pantryShelf,
+  pantryTable,
   todayMatch,
   todayProjection,
   todayAddFood,

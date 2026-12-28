@@ -103,7 +103,7 @@ class _OfferSheet extends StatelessWidget {
         FcButton.tertiary(key: const Key('tour-offer-later'), label: l.tourOfferLater, onPressed: () => Navigator.pop(context, false)),
       ]),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Center(child: ExcludeSemantics(child: SizedBox.square(dimension: Space.x10 * 2, child: CustomPaint(painter: EmptyArtPainter(EmptyArt.spark, c))))),
+        const Center(child: FigView(mood: FigMood.curious, size: Space.x20 * 1.6)),
         Gap.v16,
         Text(l.tourOfferBody, style: FcType.callout.tint(c.textSecondary)),
       ]),

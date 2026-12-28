@@ -176,7 +176,7 @@ abstract class AppLocalizations {
   /// No description provided for @tourBanner.
   ///
   /// In en, this message translates to:
-  /// **'Tour mode — your data is safe'**
+  /// **'Tour mode. Your data is safe.'**
   String get tourBanner;
 
   /// No description provided for @tourPreparing.
@@ -284,7 +284,7 @@ abstract class AppLocalizations {
   /// No description provided for @tourCaptureName.
   ///
   /// In en, this message translates to:
-  /// **'Capture with AI'**
+  /// **'Paste from Gemini'**
   String get tourCaptureName;
 
   /// No description provided for @tourCaptureSummary.
@@ -296,37 +296,37 @@ abstract class AppLocalizations {
   /// No description provided for @tourFoodsName.
   ///
   /// In en, this message translates to:
-  /// **'Foods & recipes'**
+  /// **'Foods and recipes'**
   String get tourFoodsName;
 
   /// No description provided for @tourFoodsSummary.
   ///
   /// In en, this message translates to:
-  /// **'Badges, recipes, servings and templates'**
+  /// **'Where foods come from, cooking and usual meals'**
   String get tourFoodsSummary;
 
   /// No description provided for @tourMicrosName.
   ///
   /// In en, this message translates to:
-  /// **'Micronutrients'**
+  /// **'The pantry'**
   String get tourMicrosName;
 
   /// No description provided for @tourMicrosSummary.
   ///
   /// In en, this message translates to:
-  /// **'Vitamins, minerals and honest gaps'**
+  /// **'Vitamins and minerals as jars'**
   String get tourMicrosSummary;
 
   /// No description provided for @tourEngineName.
   ///
   /// In en, this message translates to:
-  /// **'Weight & the smart engine'**
+  /// **'The smart part'**
   String get tourEngineName;
 
   /// No description provided for @tourEngineSummary.
   ///
   /// In en, this message translates to:
-  /// **'Trend, adaptive TDEE and check-ins'**
+  /// **'Trend, what you burn and why targets move'**
   String get tourEngineSummary;
 
   /// No description provided for @tourGameName.
@@ -338,13 +338,13 @@ abstract class AppLocalizations {
   /// No description provided for @tourGameSummary.
   ///
   /// In en, this message translates to:
-  /// **'XP, ranks, streaks and the Plateau Boss'**
+  /// **'Season, medals, streaks and the Plateau Boss'**
   String get tourGameSummary;
 
   /// No description provided for @tourHealthName.
   ///
   /// In en, this message translates to:
-  /// **'Apple Health & reminders'**
+  /// **'Health and reminders'**
   String get tourHealthName;
 
   /// No description provided for @tourHealthSummary.
@@ -368,13 +368,13 @@ abstract class AppLocalizations {
   /// No description provided for @tEssRingTitle.
   ///
   /// In en, this message translates to:
-  /// **'Your calories today'**
+  /// **'Your plate today'**
   String get tEssRingTitle;
 
   /// No description provided for @tEssRingBody.
   ///
   /// In en, this message translates to:
-  /// **'The ring fills as you log. The big number is what you have left today.'**
+  /// **'Everything you log lands on the plate. The big number is what you have left today.'**
   String get tEssRingBody;
 
   /// No description provided for @tEssMacrosTitle.
@@ -386,19 +386,19 @@ abstract class AppLocalizations {
   /// No description provided for @tEssMacrosBody.
   ///
   /// In en, this message translates to:
-  /// **'Each bar shows today\'s grams against your target. Protein helps you keep muscle.'**
+  /// **'The bars fill as you eat, the numbers show what is left. Protein helps you keep muscle.'**
   String get tEssMacrosBody;
 
   /// No description provided for @tEssMicrosTitle.
   ///
   /// In en, this message translates to:
-  /// **'Vitamins and minerals'**
+  /// **'Your emptiest jars'**
   String get tEssMicrosTitle;
 
   /// No description provided for @tEssMicrosBody.
   ///
   /// In en, this message translates to:
-  /// **'The small rings show the nutrients you are lowest on today. Tap the strip for the full table.'**
+  /// **'Each jar is a vitamin or mineral. Tap one to see what fills it, or open the whole pantry.'**
   String get tEssMicrosBody;
 
   /// No description provided for @tEssMatchTitle.
@@ -410,19 +410,19 @@ abstract class AppLocalizations {
   /// No description provided for @tEssMatchBody.
   ///
   /// In en, this message translates to:
-  /// **'A good day ends as a Win, Draw or Loss. The live badge shows where today is heading.'**
+  /// **'A closed day ends as a Win, Draw or Loss. This line tells you where today is heading.'**
   String get tEssMatchBody;
 
   /// No description provided for @tEssProjectionTitle.
   ///
   /// In en, this message translates to:
-  /// **'The live projection'**
+  /// **'It changes as you eat'**
   String get tEssProjectionTitle;
 
   /// No description provided for @tEssProjectionBody.
   ///
   /// In en, this message translates to:
-  /// **'This line guesses today\'s result if you carry on as you are. It updates every time you log.'**
+  /// **'It names the one thing that helps most right now. Log something and it updates.'**
   String get tEssProjectionBody;
 
   /// No description provided for @tEssAddTitle.
@@ -434,7 +434,7 @@ abstract class AppLocalizations {
   /// No description provided for @tEssAddBody.
   ///
   /// In en, this message translates to:
-  /// **'Tap Add food to open the food search.'**
+  /// **'Tap the big plus to find a food.'**
   String get tEssAddBody;
 
   /// No description provided for @tEssSearchTitle.
@@ -446,7 +446,7 @@ abstract class AppLocalizations {
   /// No description provided for @tEssSearchBody.
   ///
   /// In en, this message translates to:
-  /// **'Tap the search field and type greek yogurt.'**
+  /// **'Tap the search field and type greek yogurt. Typos are fine.'**
   String get tEssSearchBody;
 
   /// No description provided for @tEssPickTitle.
@@ -458,7 +458,7 @@ abstract class AppLocalizations {
   /// No description provided for @tEssPickBody.
   ///
   /// In en, this message translates to:
-  /// **'Tap the Greek yogurt result. Its badge shows it comes from verified data.'**
+  /// **'Tap the Greek yogurt. The check mark means the values are verified.'**
   String get tEssPickBody;
 
   /// No description provided for @tEssGramsTitle.
@@ -470,7 +470,7 @@ abstract class AppLocalizations {
   /// No description provided for @tEssGramsBody.
   ///
   /// In en, this message translates to:
-  /// **'Type 150, or use the minus and plus buttons. Then tap Next.'**
+  /// **'Push the dial, or tap the number and type 150. Then tap Next.'**
   String get tEssGramsBody;
 
   /// No description provided for @tEssAddItTitle.
@@ -488,13 +488,13 @@ abstract class AppLocalizations {
   /// No description provided for @tEssPasteTitle.
   ///
   /// In en, this message translates to:
-  /// **'Paste capture'**
+  /// **'Paste a whole meal'**
   String get tEssPasteTitle;
 
   /// No description provided for @tEssPasteBody.
   ///
   /// In en, this message translates to:
-  /// **'Copy a meal reply from any AI chat, then tap Paste. One tap logs the whole meal.'**
+  /// **'Copy Gemini\'s answer about a meal, then tap here. Every food arrives at once.'**
   String get tEssPasteBody;
 
   /// No description provided for @tEssQuestsTitle.
@@ -506,7 +506,7 @@ abstract class AppLocalizations {
   /// No description provided for @tEssQuestsBody.
   ///
   /// In en, this message translates to:
-  /// **'Small daily goals earn XP. Walk quests suggest a short walk at a time that suits your day.'**
+  /// **'Small goals earn XP and coins. A walk ticks itself off when Health sees the steps.'**
   String get tEssQuestsBody;
 
   /// No description provided for @tEssCloseTitle.
@@ -518,7 +518,7 @@ abstract class AppLocalizations {
   /// No description provided for @tEssCloseBody.
   ///
   /// In en, this message translates to:
-  /// **'When you\'re done eating, close the day to score it. Try it now.'**
+  /// **'When you\'re done eating, close the day and lift the lid. Try it now.'**
   String get tEssCloseBody;
 
   /// No description provided for @tEssRevealTitle.
@@ -554,7 +554,7 @@ abstract class AppLocalizations {
   /// No description provided for @tCapPromptBody.
   ///
   /// In en, this message translates to:
-  /// **'This prompt tells any AI chat how to reply. In the tour, nothing is copied.'**
+  /// **'It teaches Gemini how to answer. In the tour, nothing is copied.'**
   String get tCapPromptBody;
 
   /// No description provided for @tCapPhotoTitle.
@@ -566,7 +566,7 @@ abstract class AppLocalizations {
   /// No description provided for @tCapPhotoBody.
   ///
   /// In en, this message translates to:
-  /// **'Send a photo of your meal to your AI chat. Then copy its reply and come back.'**
+  /// **'Send Gemini a photo of your plate. Then copy its answer and come back.'**
   String get tCapPhotoBody;
 
   /// No description provided for @tCapSampleTitle.
@@ -584,37 +584,37 @@ abstract class AppLocalizations {
   /// No description provided for @tCapWarnTitle.
   ///
   /// In en, this message translates to:
-  /// **'Warnings worth a look'**
+  /// **'Only what needs you'**
   String get tCapWarnTitle;
 
   /// No description provided for @tCapWarnBody.
   ///
   /// In en, this message translates to:
-  /// **'Forkcast checks the numbers. Here the calories don\'t add up from the protein, carbs and fat.'**
+  /// **'Foods that look right stay quiet. This one\'s calories don\'t add up from protein, carbs and fat.'**
   String get tCapWarnBody;
 
   /// No description provided for @tCapConfTitle.
   ///
   /// In en, this message translates to:
-  /// **'How sure the AI was'**
+  /// **'When Gemini wasn\'t sure'**
   String get tCapConfTitle;
 
   /// No description provided for @tCapConfBody.
   ///
   /// In en, this message translates to:
-  /// **'A low score means the AI was unsure. Check the portion before you save.'**
+  /// **'Check the portion before you save. Forkcast remembers your correction for next time.'**
   String get tCapConfBody;
 
   /// No description provided for @tCapVerifiedTitle.
   ///
   /// In en, this message translates to:
-  /// **'Use verified values?'**
+  /// **'Swap in verified values'**
   String get tCapVerifiedTitle;
 
   /// No description provided for @tCapVerifiedBody.
   ///
   /// In en, this message translates to:
-  /// **'When a verified food matches, you can swap in its measured values with one tap.'**
+  /// **'A measured food matches this one. You see what changes before you swap.'**
   String get tCapVerifiedBody;
 
   /// No description provided for @tCapSaveFoodTitle.
@@ -626,7 +626,7 @@ abstract class AppLocalizations {
   /// No description provided for @tCapSaveFoodBody.
   ///
   /// In en, this message translates to:
-  /// **'Tap this to keep the item, so you can find it in search later.'**
+  /// **'Keep a food you\'ll eat again. Then you\'ll find it in search.'**
   String get tCapSaveFoodBody;
 
   /// No description provided for @tCapSaveTitle.
@@ -650,7 +650,7 @@ abstract class AppLocalizations {
   /// No description provided for @tCapDoneBody.
   ///
   /// In en, this message translates to:
-  /// **'Photo, paste, review, save. Most meals take under a minute.'**
+  /// **'Photo, copy, paste, save. Good captures need a single tap.'**
   String get tCapDoneBody;
 
   /// No description provided for @tFoodBadgesTitle.
@@ -662,31 +662,31 @@ abstract class AppLocalizations {
   /// No description provided for @tFoodBadgesBody.
   ///
   /// In en, this message translates to:
-  /// **'Verified foods use lab data, AI foods come from captures. Mine are the foods you made yourself.'**
+  /// **'Verified foods have measured values, others came from Gemini. My foods are the ones you made.'**
   String get tFoodBadgesBody;
 
   /// No description provided for @tFoodCookedTitle.
   ///
   /// In en, this message translates to:
-  /// **'Recipes by cooked weight'**
+  /// **'Weigh the finished pot'**
   String get tFoodCookedTitle;
 
   /// No description provided for @tFoodCookedBody.
   ///
   /// In en, this message translates to:
-  /// **'Weigh the pot after cooking. Forkcast spreads the nutrients over that weight.'**
+  /// **'Water boils off or soaks in, so the cooked weight differs. With it, every portion you weigh is right.'**
   String get tFoodCookedBody;
 
   /// No description provided for @tFoodIngredientsTitle.
   ///
   /// In en, this message translates to:
-  /// **'Ingredients by weight'**
+  /// **'Drop in the ingredients'**
   String get tFoodIngredientsTitle;
 
   /// No description provided for @tFoodIngredientsBody.
   ///
   /// In en, this message translates to:
-  /// **'Add foods by grams. A recipe can even include another recipe.'**
+  /// **'They land in the dish and the totals move. A recipe can even include another recipe.'**
   String get tFoodIngredientsBody;
 
   /// No description provided for @tFoodServingsTitle.
@@ -704,25 +704,25 @@ abstract class AppLocalizations {
   /// No description provided for @tFoodTemplatesTitle.
   ///
   /// In en, this message translates to:
-  /// **'Meal templates'**
+  /// **'Your meals, one tap'**
   String get tFoodTemplatesTitle;
 
   /// No description provided for @tFoodTemplatesBody.
   ///
   /// In en, this message translates to:
-  /// **'Save a meal you eat often. Log it again with one tap.'**
+  /// **'Save a meal you eat often. It waits here, and what you usually eat shows up by itself.'**
   String get tFoodTemplatesBody;
 
   /// No description provided for @tMicStripTitle.
   ///
   /// In en, this message translates to:
-  /// **'The micro strip'**
+  /// **'Lowest jars first'**
   String get tMicStripTitle;
 
   /// No description provided for @tMicStripBody.
   ///
   /// In en, this message translates to:
-  /// **'It puts the nutrients you are lowest on first. That tells you what to add next.'**
+  /// **'Each jar fills toward today\'s target. The emptiest ones stand here.'**
   String get tMicStripBody;
 
   /// No description provided for @tMicUnknownTitle.
@@ -734,31 +734,31 @@ abstract class AppLocalizations {
   /// No description provided for @tMicUnknownBody.
   ///
   /// In en, this message translates to:
-  /// **'A faint ring means some foods had no data for that nutrient. Forkcast never counts missing data as zero.'**
+  /// **'Many foods don\'t list every nutrient. Those jars say unknown and are never counted as empty.'**
   String get tMicUnknownBody;
 
   /// No description provided for @tMicGapTitle.
   ///
   /// In en, this message translates to:
-  /// **'Fix a gap'**
+  /// **'From gap to plate'**
   String get tMicGapTitle;
 
   /// No description provided for @tMicGapBody.
   ///
   /// In en, this message translates to:
-  /// **'These foods would close your biggest gap. Tap one to log it.'**
+  /// **'Tap any jar to see the foods that fill it. The plus logs one right away.'**
   String get tMicGapBody;
 
   /// No description provided for @tMicLimitTitle.
   ///
   /// In en, this message translates to:
-  /// **'Upper limits'**
+  /// **'Prefer numbers?'**
   String get tMicLimitTitle;
 
   /// No description provided for @tMicLimitBody.
   ///
   /// In en, this message translates to:
-  /// **'Some nutrients have a safe upper limit, the most you should get daily. The full table warns you if you go over.'**
+  /// **'This opens every nutrient as a figure. It also warns you above a safe upper limit.'**
   String get tMicLimitBody;
 
   /// No description provided for @tMicHeatTitle.
@@ -770,7 +770,7 @@ abstract class AppLocalizations {
   /// No description provided for @tMicHeatBody.
   ///
   /// In en, this message translates to:
-  /// **'The heatmap shows which nutrients you reached each day. Look for patterns, not perfect days.'**
+  /// **'One square a day, stronger when the jar was fuller. Look for patterns, not perfect days.'**
   String get tMicHeatBody;
 
   /// No description provided for @tMicCodexTitle.
@@ -782,7 +782,7 @@ abstract class AppLocalizations {
   /// No description provided for @tMicCodexBody.
   ///
   /// In en, this message translates to:
-  /// **'Reach a nutrient often and its card levels up. Bronze, then Silver, then Gold.'**
+  /// **'Fill a jar on enough days and it earns a lid. Bronze, then silver, then gold.'**
   String get tMicCodexBody;
 
   /// No description provided for @tEngTrendTitle.
@@ -794,7 +794,7 @@ abstract class AppLocalizations {
   /// No description provided for @tEngTrendBody.
   ///
   /// In en, this message translates to:
-  /// **'Dots are your weigh-ins. The line is the trend, which smooths out water and salt swings.'**
+  /// **'The dots are your weigh-ins. The line is what your weight is really doing.'**
   String get tEngTrendBody;
 
   /// No description provided for @tEngJumpsTitle.
@@ -812,25 +812,25 @@ abstract class AppLocalizations {
   /// No description provided for @tEngTdeeTitle.
   ///
   /// In en, this message translates to:
-  /// **'Your real daily burn'**
+  /// **'What you really burn'**
   String get tEngTdeeTitle;
 
   /// No description provided for @tEngTdeeBody.
   ///
   /// In en, this message translates to:
-  /// **'TDEE is the energy you use in a day. Forkcast learns yours from your intake and trend, and shows how sure it is.'**
+  /// **'Forkcast learns this from your meals and your trend. It also says how sure it is.'**
   String get tEngTdeeBody;
 
   /// No description provided for @tEngDriftTitle.
   ///
   /// In en, this message translates to:
-  /// **'When progress stalls'**
+  /// **'Every change, explained'**
   String get tEngDriftTitle;
 
   /// No description provided for @tEngDriftBody.
   ///
   /// In en, this message translates to:
-  /// **'The engine notices when your trend drifts from the plan. It tells you plainly what it sees.'**
+  /// **'When your target moves, you see what changed, why, and which data caused it.'**
   String get tEngDriftBody;
 
   /// No description provided for @tEngWalksTitle.
@@ -842,31 +842,31 @@ abstract class AppLocalizations {
   /// No description provided for @tEngWalksBody.
   ///
   /// In en, this message translates to:
-  /// **'When you stall, Forkcast first suggests extra walks. It lowers calories only if that isn\'t enough.'**
+  /// **'When you drift, Forkcast suggests walks first. Calories only move if that isn\'t enough.'**
   String get tEngWalksBody;
 
   /// No description provided for @tEngCheckinTitle.
   ///
   /// In en, this message translates to:
-  /// **'Weekly check-in'**
+  /// **'Your week as a story'**
   String get tEngCheckinTitle;
 
   /// No description provided for @tEngCheckinBody.
   ///
   /// In en, this message translates to:
-  /// **'Once a week your targets are reviewed. Everyone responds differently, so changes stay small.'**
+  /// **'Five short pages, once a week. They end with a plan for the next one.'**
   String get tEngCheckinBody;
 
   /// No description provided for @tGameRankTitle.
   ///
   /// In en, this message translates to:
-  /// **'XP, levels and ranks'**
+  /// **'Your medal'**
   String get tGameRankTitle;
 
   /// No description provided for @tGameRankBody.
   ///
   /// In en, this message translates to:
-  /// **'Logging, quests and good days earn XP. Each rank has divisions, so there\'s always a next step.'**
+  /// **'Turn it with your finger. Logging, quests and good days earn the XP for the next one.'**
   String get tGameRankBody;
 
   /// No description provided for @tGameStreakTitle.
@@ -890,7 +890,7 @@ abstract class AppLocalizations {
   /// No description provided for @tGameBossBody.
   ///
   /// In en, this message translates to:
-  /// **'When your trend stalls, a Boss appears. Steady days beat it, not eating less.'**
+  /// **'When your trend stalls, he moves in. Steady days beat him, never eating less.'**
   String get tGameBossBody;
 
   /// No description provided for @tGameAchTitle.

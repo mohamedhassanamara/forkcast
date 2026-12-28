@@ -167,6 +167,8 @@ class _TourOverlayState extends ConsumerState<TourOverlay> with TickerProviderSt
     switch (step.route) {
       case TourRoute.today:
         tab(AppTab.today);
+      case TourRoute.pantry:
+        tab(AppTab.pantry);
       case TourRoute.log:
         await push(AppTab.today, LogScreen(target: LogTarget(dayOf(ref.read(clockProvider)()), MealSlot.fromTime(ref.read(clockProvider)())), focus: false));
       case TourRoute.progress:

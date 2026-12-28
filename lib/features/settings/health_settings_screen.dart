@@ -64,7 +64,7 @@ class _HealthSettingsScreenState extends ConsumerState<HealthSettingsScreen> {
                   icon: FcIcons.health,
                   iconColor: c.loss,
                   title: 'Connect Apple Health',
-                  subtitle: 'Read weight, steps, sleep, heart rate and workouts; write meals and weigh-ins',
+                  subtitle: 'You choose each item in the iOS sheet',
                   chevron: false,
                   trailing: Switch(value: on, onChanged: _enable),
                 ),
@@ -72,8 +72,8 @@ class _HealthSettingsScreenState extends ConsumerState<HealthSettingsScreen> {
               for (final row in [
                 FcRow(
                   icon: FcIcons.meal,
-                  title: 'Write nutrition to Health',
-                  subtitle: 'Energy, macros and known micronutrients per logged item',
+                  title: 'Save meals to Health',
+                  subtitle: 'Energy and every nutrient that is known',
                   chevron: false,
                   trailing: Switch(
                     value: p.healthWriteNutrition,
@@ -83,7 +83,7 @@ class _HealthSettingsScreenState extends ConsumerState<HealthSettingsScreen> {
                 FcRow(
                   icon: FcIcons.download,
                   title: 'Import meals from other apps',
-                  subtitle: 'Shown read-only; off by default to avoid double counting',
+                  subtitle: 'Leave off if you log everything here, so nothing counts twice',
                   chevron: false,
                   trailing: Switch(
                     value: p.healthImportDietary,
@@ -92,8 +92,8 @@ class _HealthSettingsScreenState extends ConsumerState<HealthSettingsScreen> {
                 ),
                 FcRow(
                   icon: FcIcons.flame,
-                  title: 'Activity-adjusted daily target',
-                  subtitle: 'Small ±250 kcal nudge from active energy vs your usual; the adaptive TDEE already covers most of this',
+                  title: 'Move the target on active days',
+                  subtitle: 'By up to 250 kcal, when you move much more or less than usual',
                   chevron: false,
                   trailing: Switch(
                     value: p.activityAdjustedTarget,
@@ -113,7 +113,7 @@ class _HealthSettingsScreenState extends ConsumerState<HealthSettingsScreen> {
                 ),
                 Gap.h8,
                 Expanded(
-                  child: FcButton.secondary(label: 'Resync 30 days', icon: FcIcons.calendar, onPressed: _busy ? null : () => _sync(days: 30)),
+                  child: FcButton.secondary(label: 'Last 30 days', icon: FcIcons.calendar, onPressed: _busy ? null : () => _sync(days: 30)),
                 ),
               ],
             ),
@@ -125,7 +125,7 @@ class _HealthSettingsScreenState extends ConsumerState<HealthSettingsScreen> {
                 final pending = (snap.data?[1] as int?) ?? 0;
                 return FcGroup(
                   header: 'Permissions',
-                  footer: 'iOS does not reveal whether read access was granted ("Unknown"). If data is missing, open the Health app → Sharing → Apps → Forkcast.',
+                  footer: 'iOS never tells apps whether reading is allowed. If something is missing, open Health, then Sharing, Apps, Forkcast.',
                   children: [
                     FcRow(
                       icon: pending == 0 ? FcIcons.check : FcIcons.refresh,
@@ -166,9 +166,9 @@ class _HealthSettingsScreenState extends ConsumerState<HealthSettingsScreen> {
             ),
           ] else
             const EmptyState(
-              art: EmptyArt.spark,
-              title: 'Better estimates with Health',
-              message: 'Steps and workouts plan your walk quests and explain TDEE changes; sleep and resting heart rate shape advice. Everything stays on your device.',
+              art: EmptyArt.fig,
+              title: 'Let your iPhone help',
+              message: 'Walks tick themselves off, weigh-ins appear on their own, and odd weeks get an explanation. Everything stays on this iPhone.',
             ),
         ],
       ),
