@@ -51,6 +51,7 @@ Future<void> loadShotFonts() async {
   for (final fam in ['CupertinoSystemText', 'CupertinoSystemDisplay', '.SF UI Text', '.SF UI Display', '.SF Pro Text', '.SF Pro Display', 'Roboto', '.AppleSystemUIFont', 'SF Pro', 'FlutterTest', 'Ahem']) {
     await load(fam, [sf]);
   }
+  await load('.AppleSystemUIFontRounded', ['/System/Library/Fonts/SFNSRounded.ttf']);
   await load('Menlo', ['/System/Library/Fonts/SFNSMono.ttf']);
   final flutterRoot = Platform.environment['FLUTTER_ROOT'] ?? '${Platform.environment['HOME']}/develop/flutter';
   await load('MaterialIcons', ['$flutterRoot/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf']);

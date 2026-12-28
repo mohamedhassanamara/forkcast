@@ -1,10 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
-/// "Ember" palette. Every colour in the app comes from here.
+/// "The Table" palette: aubergine night or cream paper, with food colours.
+/// Every colour in the app comes from here.
 ///
-/// Dark is the primary appearance; light is a full peer. Some light-mode
-/// tokens are darker than the brief's starting values so text meets WCAG AA
-/// (see docs/DECISIONS.md, "Ember token changes").
+/// Dark is the primary appearance; light is a full peer. Every text colour
+/// meets WCAG AA (test/design/contrast_test.dart).
 @immutable
 class ForkcastColors extends ThemeExtension<ForkcastColors> {
   const ForkcastColors({
@@ -77,53 +77,87 @@ class ForkcastColors extends ThemeExtension<ForkcastColors> {
 
   static const dark = ForkcastColors(
     brightness: Brightness.dark,
-    bg: Color(0xFF0E0D0C),
-    surface1: Color(0xFF171514),
-    surface2: Color(0xFF211E1C),
-    border: Color(0xFF2C2825),
-    textPrimary: Color(0xFFF5F2EE),
-    textSecondary: Color(0xFFA39C94),
-    textTertiary: Color(0xFF867D75),
-    accent: Color(0xFFFF7A45),
-    onAccent: Color(0xFF1A0F0A),
-    protein: Color(0xFF5B9DFF),
-    carbs: Color(0xFFF5C04A),
-    fat: Color(0xFFC88BFF),
-    fiber: Color(0xFF4FC98A),
-    win: Color(0xFF3DD68C),
-    draw: Color(0xFFB8AFA6),
-    loss: Color(0xFFFF6B6B),
-    warning: Color(0xFFFFB547),
-    verified: Color(0xFF4FC98A),
-    ai: Color(0xFF9AA7FF),
-    scrim: Color(0xE60E0D0C),
+    bg: Color(0xFF1C1416),
+    surface1: Color(0xFF2A1F21),
+    surface2: Color(0xFF392B2D),
+    border: Color(0xFF4A383A),
+    textPrimary: Color(0xFFFFF4E6),
+    textSecondary: Color(0xFFD3C0B4),
+    textTertiary: Color(0xFFAE9A8E),
+    accent: Color(0xFFFF7D52),
+    onAccent: Color(0xFF2A0E06),
+    protein: Color(0xFF9DB2FF),
+    carbs: Color(0xFFFFCB52),
+    fat: Color(0xFFD0A6FF),
+    fiber: Color(0xFF93D173),
+    win: Color(0xFF93D173),
+    draw: Color(0xFFCDBBAC),
+    loss: Color(0xFFFF8FAE),
+    warning: Color(0xFFFFB84D),
+    verified: Color(0xFF93D173),
+    ai: Color(0xFFB3BAFF),
+    scrim: Color(0xE61C1416),
     shadow: Color(0x00000000),
   );
 
   static const light = ForkcastColors(
     brightness: Brightness.light,
-    bg: Color(0xFFFAF8F5),
-    surface1: Color(0xFFFFFFFF),
-    surface2: Color(0xFFF2EFEA),
-    border: Color(0xFFE6E1DA),
-    textPrimary: Color(0xFF1A1716),
-    textSecondary: Color(0xFF6B635B),
-    textTertiary: Color(0xFF7A7169),
-    accent: Color(0xFFC84815),
+    bg: Color(0xFFFFF7EC),
+    surface1: Color(0xFFFFFEFB),
+    surface2: Color(0xFFF7EAD9),
+    border: Color(0xFFE9D9C4),
+    textPrimary: Color(0xFF2A1B17),
+    textSecondary: Color(0xFF67534A),
+    textTertiary: Color(0xFF7B6559),
+    accent: Color(0xFFC23F17),
     onAccent: Color(0xFFFFFFFF),
-    protein: Color(0xFF2C6DE0),
-    carbs: Color(0xFF956B0D),
-    fat: Color(0xFF8E4FD6),
-    fiber: Color(0xFF1F824F),
-    win: Color(0xFF198250),
-    draw: Color(0xFF79716A),
-    loss: Color(0xFFD33838),
-    warning: Color(0xFF9E6700),
-    verified: Color(0xFF1F824F),
-    ai: Color(0xFF5563D6),
-    scrim: Color(0xF2FAF8F5),
-    shadow: Color(0x141A1716),
+    protein: Color(0xFF3F5BD0),
+    carbs: Color(0xFF875E00),
+    fat: Color(0xFF8647C4),
+    fiber: Color(0xFF3B7522),
+    win: Color(0xFF3B7522),
+    draw: Color(0xFF766458),
+    loss: Color(0xFFBE2A56),
+    warning: Color(0xFF925A00),
+    verified: Color(0xFF3B7522),
+    ai: Color(0xFF5460CC),
+    scrim: Color(0xF2FFF7EC),
+    shadow: Color(0x00000000),
   );
+
+  /// The ceramic of the plate and its inner well. Always light, so food looks
+  /// like food in both appearances.
+  Color get plate => isDark ? const Color(0xFFFFF1DE) : const Color(0xFFFFFFFF);
+  Color get plateWell => isDark ? const Color(0xFFF3E0C8) : const Color(0xFFFBEFE0);
+
+  /// Ink on the plate and other always-light art.
+  static const plateInk = Color(0xFF3A2620);
+
+  /// This palette with another accent and page tint (app themes from the shop).
+  ForkcastColors themed({required Color accent, required Color onAccent, required Color bg, required Color surface1, required Color surface2, required Color border}) => ForkcastColors(
+        brightness: brightness,
+        bg: bg,
+        surface1: surface1,
+        surface2: surface2,
+        border: border,
+        textPrimary: textPrimary,
+        textSecondary: textSecondary,
+        textTertiary: textTertiary,
+        accent: accent,
+        onAccent: onAccent,
+        protein: protein,
+        carbs: carbs,
+        fat: fat,
+        fiber: fiber,
+        win: win,
+        draw: draw,
+        loss: loss,
+        warning: warning,
+        verified: verified,
+        ai: ai,
+        scrim: bg.withValues(alpha: scrim.a),
+        shadow: shadow,
+      );
 
   /// Minerals: one cool family (teal → blue), generated from [protein].
   Color mineral(int i, int n) => HSLColor.fromColor(protein).withHue((185 + 40 * (n <= 1 ? 0 : i / (n - 1))) % 360).toColor();
@@ -175,4 +209,39 @@ abstract final class RankGradients {
 
 extension ForkcastColorsX on BuildContext {
   ForkcastColors get fc => Theme.of(this).extension<ForkcastColors>() ?? ForkcastColors.dark;
+}
+
+/// App themes. The first is free; the rest come from the shop. A theme changes
+/// the page tint and the accent, never the meaning of food colours.
+enum AppSkin {
+  ember('Ember'),
+  orchard('Orchard'),
+  figs('Fig night'),
+  seaside('Seaside'),
+  citrus('Citrus');
+
+  const AppSkin(this.label);
+  final String label;
+
+  static AppSkin parse(String? s) => values.asNameMap()[s] ?? ember;
+
+  ForkcastColors colors(Brightness b) {
+    final d = b == Brightness.dark;
+    final base = d ? ForkcastColors.dark : ForkcastColors.light;
+    return switch (this) {
+      ember => base,
+      orchard => d
+          ? base.themed(accent: const Color(0xFFB5D65A), onAccent: const Color(0xFF17200A), bg: const Color(0xFF151A12), surface1: const Color(0xFF20271B), surface2: const Color(0xFF2D3626), border: const Color(0xFF3D4933))
+          : base.themed(accent: const Color(0xFF4C6B12), onAccent: const Color(0xFFFFFFFF), bg: const Color(0xFFF8F9EC), surface1: const Color(0xFFFEFFFA), surface2: const Color(0xFFEDF0D9), border: const Color(0xFFDBE0C2)),
+      figs => d
+          ? base.themed(accent: const Color(0xFFE79BE0), onAccent: const Color(0xFF2B0B2A), bg: const Color(0xFF19131F), surface1: const Color(0xFF261D2F), surface2: const Color(0xFF342940), border: const Color(0xFF463852))
+          : base.themed(accent: const Color(0xFF8C3789), onAccent: const Color(0xFFFFFFFF), bg: const Color(0xFFFBF5FA), surface1: const Color(0xFFFFFDFF), surface2: const Color(0xFFF2E6F1), border: const Color(0xFFE3D2E2)),
+      seaside => d
+          ? base.themed(accent: const Color(0xFF7CC4F2), onAccent: const Color(0xFF04202F), bg: const Color(0xFF111821), surface1: const Color(0xFF1B2530), surface2: const Color(0xFF273341), border: const Color(0xFF364553))
+          : base.themed(accent: const Color(0xFF1B6494), onAccent: const Color(0xFFFFFFFF), bg: const Color(0xFFF4F8FA), surface1: const Color(0xFFFDFEFF), surface2: const Color(0xFFE4EDF2), border: const Color(0xFFCFDDE5)),
+      citrus => d
+          ? base.themed(accent: const Color(0xFFFFC93C), onAccent: const Color(0xFF291C00), bg: const Color(0xFF1B170E), surface1: const Color(0xFF282216), surface2: const Color(0xFF373020), border: const Color(0xFF494030))
+          : base.themed(accent: const Color(0xFF845800), onAccent: const Color(0xFFFFFFFF), bg: const Color(0xFFFFFBEA), surface1: const Color(0xFFFFFFFA), surface2: const Color(0xFFF7F0D2), border: const Color(0xFFE8DDB6)),
+    };
+  }
 }

@@ -131,7 +131,7 @@ class FcButton extends StatelessWidget {
       height: kind == FcButtonKind.tertiary && height < Space.touch ? Space.touch : height,
       constraints: const BoxConstraints(minWidth: Space.touch),
       padding: Insets.h(kind == FcButtonKind.tertiary ? Space.x2 : Space.x5),
-      decoration: BoxDecoration(color: bgEff, borderRadius: size == FcButtonSize.large ? Radii.cardR : Radii.pillR),
+      decoration: BoxDecoration(color: bgEff, borderRadius: Radii.pillR),
       alignment: Alignment.center,
       child: content,
     );
