@@ -10,7 +10,7 @@ import 'package:material_ui/material_ui.dart';
 class PlateItem {
   const PlateItem({required this.id, required this.art, required this.weight});
   final Object id;
-  final FoodArt art;
+  final FoodLook art;
   final double weight;
 
   @override

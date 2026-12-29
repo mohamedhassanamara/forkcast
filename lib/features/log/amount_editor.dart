@@ -21,7 +21,7 @@ class AmountEditor extends StatefulWidget {
   final Map<String, double?> nutrients;
   final List<PortionOption> portions;
   final Dashboard? dash;
-  final FoodArt? art;
+  final FoodLook? art;
   final double artSize;
   final Widget? trailing;
 

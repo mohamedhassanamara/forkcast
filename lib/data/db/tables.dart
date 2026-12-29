@@ -66,7 +66,7 @@ class Foods extends Table {
   DateTimeColumn get createdAt => dateTime()();
   BoolColumn get archived => boolean().withDefault(const Constant(false))();
 
-  /// Icon the user picked (a `FoodArt` name); null follows the food's name (v5).
+  /// Icon the user picked (a `FoodLook` key, `juice:red`); null follows the food's name (v5).
   TextColumn get icon => text().nullable()();
 }
 

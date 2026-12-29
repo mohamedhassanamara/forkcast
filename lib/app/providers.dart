@@ -84,9 +84,8 @@ final dataVersionProvider = NotifierProvider<DataVersion, int>(DataVersion.new);
 /// Food icons picked by hand. Kept while it reloads, so icons never flash back.
 final foodIconsProvider = FutureProvider<FoodIcons>((ref) async {
   ref.watch(dataVersionProvider);
-  final byName = FoodArt.values.asNameMap();
   return FoodIcons({
-    for (final MapEntry(key: id, value: icon) in (await ref.watch(foodRepoProvider).pickedIcons()).entries) id: ?byName[icon],
+    for (final MapEntry(key: id, value: icon) in (await ref.watch(foodRepoProvider).pickedIcons()).entries) id: ?FoodLook.parse(icon),
   });
 });
 

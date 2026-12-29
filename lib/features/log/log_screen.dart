@@ -543,7 +543,7 @@ class _MealRow extends ConsumerWidget {
     return ConstrainedBox(
       constraints: const BoxConstraints(minHeight: Space.x12 + Space.x3),
       child: Row(children: [
-        FoodGlyph(meal.items.isEmpty ? FoodArt.of(meal.template.name) : ref.foodIcons.of(meal.items.first.name, foodId: meal.items.first.foodId), size: Space.x12),
+        FoodGlyph(meal.items.isEmpty ? FoodLook.of(meal.template.name) : ref.foodIcons.of(meal.items.first.name, foodId: meal.items.first.foodId), size: Space.x12),
         Gap.h12,
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

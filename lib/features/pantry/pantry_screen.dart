@@ -350,7 +350,7 @@ class _JarSheetState extends ConsumerState<_JarSheet> {
             Padding(
               padding: Insets.v(Space.x1),
               child: Row(children: [
-                FoodGlyph(FoodArt.of(s.name)),
+                FoodGlyph(FoodLook.of(s.name)),
                 Gap.h12,
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

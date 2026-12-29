@@ -31,7 +31,7 @@ class _CustomFoodScreenState extends ConsumerState<CustomFoodScreen> {
   bool _showMicros = false;
 
   /// Picked by hand; null follows the name.
-  FoodArt? _icon;
+  FoodLook? _icon;
 
   static const _main = [NutrientKeys.energy, NutrientKeys.protein, NutrientKeys.carbs, NutrientKeys.fat, NutrientKeys.fiber, NutrientKeys.sugars, NutrientKeys.satFat, NutrientKeys.sodium];
 
@@ -47,7 +47,7 @@ class _CustomFoodScreenState extends ConsumerState<CustomFoodScreen> {
     setState(() {
       _name.text = d.food.name;
       _brand.text = d.food.brand ?? '';
-      _icon = FoodArt.values.asNameMap()[d.food.icon];
+      _icon = FoodLook.parse(d.food.icon);
       if (d.food.defaultServingG != null) _serving.text = d.food.defaultServingG!.round().toString();
       for (final e in d.per100.entries) {
         if (e.value != null) _values[e.key]?.text = _fmt(e.value!);
@@ -84,9 +84,9 @@ class _CustomFoodScreenState extends ConsumerState<CustomFoodScreen> {
     final kcal = per100[NutrientKeys.energy] ?? 0;
     final foods = ref.read(foodRepoProvider);
     if (widget.foodId == null) {
-      await foods.createFood(name: name, brand: _brand.text.trim().isEmpty ? null : _brand.text.trim(), source: FoodSource.custom, per100: per100, defaultServingG: serving, icon: _icon?.name);
+      await foods.createFood(name: name, brand: _brand.text.trim().isEmpty ? null : _brand.text.trim(), source: FoodSource.custom, per100: per100, defaultServingG: serving, icon: _icon?.key);
     } else {
-      await foods.updateFood(widget.foodId!, name: name, brand: _brand.text.trim().isEmpty ? null : _brand.text.trim(), per100: per100, defaultServingG: serving, icon: _icon?.name);
+      await foods.updateFood(widget.foodId!, name: name, brand: _brand.text.trim().isEmpty ? null : _brand.text.trim(), per100: per100, defaultServingG: serving, icon: _icon?.key);
     }
     ref.read(appActionsProvider).changed();
     if (!mounted) return;
