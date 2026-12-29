@@ -208,6 +208,33 @@ class WaterEntries extends Table {
   TextColumn get healthUuid => text().nullable()();
 }
 
+/// Supplements the user takes, and what one dose holds (v4).
+class Supplements extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  TextColumn get name => text()();
+
+  /// Catalog units per dose (JSON map).
+  TextColumn get nutrientsJson => text()();
+  DateTimeColumn get createdAt => dateTime()();
+  BoolColumn get archived => boolean().withDefault(const Constant(false))();
+}
+
+/// Doses taken (v4). Not log entries: a tablet is no meal and no calories.
+@DataClassName('SupplementEntry')
+class SupplementEntries extends Table {
+  IntColumn get id => integer().autoIncrement()();
+
+  /// Local day as yyyymmdd.
+  IntColumn get date => integer()();
+  DateTimeColumn get at => dateTime()();
+  IntColumn get supplementId => integer().nullable().references(Supplements, #id, onDelete: KeyAction.setNull)();
+
+  /// Name and content as they were when it was taken.
+  TextColumn get name => text()();
+  TextColumn get nutrientsJson => text()();
+  TextColumn get healthUuidsJson => text().withDefault(const Constant('[]'))();
+}
+
 @DataClassName('HourlyStepRow')
 class StepsHourly extends Table {
   IntColumn get date => integer()();

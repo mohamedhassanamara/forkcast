@@ -87,9 +87,11 @@ abstract final class NutrientMath {
 /// Totals with per-nutrient completeness: for every nutrient, how many of
 /// the contributing items had a known value.
 class NutrientTotals {
-  NutrientTotals(this.totals, this.known, this.itemCount);
+  NutrientTotals(this.totals, this.known, this.itemCount, {this.supplements = const {}});
 
-  factory NutrientTotals.of(Iterable<NutrientMap> items) {
+  /// [supplements] add to the totals but are not foods: they say nothing about
+  /// what the foods of the day left out.
+  factory NutrientTotals.of(Iterable<NutrientMap> items, {Iterable<NutrientMap> supplements = const []}) {
     final list = items.toList();
     final totals = <String, double>{};
     final known = <String, int>{};
@@ -101,7 +103,15 @@ class NutrientTotals {
         }
       }
     }
-    return NutrientTotals(totals, known, list.length);
+    final pills = <String, double>{};
+    for (final m in supplements) {
+      for (final e in m.entries) {
+        if ((e.value ?? 0) <= 0) continue;
+        pills[e.key] = (pills[e.key] ?? 0) + e.value!;
+        totals[e.key] = (totals[e.key] ?? 0) + e.value!;
+      }
+    }
+    return NutrientTotals(totals, known, list.length, supplements: pills);
   }
 
   static final empty = NutrientTotals(const {}, const {}, 0);
@@ -110,8 +120,15 @@ class NutrientTotals {
   final Map<String, int> known;
   final int itemCount;
 
+  /// The part of [totals] that came from supplements.
+  final Map<String, double> supplements;
+
   double get(String key) => totals[key] ?? 0;
   int knownCount(String key) => known[key] ?? 0;
+  bool fromSupplements(String key) => (supplements[key] ?? 0) > 0;
+
+  /// Whether anything today, food or supplement, gave a value for [key].
+  bool isKnown(String key) => knownCount(key) > 0 || fromSupplements(key);
 
   /// 0..1 share of items with a known value for [key].
   double completeness(String key) =>

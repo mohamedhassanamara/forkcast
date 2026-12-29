@@ -6,6 +6,7 @@ import 'package:forkcast/data/db/database.dart';
 import 'package:forkcast/data/health/health_gateway.dart';
 import 'package:forkcast/data/repos/food_repository.dart';
 import 'package:forkcast/data/repos/log_repository.dart';
+import 'package:forkcast/data/repos/supplement_repository.dart';
 import 'package:forkcast/data/services/engine_service.dart';
 import 'package:forkcast/domain/engine/dates.dart';
 import 'package:forkcast/domain/engine/quest_generator.dart';
@@ -238,6 +239,7 @@ class DemoSeeder {
         (foodId: await id('Brown rice, cooked'), subRecipeId: null, grams: 150, portionLabel: null),
       ],
     );
+    await SupplementRepository(db).create('Vitamin D', {NutrientKeys.vitaminD: 25}, now: first);
     final tplId = await db.into(db.mealTemplates).insert(MealTemplatesCompanion.insert(name: 'Usual oats', slot: const Value('breakfast'), createdAt: first));
     for (final (name, g) in _menus[MealSlot.breakfast]!.first) {
       final f = _food[name]!;

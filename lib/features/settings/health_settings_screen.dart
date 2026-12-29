@@ -73,7 +73,7 @@ class _HealthSettingsScreenState extends ConsumerState<HealthSettingsScreen> {
                 FcRow(
                   icon: FcIcons.meal,
                   title: 'Save meals and water to Health',
-                  subtitle: 'Energy and every nutrient that is known',
+                  subtitle: 'With every nutrient that is known, supplements too',
                   chevron: false,
                   trailing: Switch(
                     value: p.healthWriteNutrition,

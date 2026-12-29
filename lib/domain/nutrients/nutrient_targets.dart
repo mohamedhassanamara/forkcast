@@ -2,6 +2,7 @@ import 'package:forkcast/domain/entities/enums.dart';
 import 'package:forkcast/domain/nutrients/catalog.dart';
 import 'package:forkcast/domain/nutrients/dri.dart';
 import 'package:forkcast/domain/nutrients/nutrient_math.dart';
+import 'package:forkcast/domain/nutrients/supplements.dart';
 
 /// A personal target for one nutrient.
 class NutrientTarget {
@@ -20,6 +21,16 @@ class NutrientTarget {
   final double? ul;
   final bool ulAppliesToFood;
   final String? note;
+
+  /// The part of [totals] the upper limit is about. Some limits are for
+  /// supplements only, and folate's is given in folic acid, not DFE.
+  double intakeForUl(NutrientTotals totals) {
+    if (ulAppliesToFood) return totals.get(key);
+    final s = totals.supplements[key] ?? 0;
+    return key == NutrientKeys.folate ? s / folicAcidToDfe : s;
+  }
+
+  bool exceedsUl(NutrientTotals totals) => ul != null && intakeForUl(totals) > ul! * 1.0001;
 }
 
 abstract final class NutrientTargets {
@@ -84,7 +95,7 @@ class NutrientScore {
 abstract final class NutrientScorer {
   /// Average of min(intake/target, 1) over tracked minimum nutrients, each
   /// weighted by data completeness (0.5 + 0.5 × completeness), minus 5 per
-  /// exceeded limit and 10 per exceeded food-applicable UL.
+  /// exceeded limit and 10 per exceeded UL.
   static NutrientScore score(NutrientTotals totals, Map<String, NutrientTarget> targets) {
     var wSum = 0.0;
     var sSum = 0.0;
@@ -108,7 +119,7 @@ abstract final class NutrientScorer {
       } else if (t.type == TargetType.limit && intake > t.value) {
         flags[nut.key] = '${nut.name} above limit';
       }
-      if (t.ul != null && t.ulAppliesToFood && intake > t.ul!) {
+      if (t.exceedsUl(totals)) {
         flags[nut.key] = '${nut.name} above the upper limit';
       }
     }

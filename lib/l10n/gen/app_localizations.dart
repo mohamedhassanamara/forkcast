@@ -746,7 +746,7 @@ abstract class AppLocalizations {
   /// No description provided for @tMicGapBody.
   ///
   /// In en, this message translates to:
-  /// **'Tap any jar to see the foods that fill it. The plus logs one right away.'**
+  /// **'Tap any jar to see the foods and supplements that fill it. The plus logs one right away.'**
   String get tMicGapBody;
 
   /// No description provided for @tMicLimitTitle.

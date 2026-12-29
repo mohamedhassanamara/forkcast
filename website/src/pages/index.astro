@@ -87,7 +87,7 @@ const ranks = ['Sprout', 'Forager', 'Hunter', 'Chef', 'Alchemist', 'Titan'];
     <div class="container">
       <header class="section__header">
         <h2 id="pantry-title">Your vitamins, as jars on a shelf.</h2>
-        <p class="lead">24 vitamins and minerals. One look tells you what runs low. Tap a jar to see foods that fill it, and add one from there.</p>
+        <p class="lead">24 vitamins and minerals. One look tells you what runs low. Tap a jar to see foods that fill it, and add one from there. Supplements you take fill it too, with a note when you pass an upper limit.</p>
       </header>
       <ul class="shelf" aria-label="Example jars">
         {jars.map((j, i) => <Jar {...j} index={i} />)}

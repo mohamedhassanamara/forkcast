@@ -379,7 +379,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tMicGapBody =>
-      'Tap any jar to see the foods that fill it. The plus logs one right away.';
+      'Tap any jar to see the foods and supplements that fill it. The plus logs one right away.';
 
   @override
   String get tMicLimitTitle => 'Prefer numbers?';

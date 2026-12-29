@@ -10,6 +10,7 @@ import 'package:forkcast/data/repos/food_repository.dart';
 import 'package:forkcast/data/repos/log_repository.dart';
 import 'package:forkcast/data/repos/profile_repository.dart';
 import 'package:forkcast/data/repos/shop_repository.dart';
+import 'package:forkcast/data/repos/supplement_repository.dart';
 import 'package:forkcast/data/repos/water_repository.dart';
 import 'package:forkcast/data/services/backup_service.dart';
 import 'package:forkcast/data/services/capture_service.dart';
@@ -53,6 +54,10 @@ final bodyRepoProvider = Provider((ref) {
 final waterRepoProvider = Provider((ref) {
   final sync = ref.watch(healthSyncProvider);
   return WaterRepository(ref.watch(dbProvider), onWritten: sync.enqueueWater, onSamplesRemoved: sync.enqueueDeleteSamples);
+});
+final supplementRepoProvider = Provider((ref) {
+  final sync = ref.watch(healthSyncProvider);
+  return SupplementRepository(ref.watch(dbProvider), onTaken: sync.enqueueSupplement, onSamplesRemoved: sync.enqueueDeleteSamples);
 });
 final dayServiceProvider = Provider((ref) => DayService(ref.watch(dbProvider)));
 final backupServiceProvider = Provider((ref) => BackupService(ref.watch(dbProvider)));

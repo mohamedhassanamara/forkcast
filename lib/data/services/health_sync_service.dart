@@ -65,6 +65,12 @@ class HealthSyncService {
         createdAt: DateTime.now(),
       ));
 
+  Future<void> enqueueSupplement(int entryId) => db.into(db.healthOutbox).insert(HealthOutboxCompanion.insert(
+        op: 'write_supplement',
+        entityId: Value(entryId),
+        createdAt: DateTime.now(),
+      ));
+
   Future<void> enqueueDeleteSamples(List<String> uuids) => db.into(db.healthOutbox).insert(HealthOutboxCompanion.insert(
         op: 'delete_samples',
         payloadJson: Value(jsonEncode({'uuids': uuids})),
@@ -159,6 +165,13 @@ class HealthSyncService {
             final kept = await (db.update(db.waterEntries)..where((x) => x.id.equals(w.id))).write(WaterEntriesCompanion(healthUuid: Value(id)));
             if (kept == 0) await gateway.deleteSamples([id]);
             written++;
+          case 'write_supplement':
+            final s = await (db.select(db.supplementEntries)..where((x) => x.id.equals(item.entityId!))).getSingleOrNull();
+            if (s == null || s.healthUuidsJson != '[]' || !writeNutrition) break;
+            final ids = await gateway.writeNutrition(at: s.at, name: s.name, nutrients: decodeNutrients(s.nutrientsJson));
+            final kept = await (db.update(db.supplementEntries)..where((x) => x.id.equals(s.id))).write(SupplementEntriesCompanion(healthUuidsJson: Value(jsonEncode(ids))));
+            if (kept == 0) await gateway.deleteSamples(ids);
+            written += ids.length;
         }
         await (db.delete(db.healthOutbox)..where((o) => o.id.equals(item.id))).go();
       } on Object catch (err) {

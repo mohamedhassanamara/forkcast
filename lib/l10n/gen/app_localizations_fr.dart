@@ -384,7 +384,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get tMicGapBody =>
-      'Touchez un bocal pour voir ce qui le remplit. Le plus en enregistre un aussitôt.';
+      'Touchez un bocal pour voir les aliments et compléments qui le remplissent. Le plus en enregistre un aussitôt.';
 
   @override
   String get tMicLimitTitle => 'Plutôt des chiffres ?';

@@ -149,7 +149,7 @@
   "tMicUnknownTitle": "Unknown is not zero",
   "tMicUnknownBody": "Many foods don't list every nutrient. Those jars say unknown and are never counted as empty.",
   "tMicGapTitle": "From gap to plate",
-  "tMicGapBody": "Tap any jar to see the foods that fill it. The plus logs one right away.",
+  "tMicGapBody": "Tap any jar to see the foods and supplements that fill it. The plus logs one right away.",
   "tMicLimitTitle": "Prefer numbers?",
   "tMicLimitBody": "This opens every nutrient as a figure. It also warns you above a safe upper limit.",
   "tMicHeatTitle": "Two weeks at a glance",
