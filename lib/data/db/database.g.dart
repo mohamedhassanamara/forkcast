@@ -2043,6 +2043,15 @@ class $FoodsTable extends Foods with TableInfo<$FoodsTable, Food> {
     ),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _iconMeta = const VerificationMeta('icon');
+  @override
+  late final GeneratedColumn<String> icon = GeneratedColumn<String>(
+    'icon',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -2056,6 +2065,7 @@ class $FoodsTable extends Foods with TableInfo<$FoodsTable, Food> {
     defaultServingG,
     createdAt,
     archived,
+    icon,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -2144,6 +2154,12 @@ class $FoodsTable extends Foods with TableInfo<$FoodsTable, Food> {
         archived.isAcceptableOrUnknown(data['archived']!, _archivedMeta),
       );
     }
+    if (data.containsKey('icon')) {
+      context.handle(
+        _iconMeta,
+        icon.isAcceptableOrUnknown(data['icon']!, _iconMeta),
+      );
+    }
     return context;
   }
 
@@ -2197,6 +2213,10 @@ class $FoodsTable extends Foods with TableInfo<$FoodsTable, Food> {
         DriftSqlType.bool,
         data['${effectivePrefix}archived'],
       )!,
+      icon: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}icon'],
+      ),
     );
   }
 
@@ -2220,6 +2240,9 @@ class Food extends DataClass implements Insertable<Food> {
   final double? defaultServingG;
   final DateTime createdAt;
   final bool archived;
+
+  /// Icon the user picked (a `FoodArt` name); null follows the food's name (v5).
+  final String? icon;
   const Food({
     required this.id,
     required this.name,
@@ -2232,6 +2255,7 @@ class Food extends DataClass implements Insertable<Food> {
     this.defaultServingG,
     required this.createdAt,
     required this.archived,
+    this.icon,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -2257,6 +2281,9 @@ class Food extends DataClass implements Insertable<Food> {
     }
     map['created_at'] = Variable<DateTime>(createdAt);
     map['archived'] = Variable<bool>(archived);
+    if (!nullToAbsent || icon != null) {
+      map['icon'] = Variable<String>(icon);
+    }
     return map;
   }
 
@@ -2283,6 +2310,7 @@ class Food extends DataClass implements Insertable<Food> {
           : Value(defaultServingG),
       createdAt: Value(createdAt),
       archived: Value(archived),
+      icon: icon == null && nullToAbsent ? const Value.absent() : Value(icon),
     );
   }
 
@@ -2303,6 +2331,7 @@ class Food extends DataClass implements Insertable<Food> {
       defaultServingG: serializer.fromJson<double?>(json['defaultServingG']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       archived: serializer.fromJson<bool>(json['archived']),
+      icon: serializer.fromJson<String?>(json['icon']),
     );
   }
   @override
@@ -2320,6 +2349,7 @@ class Food extends DataClass implements Insertable<Food> {
       'defaultServingG': serializer.toJson<double?>(defaultServingG),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'archived': serializer.toJson<bool>(archived),
+      'icon': serializer.toJson<String?>(icon),
     };
   }
 
@@ -2335,6 +2365,7 @@ class Food extends DataClass implements Insertable<Food> {
     Value<double?> defaultServingG = const Value.absent(),
     DateTime? createdAt,
     bool? archived,
+    Value<String?> icon = const Value.absent(),
   }) => Food(
     id: id ?? this.id,
     name: name ?? this.name,
@@ -2349,6 +2380,7 @@ class Food extends DataClass implements Insertable<Food> {
         : this.defaultServingG,
     createdAt: createdAt ?? this.createdAt,
     archived: archived ?? this.archived,
+    icon: icon.present ? icon.value : this.icon,
   );
   Food copyWithCompanion(FoodsCompanion data) {
     return Food(
@@ -2367,6 +2399,7 @@ class Food extends DataClass implements Insertable<Food> {
           : this.defaultServingG,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       archived: data.archived.present ? data.archived.value : this.archived,
+      icon: data.icon.present ? data.icon.value : this.icon,
     );
   }
 
@@ -2383,7 +2416,8 @@ class Food extends DataClass implements Insertable<Food> {
           ..write('verified: $verified, ')
           ..write('defaultServingG: $defaultServingG, ')
           ..write('createdAt: $createdAt, ')
-          ..write('archived: $archived')
+          ..write('archived: $archived, ')
+          ..write('icon: $icon')
           ..write(')'))
         .toString();
   }
@@ -2401,6 +2435,7 @@ class Food extends DataClass implements Insertable<Food> {
     defaultServingG,
     createdAt,
     archived,
+    icon,
   );
   @override
   bool operator ==(Object other) =>
@@ -2416,7 +2451,8 @@ class Food extends DataClass implements Insertable<Food> {
           other.verified == this.verified &&
           other.defaultServingG == this.defaultServingG &&
           other.createdAt == this.createdAt &&
-          other.archived == this.archived);
+          other.archived == this.archived &&
+          other.icon == this.icon);
 }
 
 class FoodsCompanion extends UpdateCompanion<Food> {
@@ -2431,6 +2467,7 @@ class FoodsCompanion extends UpdateCompanion<Food> {
   final Value<double?> defaultServingG;
   final Value<DateTime> createdAt;
   final Value<bool> archived;
+  final Value<String?> icon;
   const FoodsCompanion({
     this.id = const Value.absent(),
     this.name = const Value.absent(),
@@ -2443,6 +2480,7 @@ class FoodsCompanion extends UpdateCompanion<Food> {
     this.defaultServingG = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.archived = const Value.absent(),
+    this.icon = const Value.absent(),
   });
   FoodsCompanion.insert({
     this.id = const Value.absent(),
@@ -2456,6 +2494,7 @@ class FoodsCompanion extends UpdateCompanion<Food> {
     this.defaultServingG = const Value.absent(),
     required DateTime createdAt,
     this.archived = const Value.absent(),
+    this.icon = const Value.absent(),
   }) : name = Value(name),
        source = Value(source),
        createdAt = Value(createdAt);
@@ -2471,6 +2510,7 @@ class FoodsCompanion extends UpdateCompanion<Food> {
     Expression<double>? defaultServingG,
     Expression<DateTime>? createdAt,
     Expression<bool>? archived,
+    Expression<String>? icon,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -2484,6 +2524,7 @@ class FoodsCompanion extends UpdateCompanion<Food> {
       if (defaultServingG != null) 'default_serving_g': defaultServingG,
       if (createdAt != null) 'created_at': createdAt,
       if (archived != null) 'archived': archived,
+      if (icon != null) 'icon': icon,
     });
   }
 
@@ -2499,6 +2540,7 @@ class FoodsCompanion extends UpdateCompanion<Food> {
     Value<double?>? defaultServingG,
     Value<DateTime>? createdAt,
     Value<bool>? archived,
+    Value<String?>? icon,
   }) {
     return FoodsCompanion(
       id: id ?? this.id,
@@ -2512,6 +2554,7 @@ class FoodsCompanion extends UpdateCompanion<Food> {
       defaultServingG: defaultServingG ?? this.defaultServingG,
       createdAt: createdAt ?? this.createdAt,
       archived: archived ?? this.archived,
+      icon: icon ?? this.icon,
     );
   }
 
@@ -2551,6 +2594,9 @@ class FoodsCompanion extends UpdateCompanion<Food> {
     if (archived.present) {
       map['archived'] = Variable<bool>(archived.value);
     }
+    if (icon.present) {
+      map['icon'] = Variable<String>(icon.value);
+    }
     return map;
   }
 
@@ -2567,7 +2613,8 @@ class FoodsCompanion extends UpdateCompanion<Food> {
           ..write('verified: $verified, ')
           ..write('defaultServingG: $defaultServingG, ')
           ..write('createdAt: $createdAt, ')
-          ..write('archived: $archived')
+          ..write('archived: $archived, ')
+          ..write('icon: $icon')
           ..write(')'))
         .toString();
   }

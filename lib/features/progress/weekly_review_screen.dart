@@ -174,17 +174,17 @@ class _Cover extends StatelessWidget {
   }
 }
 
-class _Food extends StatelessWidget {
+class _Food extends ConsumerWidget {
   const _Food({required this.r});
   final WeeklyReview r;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final c = context.fc;
     final off = r.avgIntake - r.avgTarget;
     final weekend = r.weekdayAvg == null || r.weekendAvg == null ? 0.0 : r.weekendAvg! - r.weekdayAvg!;
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Center(child: PlateView(items: [for (final s in r.topSources.take(5)) PlateItem(id: s.name, art: FoodArt.of(s.name), weight: s.kcal)], progress: r.avgTarget <= 0 ? 0 : r.avgIntake / r.avgTarget, size: Space.x20 * 3)),
+      Center(child: PlateView(items: [for (final s in r.topSources.take(5)) PlateItem(id: s.name, art: ref.foodIcons.of(s.name, foodId: s.foodId), weight: s.kcal)], progress: r.avgTarget <= 0 ? 0 : r.avgIntake / r.avgTarget, size: Space.x20 * 3)),
       Gap.v24,
       CountUp(r.avgIntake, style: FcType.hero.tint(c.textPrimary)),
       Text('kcal a day on average', style: FcType.headline.tint(c.textSecondary)),

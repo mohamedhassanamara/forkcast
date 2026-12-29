@@ -206,6 +206,9 @@ void screenShots(Brightness mode) {
       await s.popAll();
       await s.push(const CustomFoodScreen());
       await s.shot('${m}_09_custom_food');
+      await tester.tap(find.byKey(const Key('food-icon')));
+      await settle(tester);
+      await s.shot('${m}_09_food_icon');
       await s.popAll();
       await s.push(const CapturePromptScreen());
       await s.shot('${m}_09_capture_prompt');

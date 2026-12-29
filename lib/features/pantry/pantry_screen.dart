@@ -300,9 +300,9 @@ class _JarSheetState extends ConsumerState<_JarSheet> {
     if (j == null) return const SizedBox.shrink();
     final sources = [
       for (final e in d.summary.entries)
-        if ((e.nutrients[widget.nutrientKey] ?? 0) > 0) (e.name, e.nutrients[widget.nutrientKey]!, false),
+        if ((e.nutrients[widget.nutrientKey] ?? 0) > 0) (e.name, e.nutrients[widget.nutrientKey]!, ref.foodIcons.of(e.name, foodId: e.foodId)),
       for (final s in d.summary.supplements)
-        if ((s.nutrients[widget.nutrientKey] ?? 0) > 0) (s.name, s.nutrients[widget.nutrientKey]!, true),
+        if ((s.nutrients[widget.nutrientKey] ?? 0) > 0) (s.name, s.nutrients[widget.nutrientKey]!, null),
     ]..sort((a, b) => b.$2.compareTo(a.$2));
     final silent = d.summary.entries.where((e) => e.nutrients[widget.nutrientKey] == null).length;
     final days = d.game.codexDays[widget.nutrientKey] ?? 0;
@@ -329,11 +329,11 @@ class _JarSheetState extends ConsumerState<_JarSheet> {
         if (sources.isNotEmpty) ...[
           Gap.v24,
           Text('From today', style: FcType.headline.tint(c.textPrimary)),
-          for (final (name, v, pill) in sources.take(4))
+          for (final (name, v, art) in sources.take(4))
             Padding(
               padding: Insets.only(t: Space.x2),
               child: Row(children: [
-                if (pill) SizedBox(width: Space.x8, child: Icon(FcIcons.pill, size: Sizes.icon, color: c.textSecondary)) else FoodGlyph(FoodArt.of(name), size: Space.x8),
+                if (art == null) SizedBox(width: Space.x8, child: Icon(FcIcons.pill, size: Sizes.icon, color: c.textSecondary)) else FoodGlyph(art, size: Space.x8),
                 Gap.h12,
                 Expanded(child: Text(name, style: FcType.subhead.tint(c.textPrimary), maxLines: 1, overflow: TextOverflow.ellipsis)),
                 Text(Fmt.nutrient(widget.nutrientKey, v), style: FcType.subhead.semibold.tabular.tint(c.textPrimary)),

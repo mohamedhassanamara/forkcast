@@ -304,13 +304,15 @@ class LogRepository {
   }
 
   /// Top calorie sources between two days.
-  Future<List<({String name, double kcal})>> topSources(DateTime from, DateTime to, {int limit = 5}) async {
+  Future<List<({String name, double kcal, int? foodId})>> topSources(DateTime from, DateTime to, {int limit = 5}) async {
     final entries = await between(from, to);
     final by = <String, double>{};
+    final ids = <String, int?>{};
     for (final e in entries) {
       by[e.name] = (by[e.name] ?? 0) + e.kcal;
+      ids[e.name] = e.foodId ?? ids[e.name];
     }
-    final list = by.entries.map((e) => (name: e.key, kcal: e.value)).toList()..sort((a, b) => b.kcal.compareTo(a.kcal));
+    final list = by.entries.map((e) => (name: e.key, kcal: e.value, foodId: ids[e.key])).toList()..sort((a, b) => b.kcal.compareTo(a.kcal));
     return list.take(limit).toList();
   }
 }

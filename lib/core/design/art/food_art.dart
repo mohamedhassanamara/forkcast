@@ -141,6 +141,16 @@ enum FoodArt {
     (apple, ['apple', 'pear', 'peach', 'apricot', 'nectarine', 'quince', 'guava', 'mango', 'kiwi', 'pineapple']),
   ];
 
+  /// What it shows, for the icon picker.
+  String get label => switch (this) {
+        citrus => 'Orange',
+        leaves => 'Greens',
+        drumstick => 'Chicken',
+        iceCream => 'Ice cream',
+        dish => 'Any dish',
+        _ => name[0].toUpperCase() + name.substring(1),
+      };
+
   /// The main colour, for bars and dots that stand for this food.
   Color get hue => switch (this) {
         egg || cheese || butter || banana || corn || oil || fries || beer => FoodInk.butter,
@@ -156,6 +166,14 @@ enum FoodArt {
         coffee || chocolate => FoodInk.cocoa,
         dish => FoodInk.bowl,
       };
+}
+
+/// How each food is drawn: the icon picked for it, or else the best guess.
+class FoodIcons {
+  const FoodIcons(this.picked);
+  final Map<int, FoodArt> picked;
+
+  FoodArt of(String name, {int? foodId, String? group}) => picked[foodId] ?? FoodArt.of(name, group: group);
 }
 
 /// One illustrated food, drawn in a 100 × 100 box.

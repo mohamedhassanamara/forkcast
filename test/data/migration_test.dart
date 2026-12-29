@@ -47,6 +47,9 @@ void main() {
     expect((await foods.per100(2))['carbs_g'], 5, reason: 'verified foods are untouched');
     expect((await foods.per100(3))['carbs_g'], 60);
 
+    expect(await foods.pickedIcons(), isEmpty);
+    await foods.updateFood(3, name: 'Oat bar', per100: await foods.per100(3), icon: 'cookie');
+    expect(await foods.pickedIcons(), {3: 'cookie'});
     expect(await db.select(db.waterEntries).get(), isEmpty);
     expect(await db.select(db.supplementEntries).get(), isEmpty);
     expect(await db.select(db.purchases).get(), isEmpty);

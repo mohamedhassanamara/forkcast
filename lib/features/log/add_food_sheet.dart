@@ -120,7 +120,7 @@ class _AddFoodSheetState extends ConsumerState<AddFoodSheet> {
             nutrients: NutrientMath.scalePer100(per100, _grams),
             portions: _portions,
             dash: ref.watch(dashboardProvider).value,
-            art: FoodArt.of(widget.hit.name, group: widget.hit.isRecipe ? 'recipe' : widget.hit.group),
+            art: ref.foodIcons.of(widget.hit.name, foodId: widget.hit.isRecipe ? null : widget.hit.id, group: widget.hit.isRecipe ? 'recipe' : widget.hit.group),
           ),
         Gap.v16,
         FcSegmented<MealSlot>(values: MealSlot.values, selected: _slot, label: (s) => s.label, onChanged: (s) => setState(() => _slot = s)),

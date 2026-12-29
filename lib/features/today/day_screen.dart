@@ -43,7 +43,7 @@ class DayScreen extends ConsumerWidget {
             sliver: SliverList.list(children: [
               Center(
                 child: PlateView(
-                  items: plateItems(v.summary.entries),
+                  items: plateItems(v.summary.entries, ref.foodIcons),
                   progress: 1,
                   showRim: false,
                   size: math.min(Sizes.plate, MediaQuery.sizeOf(context).width - Space.screen * 2),

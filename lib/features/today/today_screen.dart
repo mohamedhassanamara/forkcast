@@ -223,12 +223,12 @@ double _plateSize(BuildContext context) {
   return math.min<double>(math.min(Sizes.plate, screen.height * Sizes.plateOfHeight), screen.width - Space.screen * 2);
 }
 
-class _Hero extends StatelessWidget {
+class _Hero extends ConsumerWidget {
   const _Hero({required this.dash});
   final Dashboard dash;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final c = context.fc;
     final d = dash;
     final target = d.kcalTarget;
@@ -242,7 +242,7 @@ class _Hero extends StatelessWidget {
         target: TourTarget.todayRing,
         child: Column(children: [
           PlateView(
-            items: plateItems(d.summary.entries),
+            items: plateItems(d.summary.entries, ref.foodIcons),
             progress: target <= 0 ? 0 : eaten / target,
             overBy: target <= 0 ? 0 : (eaten - target) / target,
             size: size,

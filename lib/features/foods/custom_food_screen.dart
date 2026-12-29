@@ -9,6 +9,7 @@ import 'package:forkcast/domain/entities/enums.dart';
 import 'package:forkcast/domain/nutrients/catalog.dart';
 import 'package:forkcast/domain/nutrients/nutrient_math.dart';
 import 'package:forkcast/features/capture/paste_flow.dart';
+import 'package:forkcast/features/foods/food_icon_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Create or edit a custom food, entered per 100 g or per serving.
@@ -29,6 +30,9 @@ class _CustomFoodScreenState extends ConsumerState<CustomFoodScreen> {
   bool _perServing = false;
   bool _showMicros = false;
 
+  /// Picked by hand; null follows the name.
+  FoodArt? _icon;
+
   static const _main = [NutrientKeys.energy, NutrientKeys.protein, NutrientKeys.carbs, NutrientKeys.fat, NutrientKeys.fiber, NutrientKeys.sugars, NutrientKeys.satFat, NutrientKeys.sodium];
 
   @override
@@ -43,6 +47,7 @@ class _CustomFoodScreenState extends ConsumerState<CustomFoodScreen> {
     setState(() {
       _name.text = d.food.name;
       _brand.text = d.food.brand ?? '';
+      _icon = FoodArt.values.asNameMap()[d.food.icon];
       if (d.food.defaultServingG != null) _serving.text = d.food.defaultServingG!.round().toString();
       for (final e in d.per100.entries) {
         if (e.value != null) _values[e.key]?.text = _fmt(e.value!);
@@ -79,9 +84,9 @@ class _CustomFoodScreenState extends ConsumerState<CustomFoodScreen> {
     final kcal = per100[NutrientKeys.energy] ?? 0;
     final foods = ref.read(foodRepoProvider);
     if (widget.foodId == null) {
-      await foods.createFood(name: name, brand: _brand.text.trim().isEmpty ? null : _brand.text.trim(), source: FoodSource.custom, per100: per100, defaultServingG: serving);
+      await foods.createFood(name: name, brand: _brand.text.trim().isEmpty ? null : _brand.text.trim(), source: FoodSource.custom, per100: per100, defaultServingG: serving, icon: _icon?.name);
     } else {
-      await foods.updateFood(widget.foodId!, name: name, brand: _brand.text.trim().isEmpty ? null : _brand.text.trim(), per100: per100, defaultServingG: serving);
+      await foods.updateFood(widget.foodId!, name: name, brand: _brand.text.trim().isEmpty ? null : _brand.text.trim(), per100: per100, defaultServingG: serving, icon: _icon?.name);
     }
     ref.read(appActionsProvider).changed();
     if (!mounted) return;
@@ -191,7 +196,15 @@ class _CustomFoodScreenState extends ConsumerState<CustomFoodScreen> {
             ]),
           ),
           Gap.v24,
-          TextField(key: const Key('food-name'), controller: _name, decoration: const InputDecoration(labelText: 'Name')),
+          Row(children: [
+            // The guess follows the name while you type.
+            ValueListenableBuilder(
+              valueListenable: _name,
+              builder: (_, name, _) => FoodIconButton(name: name.text, picked: _icon, onChanged: (v) => setState(() => _icon = v)),
+            ),
+            Gap.h12,
+            Expanded(child: TextField(key: const Key('food-name'), controller: _name, decoration: const InputDecoration(labelText: 'Name'))),
+          ]),
           Gap.v12,
           TextField(controller: _brand, decoration: const InputDecoration(labelText: 'Brand (optional)')),
           Gap.v12,

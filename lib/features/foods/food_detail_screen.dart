@@ -75,7 +75,7 @@ class _FoodDetailScreenState extends ConsumerState<FoodDetailScreen> {
           body: ListView(
             padding: Insets.screenList,
             children: [
-              Center(child: RiseIn(child: FoodGlyph(FoodArt.of(f.name), size: Space.x20 * 1.9))),
+              Center(child: RiseIn(child: FoodGlyph(ref.foodIcons.of(f.name, foodId: f.id), size: Space.x20 * 1.9))),
               Gap.v12,
               Semantics(header: true, child: Text(f.name, textAlign: TextAlign.center, style: FcType.title1.tint(c.textPrimary))),
               Gap.v8,

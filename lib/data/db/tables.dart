@@ -65,6 +65,9 @@ class Foods extends Table {
   RealColumn get defaultServingG => real().nullable()();
   DateTimeColumn get createdAt => dateTime()();
   BoolColumn get archived => boolean().withDefault(const Constant(false))();
+
+  /// Icon the user picked (a `FoodArt` name); null follows the food's name (v5).
+  TextColumn get icon => text().nullable()();
 }
 
 class FoodNutrients extends Table {

@@ -174,7 +174,7 @@ class WeeklyReview {
   final double avgTarget;
   final double? tdeeStart;
   final double? tdeeEnd;
-  final List<({String name, double kcal})> topSources;
+  final List<({String name, double kcal, int? foodId})> topSources;
 
   /// Nutrient key → number of days under 70% of target.
   final List<(String, int)> lowNutrients;

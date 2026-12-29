@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
+import 'package:forkcast/core/design/art/food_art.dart';
 import 'package:forkcast/data/db/database.dart';
 import 'package:forkcast/data/health/health_gateway.dart';
 import 'package:forkcast/data/health/real_health_gateway.dart';
@@ -79,6 +80,19 @@ class DataVersion extends Notifier<int> {
 }
 
 final dataVersionProvider = NotifierProvider<DataVersion, int>(DataVersion.new);
+
+/// Food icons picked by hand. Kept while it reloads, so icons never flash back.
+final foodIconsProvider = FutureProvider<FoodIcons>((ref) async {
+  ref.watch(dataVersionProvider);
+  final byName = FoodArt.values.asNameMap();
+  return FoodIcons({
+    for (final MapEntry(key: id, value: icon) in (await ref.watch(foodRepoProvider).pickedIcons()).entries) id: ?byName[icon],
+  });
+});
+
+extension FoodIconsRef on WidgetRef {
+  FoodIcons get foodIcons => watch(foodIconsProvider).value ?? const FoodIcons({});
+}
 
 final profileProvider = StreamProvider<UserProfile?>((ref) => ref.watch(profileRepoProvider).watch());
 
