@@ -117,7 +117,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Today, logging, quests and closing your day';
 
   @override
-  String get tourCaptureName => 'Paste from Gemini';
+  String get tourCaptureName => 'Paste from AI chat';
 
   @override
   String get tourCaptureSummary => 'Photo to logged meal in one paste';
@@ -165,14 +165,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tEssRingBody =>
-      'Everything you log lands on the plate. The big number is what you have left today.';
+      'Everything you log lands on the plate. The big number is what you have left, and what you ate is under it.';
 
   @override
   String get tEssMacrosTitle => 'Protein, carbs and fat';
 
   @override
   String get tEssMacrosBody =>
-      'The bars fill as you eat, the numbers show what is left. Protein helps you keep muscle.';
+      'Each shows what is left, then what you ate. Protein helps you keep muscle.';
 
   @override
   String get tEssMicrosTitle => 'Your emptiest jars';
@@ -233,7 +233,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tEssPasteBody =>
-      'Copy Gemini\'s answer about a meal, then tap here. Every food arrives at once.';
+      'Copy your AI chat\'s answer about a meal, then tap here. Every food arrives at once.';
 
   @override
   String get tEssQuestsTitle => 'Quests and walks';
@@ -268,14 +268,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tCapPromptBody =>
-      'It teaches Gemini how to answer. In the tour, nothing is copied.';
+      'It teaches the AI how to answer. In the tour, nothing is copied.';
 
   @override
   String get tCapPhotoTitle => 'Send a photo';
 
   @override
   String get tCapPhotoBody =>
-      'Send Gemini a photo of your plate. Then copy its answer and come back.';
+      'Send your AI chat a photo of your plate. Then copy its answer and come back.';
 
   @override
   String get tCapSampleTitle => 'Try a sample lunch';
@@ -292,7 +292,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Foods that look right stay quiet. This one\'s calories don\'t add up from protein, carbs and fat.';
 
   @override
-  String get tCapConfTitle => 'When Gemini wasn\'t sure';
+  String get tCapConfTitle => 'When the AI wasn\'t sure';
 
   @override
   String get tCapConfBody =>
@@ -330,7 +330,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tFoodBadgesBody =>
-      'Verified foods have measured values, others came from Gemini. My foods are the ones you made.';
+      'Verified foods have measured values. My foods are the ones you made or kept, and Tempo foods leave after 24 hours.';
 
   @override
   String get tFoodCookedTitle => 'Weigh the finished pot';
@@ -484,7 +484,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tHealthConnectBody =>
-      'Forkcast reads weight, steps, sleep, heart rate and workouts. It writes your meals and weigh-ins.';
+      'Forkcast reads weight, steps, sleep, heart rate and workouts. It writes your meals, water and weigh-ins.';
 
   @override
   String get tHealthStatusTitle => 'Sync status';
@@ -498,7 +498,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tHealthTypesBody =>
-      'Turn each nudge on or off: weigh-ins, meals, walks, closing the day and check-ins.';
+      'Turn each nudge on or off: weigh-ins, meals, water, walks, closing the day and check-ins.';
 
   @override
   String get tHealthQuietTitle => 'Quiet hours, daily cap';

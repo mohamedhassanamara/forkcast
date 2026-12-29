@@ -1,4 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:forkcast/app/providers.dart';
+import 'package:forkcast/domain/entities/enums.dart';
+import 'package:forkcast/domain/nutrients/catalog.dart';
 import 'package:forkcast/features/capture/capture_prompt_screen.dart';
 import 'package:forkcast/features/foods/custom_food_screen.dart';
 import 'package:forkcast/features/foods/food_detail_screen.dart';
@@ -14,6 +17,7 @@ import 'package:forkcast/features/settings/health_settings_screen.dart';
 import 'package:forkcast/features/settings/profile_screen.dart';
 import 'package:forkcast/features/settings/reminders_screen.dart';
 import 'package:forkcast/features/settings/settings_screen.dart';
+import 'package:forkcast/features/today/water.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../widget/widget_helpers.dart' show settle;
@@ -83,6 +87,14 @@ void screenShots(Brightness mode) {
     testWidgets('today and log, demo $m', skip: skip, (tester) async {
       final s = await pumpShots(tester, data: ShotData.demo, brightness: mode);
       await _scrollShots(s, '${m}_02_today_midday', pages: 4);
+      await _reveal(s, find.byType(WaterSection));
+      await Scrollable.ensureVisible(tester.element(find.byType(WaterSection)), alignment: .3);
+      await settle(tester, rounds: 2);
+      await s.shot('${m}_02_water');
+      await tester.tap(find.bySemanticsLabel('Water settings'));
+      await settle(tester);
+      await s.shot('${m}_02_water_settings');
+      await s.popAll();
       await s.tab(1);
       await _scrollShots(s, '${m}_03_pantry', pages: 2);
       await tester.tap(find.byType(JarTile).hitTestable().first);
@@ -99,6 +111,15 @@ void screenShots(Brightness mode) {
       await tester.tap(find.byType(FoodHitTile).first);
       await settle(tester);
       await s.shot('${m}_03_log_add_sheet');
+    });
+
+    testWidgets('my foods $m', skip: skip, (tester) async {
+      await _mine(await pumpShots(tester, data: ShotData.demo, brightness: mode), m);
+    });
+
+    testWidgets('tempo $m', skip: skip, (tester) async {
+      final s = await pumpShots(tester, data: ShotData.demo, brightness: mode);
+      await _tempo(s, m);
     });
 
     testWidgets('capture review $m', skip: skip, (tester) async {
@@ -201,6 +222,45 @@ void screenShots(Brightness mode) {
     });
 }
 
+/// My foods with foods in it.
+Future<void> _mine(Shooter s, String m) async {
+  final tester = s.tester;
+  await tester.runAsync(() => s.container.read(foodRepoProvider).createFood(name: 'House granola', source: FoodSource.custom, per100: const {NutrientKeys.energy: 450}));
+  await tester.tap(find.byKey(const Key('today-add-food')));
+  await settle(tester);
+  await tester.tap(find.text('My foods'));
+  await settle(tester);
+  await s.shot('${m}_13_my_foods');
+}
+
+/// Tempo empty, its review, and with foods waiting.
+Future<void> _tempo(Shooter s, String m) async {
+  final tester = s.tester;
+  s.clipboard(sampleCapture);
+  await tester.tap(find.byKey(const Key('today-add-food')));
+  await settle(tester);
+  final chip = find.text('Tempo');
+  await tester.drag(find.text('Verified'), const Offset(-60, 0));
+  await settle(tester);
+  await tester.tap(chip);
+  await settle(tester);
+  await s.shot('${m}_12_tempo_empty');
+  await tester.runAsync(() async {
+    final foods = s.container.read(foodRepoProvider);
+    for (final (name, kcal) in [('Couscous with lamb', 165.0), ('Lemon tart, one slice', 310.0)]) {
+      await foods.createFood(name: name, source: FoodSource.tempo, per100: {NutrientKeys.energy: kcal, NutrientKeys.protein: 8});
+    }
+  });
+  s.container.read(appActionsProvider).changed();
+  await settle(tester, rounds: 10);
+  await s.shot('${m}_12_tempo');
+  await tester.tap(find.byKey(const Key('tempo-paste')));
+  await settle(tester, rounds: 10);
+  await tester.scrollUntilVisible(find.byType(Switch), 200, scrollable: find.byType(Scrollable).last);
+  await settle(tester);
+  await s.shot('${m}_12_tempo_review');
+}
+
 void largeTextShots() {
   setUpAll(loadShotFonts);
   final skip = !shotsEnabled;
@@ -214,5 +274,16 @@ void largeTextShots() {
     await settle(tester, rounds: 8);
     await s.popAll();
     await _scrollShots(s, 'xl_07_game', pages: 2);
+  });
+
+  testWidgets('today on a small iPhone', skip: skip, (tester) async {
+    final s = await pumpShots(tester, data: ShotData.demo);
+    tester.view.physicalSize = const Size(375 * 3, 667 * 3);
+    await settle(tester);
+    await s.shot('se_02_today');
+  });
+
+  testWidgets('large text, tempo', skip: skip, (tester) async {
+    await _tempo(await pumpShots(tester, data: ShotData.demo, textScale: 1.8), 'xl');
   });
 }

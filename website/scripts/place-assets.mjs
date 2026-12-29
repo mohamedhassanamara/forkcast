@@ -12,16 +12,11 @@ const assets = join(dirname(fileURLToPath(import.meta.url)), '../src/assets');
 
 /** Site name → render name (without the light_/dark_ prefix). */
 const SCREENS = {
-  today: '02_today_midday_1',
-  portion: '03_log_add_sheet',
   pantry: '03_pantry_1',
   jar: '03_jar',
-  review: '04_capture_review_1',
   target: '06_progress_2',
-  week: '06_weekly_review_1',
   path: '07_game_2',
-  shop: '07_shop_1',
-  recipe: '09_recipe_full_1',
+  water: '02_water',
 };
 const ART = {
   ...Object.fromEntries(['egg', 'avocado', 'fish', 'broccoli', 'berries', 'rice', 'drumstick', 'tomato', 'citrus'].map((n) => [`food_${n}`, 240])),

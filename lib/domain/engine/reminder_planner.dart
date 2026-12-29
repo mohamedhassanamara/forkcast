@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:collection/collection.dart';
 import 'package:forkcast/domain/engine/dates.dart';
 import 'package:forkcast/domain/engine/walk_planner.dart';
 import 'package:forkcast/domain/entities/enums.dart';
@@ -10,7 +11,8 @@ enum ReminderType {
   meal(2, 'Meal logging'),
   walk(3, 'Walk quests'),
   closeDay(4, 'Close your day'),
-  checkIn(5, 'Weekly check-in');
+  checkIn(5, 'Weekly check-in'),
+  water(6, 'Water');
 
   const ReminderType(this.code, this.label);
   final int code;
@@ -63,6 +65,7 @@ class ReminderPlannerInput {
     this.enabled = const {},
     this.consecutiveIgnores = const {},
     this.maxPerDay = 6,
+    this.water,
   });
 
   final DateTime day;
@@ -83,7 +86,12 @@ class ReminderPlannerInput {
 
   /// Ignored-in-a-row counts per type, for adaptive frequency.
   final Map<ReminderType, int> consecutiveIgnores;
+
+  /// Daily cap for everything except water, which has its own rhythm.
   final int maxPerDay;
+
+  /// Null: no water reminders (target reached).
+  final ({DateTime? lastDrink, int everyMinutes})? water;
 }
 
 class ReminderPlan {
@@ -96,6 +104,15 @@ class ReminderPlan {
 
 abstract final class ReminderPlanner {
   static const ignoreThreshold = 5;
+
+  /// Water reminders per day at most (ids leave room for ten).
+  static const maxWater = 10;
+
+  static String _hours(int minutes) {
+    final h = minutes ~/ 60;
+    final half = minutes % 60 >= 30 ? '½' : '';
+    return '$h$half ${h == 1 && half.isEmpty ? 'hour' : 'hours'}';
+  }
 
   /// yyMMdd * 100 + type * 10 + index (fits in 32 bits).
   static int stableId(DateTime day, ReminderType type, int index) {
@@ -155,6 +172,23 @@ abstract final class ReminderPlanner {
       add(85, ReminderType.checkIn, 0, i.wakeMinute + 60, 'Weekly check-in', 'Your weekly verdict and next week’s plan are ready.', 'review');
     }
 
+    // Water does not fade when ignored: the user chose how long is too long.
+    final water = i.water;
+    if (water != null && i.enabled[ReminderType.water] != false) {
+      final wake = atMinute(day, i.wakeMinute);
+      final last = water.lastDrink;
+      final drank = last != null && sameDay(last, day);
+      final from = drank && last.isAfter(wake) ? last : wake;
+      final bed = i.sleepMinute <= i.wakeMinute ? i.sleepMinute + 24 * 60 : i.sleepMinute;
+      for (var k = 1; k <= maxWater; k++) {
+        final gap = water.everyMinutes * k;
+        final m = minuteOfDay(from) + gap;
+        // Nothing in the last hour before bed.
+        if (m > math.min(bed - 60, 24 * 60 - 1)) break;
+        add(0, ReminderType.water, k - 1, m, 'Time for some water', drank ? 'Your last glass was ${_hours(gap)} ago.' : 'Nothing logged yet today. A glass now is a good start.', 'water');
+      }
+    }
+
     final filtered = list.where((e) {
       final m = minuteOfDay(e.$2.at);
       if (!e.$2.at.isAfter(i.now)) return false;
@@ -162,7 +196,8 @@ abstract final class ReminderPlanner {
       return !inWindow(m, i.quietStart, i.quietEnd);
     }).toList()
       ..sort((a, b) => b.$1.compareTo(a.$1));
-    final kept = filtered.take(i.maxPerDay).map((e) => e.$2).toList()..sort((a, b) => a.at.compareTo(b.at));
+    bool isWater((int, PlannedNotification) e) => e.$2.type == ReminderType.water;
+    final kept = [...filtered.whereNot(isWater).take(i.maxPerDay), ...filtered.where(isWater)].map((e) => e.$2).toList()..sort((a, b) => a.at.compareTo(b.at));
     return ReminderPlan(kept, adaptations);
   }
 }

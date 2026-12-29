@@ -72,7 +72,7 @@ class _HealthSettingsScreenState extends ConsumerState<HealthSettingsScreen> {
               for (final row in [
                 FcRow(
                   icon: FcIcons.meal,
-                  title: 'Save meals to Health',
+                  title: 'Save meals and water to Health',
                   subtitle: 'Energy and every nutrient that is known',
                   chevron: false,
                   trailing: Switch(

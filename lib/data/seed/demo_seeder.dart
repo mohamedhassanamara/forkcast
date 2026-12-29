@@ -200,6 +200,11 @@ class DemoSeeder {
       }
       onProgress?.call((i + 1) / (days + 1));
     }
+    // A few glasses so far today.
+    for (final minute in [7 * 60 + 40, 9 * 60 + 30, 11 * 60 + 15, 12 * 60 + 40]) {
+      final at = atMinute(t, minute);
+      if (!at.isAfter(t)) await db.into(db.waterEntries).insert(WaterEntriesCompanion.insert(at: at, ml: 250));
+    }
     await engine.refresh(now: t);
   }
 

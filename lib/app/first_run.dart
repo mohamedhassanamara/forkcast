@@ -41,7 +41,7 @@ class _ReminderAsk extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) => SheetScaffold(
         title: 'A nudge when it helps?',
-        subtitle: 'Only for meals you haven’t logged and walks that are waiting. Never during quiet hours, and fewer if you ignore them. iOS asks next.',
+        subtitle: 'For meals you haven’t logged, walks that are waiting and long gaps without water. Never during quiet hours, and you can turn off each one. iOS asks next.',
         footer: Column(mainAxisSize: MainAxisSize.min, children: [
           FcButton(
             key: const Key('first-reminders'),

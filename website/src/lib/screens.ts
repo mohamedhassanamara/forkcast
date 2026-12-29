@@ -2,16 +2,11 @@ import type { ImageMetadata } from 'astro';
 
 /** Written by tool/website_assets.sh into src/assets/screenshots/{light,dark}/. Alt text says what each one shows. */
 export const SCREENS = {
-  today: 'Today in Forkcast: a plate with egg, toast, avocado and orange, a ring around it, 1,503 calories left, and what is left of protein, carbs and fat.',
-  portion: 'Adding roasted chicken breast: a ruler set to 160 grams, 264 calories, and the vitamins that portion adds.',
   pantry: 'The Pantry: rows of jars, one per vitamin or mineral, each filled to today’s share of its target, the emptiest first.',
   jar: 'The vitamin D jar, open: 2.7 of 15 micrograms, and foods that fill it, each with a plus button.',
-  review: 'A pasted meal on its plate: chicken and rice, 470 calories, one food marked as worth a look.',
   target: 'What your body uses: 2,074 calories a day, and each change of target with its reason and the days it came from.',
-  week: 'The weekly story, first page: A steady week, with the result of each day.',
   path: 'The season path: 28 stepping stones with Fig standing on today, the Plateau boss, and a 59-day logging streak.',
-  shop: 'The shop: a bow, scarf, sunglasses, hats and a crown for Fig, priced in coins earned in the app.',
-  recipe: 'A chili recipe: ingredients on a plate, 264 calories per serving, each ingredient with its weight.',
+  water: 'Water on Today: 1 of 2.7 liters, four of eleven drops filled, the last glass at 12:40, and a button that says Drank a glass.',
 } as const;
 
 export type ScreenName = keyof typeof SCREENS;

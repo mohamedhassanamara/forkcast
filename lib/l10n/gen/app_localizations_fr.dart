@@ -119,7 +119,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Aujourd\'hui, saisie, quêtes et clôture de la journée';
 
   @override
-  String get tourCaptureName => 'Coller depuis Gemini';
+  String get tourCaptureName => 'Coller depuis le chat IA';
 
   @override
   String get tourCaptureSummary =>
@@ -169,14 +169,14 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get tEssRingBody =>
-      'Tout ce que vous saisissez arrive dans l\'assiette. Le grand nombre indique ce qu\'il vous reste aujourd\'hui.';
+      'Tout ce que vous saisissez arrive dans l\'assiette. Le grand nombre indique ce qu\'il vous reste, et ce que vous avez mangé est juste dessous.';
 
   @override
   String get tEssMacrosTitle => 'Protéines, glucides, lipides';
 
   @override
   String get tEssMacrosBody =>
-      'Les barres se remplissent, les nombres montrent ce qu\'il reste. Les protéines aident à garder du muscle.';
+      'Chacun montre ce qu\'il reste, puis ce que vous avez mangé. Les protéines aident à garder du muscle.';
 
   @override
   String get tEssMicrosTitle => 'Vos bocaux les plus vides';
@@ -237,7 +237,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get tEssPasteBody =>
-      'Copiez la réponse de Gemini sur un repas, puis touchez ici. Tous les aliments arrivent d\'un coup.';
+      'Copiez la réponse de votre chat IA sur un repas, puis touchez ici. Tous les aliments arrivent d\'un coup.';
 
   @override
   String get tEssQuestsTitle => 'Quêtes et marches';
@@ -272,14 +272,14 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get tCapPromptBody =>
-      'Il apprend à Gemini comment répondre. Pendant la visite, rien n\'est copié.';
+      'Il apprend à l\'IA comment répondre. Pendant la visite, rien n\'est copié.';
 
   @override
   String get tCapPhotoTitle => 'Envoyez une photo';
 
   @override
   String get tCapPhotoBody =>
-      'Envoyez à Gemini une photo de votre assiette. Copiez sa réponse, puis revenez.';
+      'Envoyez à votre chat IA une photo de votre assiette. Copiez sa réponse, puis revenez.';
 
   @override
   String get tCapSampleTitle => 'Essayez un déjeuner exemple';
@@ -296,7 +296,7 @@ class AppLocalizationsFr extends AppLocalizations {
       'Les aliments corrects restent discrets. Ici, les calories ne correspondent pas aux protéines, glucides et lipides.';
 
   @override
-  String get tCapConfTitle => 'Quand Gemini hésite';
+  String get tCapConfTitle => 'Quand l\'IA hésite';
 
   @override
   String get tCapConfBody =>
@@ -335,7 +335,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get tFoodBadgesBody =>
-      'Les aliments vérifiés ont des valeurs mesurées, d\'autres viennent de Gemini. My foods regroupe les vôtres.';
+      'Les aliments vérifiés ont des valeurs mesurées. My foods regroupe ceux que vous avez créés ou gardés, et ceux de Tempo partent après 24 heures.';
 
   @override
   String get tFoodCookedTitle => 'Pesez le plat fini';
@@ -489,7 +489,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get tHealthConnectBody =>
-      'Forkcast lit le poids, les pas, le sommeil, le cœur et les entraînements. Il écrit vos repas et vos pesées.';
+      'Forkcast lit le poids, les pas, le sommeil, le cœur et les entraînements. Il écrit vos repas, votre eau et vos pesées.';
 
   @override
   String get tHealthStatusTitle => 'État de synchronisation';
@@ -503,7 +503,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get tHealthTypesBody =>
-      'Activez ou non chaque rappel : pesée, repas, marche, clôture de journée et bilan.';
+      'Activez ou non chaque rappel : pesée, repas, eau, marche, clôture de journée et bilan.';
 
   @override
   String get tHealthQuietTitle => 'Heures calmes, limite';

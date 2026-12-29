@@ -2,7 +2,7 @@ import SwiftUI
 import UIKit
 import UniformTypeIdentifiers
 
-/// Takes a shared Gemini reply and leaves it for the app, which opens the
+/// Takes a shared AI chat reply and leaves it for the app, which opens the
 /// review the next time it comes forward. Nothing leaves the iPhone.
 @objc(ShareViewController)
 final class ShareViewController: UIViewController {
@@ -44,7 +44,7 @@ private struct ShareCard: View {
         .font(.system(size: 44)).foregroundStyle(saved ? Color.green : Color.orange).accessibilityHidden(true)
       Text(saved ? "Your meal is waiting" : "No meal in there")
         .font(.system(.title2, design: .rounded).weight(.bold))
-      Text(saved ? "Open Forkcast to check it and save." : "Share the reply that has the code block in it. Forkcast’s prompt makes Gemini write one.")
+      Text(saved ? "Open Forkcast to check it and save." : "Share the reply that has the code block in it. Forkcast’s prompt makes the AI write one.")
         .font(.system(.body, design: .rounded)).foregroundStyle(.secondary).multilineTextAlignment(.center)
       Button(action: done) {
         Text("Done").font(.system(.headline, design: .rounded)).frame(maxWidth: .infinity, minHeight: 50)

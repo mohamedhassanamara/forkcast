@@ -15,10 +15,10 @@ import 'package:material_ui/material_ui.dart';
 
 /// Paste → parse → review. Every paste is stored as a capture batch.
 abstract final class PasteFlow {
-  static Future<void> fromClipboard(BuildContext context, WidgetRef ref, {LogTarget? target}) async {
+  static Future<void> fromClipboard(BuildContext context, WidgetRef ref, {LogTarget? target, bool tempo = false}) async {
     final text = await readClipboardOrAsk(context);
     if (text == null || !context.mounted) return;
-    await fromText(context, ref, text, target: target);
+    await fromText(context, ref, text, target: target, tempo: tempo);
   }
 
   /// Clipboard text, or — when the clipboard is empty or iOS paste access is
@@ -27,7 +27,7 @@ abstract final class PasteFlow {
   static Future<String?> readClipboardOrAsk(
     BuildContext context, {
     String title = 'Paste your meal',
-    String hint = 'Paste Gemini’s reply here',
+    String hint = 'Paste the AI’s reply here',
     String action = 'Read it',
   }) async {
     // With Apple's button in the sheet there is no need to ask for access.
@@ -40,13 +40,13 @@ abstract final class PasteFlow {
     return text.isEmpty ? null : text;
   }
 
-  static Future<void> fromText(BuildContext context, WidgetRef ref, String text, {LogTarget? target}) async {
+  static Future<void> fromText(BuildContext context, WidgetRef ref, String text, {LogTarget? target, bool tempo = false}) async {
     final capture = ref.read(captureServiceProvider);
     final now = ref.read(clockProvider)();
     var raw = text;
     var result = capture.parse(raw);
     var batchId = await capture.storeBatch(raw, result);
-    // Broken: explain, let it be fixed by hand or by Gemini, then go on.
+    // Broken: explain, let it be fixed by hand or by the AI, then go on.
     while (!result.ok && result.itemCount == 0) {
       await capture.setBatchResult(batchId, 'failed');
       if (!context.mounted) return;
@@ -66,7 +66,7 @@ abstract final class PasteFlow {
     );
     if (!context.mounted) return;
     await Navigator.of(context).push(MaterialPageRoute<void>(
-      builder: (_) => CaptureReviewScreen(batchId: batchId, result: result, items: items),
+      builder: (_) => CaptureReviewScreen(batchId: batchId, result: result, items: items, tempo: tempo || result.tempo),
       fullscreenDialog: true,
     ));
   }
@@ -108,7 +108,7 @@ class _UnreadableState extends State<_Unreadable> {
         if (_editing)
           FcButton(key: const Key('repair-retry'), label: 'Try again', onPressed: () => Navigator.pop(context, _text.text))
         else
-          FcButton(key: const Key('repair-copy'), label: _copied ? 'Copied. Paste it in Gemini' : 'Copy a message for Gemini', icon: _copied ? FcIcons.check : FcIcons.copy, onPressed: _copy),
+          FcButton(key: const Key('repair-copy'), label: _copied ? 'Copied. Paste it in your chat' : 'Copy a message for the AI', icon: _copied ? FcIcons.check : FcIcons.copy, onPressed: _copy),
         Gap.v4,
         if (!_editing)
           FcButton.tertiary(
@@ -125,7 +125,7 @@ class _UnreadableState extends State<_Unreadable> {
           TextField(controller: _text, autofocus: true, autocorrect: false, minLines: 6, maxLines: 10, style: FcType.mono.tint(c.textPrimary))
         else ...[
           for (final i in widget.result.errors.take(2)) Padding(padding: Insets.only(b: Space.x2), child: Text(i.message, style: FcType.subhead.tint(c.textPrimary))),
-          Text('Nothing was logged. Your text is kept under Settings, Paste from Gemini.', style: FcType.footnote.tint(c.textSecondary)),
+          Text('Nothing was logged. Your text is kept under Settings, Paste from AI chat.', style: FcType.footnote.tint(c.textSecondary)),
         ],
       ]),
     );
@@ -155,7 +155,7 @@ class _ManualPasteState extends State<_ManualPaste> {
     final c = context.fc;
     return SheetScaffold(
       title: widget.title,
-      subtitle: SystemPasteButton.available ? 'Copy Gemini’s reply first, then tap Paste.' : 'The clipboard is empty, or iOS didn’t allow reading it. Press and hold below, then choose Paste.',
+      subtitle: SystemPasteButton.available ? 'Copy your AI chat’s reply first, then tap Paste.' : 'The clipboard is empty, or iOS didn’t allow reading it. Press and hold below, then choose Paste.',
       footer: Column(mainAxisSize: MainAxisSize.min, children: [
         FcButton(key: const Key('manual-paste-review'), label: widget.action, onPressed: _text.text.trim().isEmpty ? null : () => Navigator.pop(context, _text.text)),
         Gap.v4,

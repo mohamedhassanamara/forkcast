@@ -284,7 +284,7 @@ abstract class AppLocalizations {
   /// No description provided for @tourCaptureName.
   ///
   /// In en, this message translates to:
-  /// **'Paste from Gemini'**
+  /// **'Paste from AI chat'**
   String get tourCaptureName;
 
   /// No description provided for @tourCaptureSummary.
@@ -374,7 +374,7 @@ abstract class AppLocalizations {
   /// No description provided for @tEssRingBody.
   ///
   /// In en, this message translates to:
-  /// **'Everything you log lands on the plate. The big number is what you have left today.'**
+  /// **'Everything you log lands on the plate. The big number is what you have left, and what you ate is under it.'**
   String get tEssRingBody;
 
   /// No description provided for @tEssMacrosTitle.
@@ -386,7 +386,7 @@ abstract class AppLocalizations {
   /// No description provided for @tEssMacrosBody.
   ///
   /// In en, this message translates to:
-  /// **'The bars fill as you eat, the numbers show what is left. Protein helps you keep muscle.'**
+  /// **'Each shows what is left, then what you ate. Protein helps you keep muscle.'**
   String get tEssMacrosBody;
 
   /// No description provided for @tEssMicrosTitle.
@@ -494,7 +494,7 @@ abstract class AppLocalizations {
   /// No description provided for @tEssPasteBody.
   ///
   /// In en, this message translates to:
-  /// **'Copy Gemini\'s answer about a meal, then tap here. Every food arrives at once.'**
+  /// **'Copy your AI chat\'s answer about a meal, then tap here. Every food arrives at once.'**
   String get tEssPasteBody;
 
   /// No description provided for @tEssQuestsTitle.
@@ -554,7 +554,7 @@ abstract class AppLocalizations {
   /// No description provided for @tCapPromptBody.
   ///
   /// In en, this message translates to:
-  /// **'It teaches Gemini how to answer. In the tour, nothing is copied.'**
+  /// **'It teaches the AI how to answer. In the tour, nothing is copied.'**
   String get tCapPromptBody;
 
   /// No description provided for @tCapPhotoTitle.
@@ -566,7 +566,7 @@ abstract class AppLocalizations {
   /// No description provided for @tCapPhotoBody.
   ///
   /// In en, this message translates to:
-  /// **'Send Gemini a photo of your plate. Then copy its answer and come back.'**
+  /// **'Send your AI chat a photo of your plate. Then copy its answer and come back.'**
   String get tCapPhotoBody;
 
   /// No description provided for @tCapSampleTitle.
@@ -596,7 +596,7 @@ abstract class AppLocalizations {
   /// No description provided for @tCapConfTitle.
   ///
   /// In en, this message translates to:
-  /// **'When Gemini wasn\'t sure'**
+  /// **'When the AI wasn\'t sure'**
   String get tCapConfTitle;
 
   /// No description provided for @tCapConfBody.
@@ -662,7 +662,7 @@ abstract class AppLocalizations {
   /// No description provided for @tFoodBadgesBody.
   ///
   /// In en, this message translates to:
-  /// **'Verified foods have measured values, others came from Gemini. My foods are the ones you made.'**
+  /// **'Verified foods have measured values. My foods are the ones you made or kept, and Tempo foods leave after 24 hours.'**
   String get tFoodBadgesBody;
 
   /// No description provided for @tFoodCookedTitle.
@@ -926,7 +926,7 @@ abstract class AppLocalizations {
   /// No description provided for @tHealthConnectBody.
   ///
   /// In en, this message translates to:
-  /// **'Forkcast reads weight, steps, sleep, heart rate and workouts. It writes your meals and weigh-ins.'**
+  /// **'Forkcast reads weight, steps, sleep, heart rate and workouts. It writes your meals, water and weigh-ins.'**
   String get tHealthConnectBody;
 
   /// No description provided for @tHealthStatusTitle.
@@ -950,7 +950,7 @@ abstract class AppLocalizations {
   /// No description provided for @tHealthTypesBody.
   ///
   /// In en, this message translates to:
-  /// **'Turn each nudge on or off: weigh-ins, meals, walks, closing the day and check-ins.'**
+  /// **'Turn each nudge on or off: weigh-ins, meals, water, walks, closing the day and check-ins.'**
   String get tHealthTypesBody;
 
   /// No description provided for @tHealthQuietTitle.

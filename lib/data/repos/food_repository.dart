@@ -10,7 +10,7 @@ import 'package:forkcast/domain/nutrients/catalog.dart';
 import 'package:forkcast/domain/nutrients/nutrient_math.dart';
 import 'package:forkcast/domain/recipes/recipe_math.dart';
 
-enum FoodFilter { all, verified, mine, ai, recipes }
+enum FoodFilter { all, verified, mine, tempo, recipes }
 
 class FoodHit {
   const FoodHit({
@@ -25,6 +25,7 @@ class FoodHit {
     this.uses = 0,
     this.group,
     this.lastGrams,
+    this.leavesAt,
   });
 
   final int id;
@@ -43,8 +44,12 @@ class FoodHit {
   /// Amount logged last time, for one-tap adds.
   final double? lastGrams;
 
+  /// When a Tempo food stops being offered. Null for every other food.
+  final DateTime? leavesAt;
+
   FoodHit withUse(FoodUse u) => FoodHit(
       lastGrams: u.lastGrams,
+      leavesAt: leavesAt,
       id: id, name: name, source: source, verified: verified, kcalPer100: kcalPer100, proteinPer100: proteinPer100, isRecipe: isRecipe, brand: brand, uses: u.count, group: group);
 }
 
@@ -79,8 +84,17 @@ class RecipeDetail {
 }
 
 class FoodRepository {
-  FoodRepository(this.db);
+  FoodRepository(this.db, {this.clock = DateTime.now});
   final AppDatabase db;
+  final DateTime Function() clock;
+
+  /// How long a Tempo food is offered.
+  static const tempoLife = Duration(hours: 24);
+
+  /// Until when a food is offered; null means always. The row itself stays, so
+  /// meals and recipes made with it keep working.
+  static DateTime? leavesAt(String source, DateTime createdAt) => source == 'tempo' ? createdAt.add(tempoLife) : null;
+  bool offered(Food f) => !f.archived && (leavesAt(f.source, f.createdAt)?.isAfter(clock()) ?? true);
 
   List<({int id, String name, NutrientMap per100})>? _verifiedCache;
 
@@ -94,6 +108,7 @@ class FoodRepository {
         FoodSource.ciqual => 'ciqual',
         FoodSource.custom => 'custom',
         FoodSource.aiCapture => 'ai_capture',
+        FoodSource.tempo => 'tempo',
         FoodSource.external => 'external',
       };
 
@@ -157,7 +172,7 @@ class FoodRepository {
             sourceRef: Value(sourceRef),
             verified: Value(verified),
             defaultServingG: Value(defaultServingG),
-            createdAt: DateTime.now(),
+            createdAt: clock(),
           ));
       await _writeNutrients(id, per100);
       await db.batch((b) => b.insertAll(db.foodPortions, [
@@ -271,6 +286,7 @@ class FoodRepository {
             proteinPer100: r.readNullable<double>('protein'),
             brand: r.readNullable<String>('brand'),
             group: r.readNullable<String>('food_group'),
+            leavesAt: leavesAt(r.read<String>('source'), r.read<DateTime>('created_at')),
           ),
           FoodSearch.words('${r.read<String>('name')} ${r.readNullable<String>('brand') ?? ''}'),
         ),
@@ -308,15 +324,16 @@ class FoodRepository {
     final q = FoodSearch.words(query);
     final scored = <(double, FoodHit)>[];
     if (filter != FoodFilter.recipes) {
+      final offeredAt = clock();
       for (final f in await _searchIndex()) {
         final h = f.hit;
         final keep = switch (filter) {
           FoodFilter.verified => h.verified,
-          FoodFilter.mine => h.source == 'custom',
-          FoodFilter.ai => h.source == 'ai_capture',
+          FoodFilter.mine => h.source == 'custom' || h.source == 'ai_capture',
+          FoodFilter.tempo => h.leavesAt != null,
           _ => true,
         };
-        if (!keep) continue;
+        if (!keep || !(h.leavesAt?.isAfter(offeredAt) ?? true)) continue;
         final m = FoodSearch.match(q, f.words);
         if (m == null) continue;
         final u = uses[h.id] ?? const FoodUse();

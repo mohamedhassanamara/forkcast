@@ -27,7 +27,7 @@ void _v1(CommonDatabase raw) {
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
 
-  test('v1 → v2 keeps every row, writes a backup first and fixes only own foods', () async {
+  test('v1 → latest keeps every row, writes a backup first and fixes only own foods', () async {
     final backups = <String>[];
     final db = AppDatabase(NativeDatabase.memory(setup: _v1), writeBackup: (from, json) async {
       expect(from, 1);
@@ -46,6 +46,7 @@ void main() {
     expect((await foods.per100(2))['carbs_g'], 5, reason: 'verified foods are untouched');
     expect((await foods.per100(3))['carbs_g'], 60);
 
+    expect(await db.select(db.waterEntries).get(), isEmpty);
     expect(await db.select(db.purchases).get(), isEmpty);
     expect(await db.select(db.foodCorrections).get(), isEmpty);
     expect(await db.select(db.ignoredSamples).get(), isEmpty);
@@ -60,6 +61,30 @@ void main() {
     expect((await LogRepository(fresh).get(7))!.nutrientsJson, entry.nutrientsJson);
     expect((await FoodRepository(fresh).per100(1))['carbs_g'], 25);
     await fresh.close();
+    await db.close();
+  });
+
+  test('v2 → v3 keeps the profile and weigh-ins and adds water', () async {
+    final db = AppDatabase(
+      NativeDatabase.memory(setup: (raw) {
+        if (raw.userVersion != 0) return;
+        _v1(raw);
+        raw
+          ..execute('ALTER TABLE weight_entries ADD COLUMN body_fat_uuid TEXT NULL')
+          ..execute('CREATE TABLE food_corrections (name_key TEXT NOT NULL, rename TEXT NULL, food_id INTEGER NULL, grams_ratio REAL NULL, uses INTEGER NOT NULL DEFAULT 1, updated_at INTEGER NOT NULL, PRIMARY KEY (name_key))')
+          ..execute('CREATE TABLE purchases (item_id TEXT NOT NULL, price INTEGER NOT NULL, bought_at INTEGER NOT NULL, PRIMARY KEY (item_id))')
+          ..execute('CREATE TABLE ignored_samples (uuid TEXT NOT NULL, PRIMARY KEY (uuid))')
+          ..execute("INSERT INTO user_profiles (id, sex, birth_date, height_cm, activity_level, goal_type, goal_rate_kg_week, start_weight_kg, health_enabled, created_at) VALUES (1, 'male', 673833600, 180, 'moderate', 'lose', 0.5, 92, 1, 1760000000)")
+          ..userVersion = 2;
+      }),
+      writeBackup: (from, _) async => expect(from, 2),
+    );
+    final p = await db.select(db.userProfiles).getSingle();
+    expect((p.startWeightKg, p.healthEnabled), (92, true));
+    expect((p.waterTargetMl, p.waterGlassMl, p.waterReminderMinutes), (null, 250, 120));
+    expect((await db.select(db.weightEntries).getSingle()).kg, 91.35);
+    await db.into(db.waterEntries).insert(WaterEntriesCompanion.insert(at: DateTime(2026, 12, 29, 8), ml: 250));
+    expect(await db.select(db.waterEntries).get(), hasLength(1));
     await db.close();
   });
 

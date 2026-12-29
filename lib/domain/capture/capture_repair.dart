@@ -8,7 +8,7 @@ abstract final class CaptureRepair {
     final t = raw.trim();
     final opens = '{'.allMatches(t).length + '['.allMatches(t).length;
     final closes = '}'.allMatches(t).length + ']'.allMatches(t).length;
-    if (!t.contains('{')) return 'This is ordinary text. Forkcast needs the code block Gemini writes when it has the prompt.';
+    if (!t.contains('{')) return 'This is ordinary text. Forkcast needs the code block the AI writes when it has the prompt.';
     if (opens > closes) return 'The end is missing. The reply was cut off, or only part of it was copied.';
     if (codes.contains(IssueCode.noItems)) return 'The reply came through, but there is no food in it.';
     if (codes.contains(IssueCode.unknownSchema)) return 'This is data, but not a meal in the form Forkcast reads.';

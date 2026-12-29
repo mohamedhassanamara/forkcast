@@ -57,6 +57,7 @@ abstract class HealthGateway {
   Future<bool> deleteSamples(List<String> uuids);
   Future<String?> writeWeight(DateTime at, double kg);
   Future<String?> writeBodyFat(DateTime at, double pct);
+  Future<String?> writeWater(DateTime at, int ml);
 
   Future<List<WeightReading>> readWeights(DateTime from, DateTime to);
   Future<List<HourlySteps>> readHourlySteps(DateTime from, DateTime to);
@@ -87,6 +88,8 @@ class NoHealthGateway implements HealthGateway {
   Future<String?> writeWeight(DateTime at, double kg) async => null;
   @override
   Future<String?> writeBodyFat(DateTime at, double pct) async => null;
+  @override
+  Future<String?> writeWater(DateTime at, int ml) async => null;
   @override
   Future<List<WeightReading>> readWeights(DateTime from, DateTime to) async => [];
   @override
@@ -163,6 +166,14 @@ class FakeHealthGateway implements HealthGateway {
   Future<String?> writeBodyFat(DateTime at, double pct) async {
     final id = _uuid();
     samples[id] = (type: 'body_fat', at: at, value: pct, sourceId: ownSourceId);
+    return id;
+  }
+
+  @override
+  Future<String?> writeWater(DateTime at, int ml) async {
+    if (failWrites) throw StateError('Health write failed');
+    final id = _uuid();
+    samples[id] = (type: 'water', at: at, value: ml.toDouble(), sourceId: ownSourceId);
     return id;
   }
 

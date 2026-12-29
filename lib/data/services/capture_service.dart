@@ -96,7 +96,7 @@ class CaptureService {
       final id = c.foodId;
       if (id == null || own.containsKey(id)) continue;
       final d = await foods.detail(id);
-      if (d != null && !d.food.archived) own[id] = (id: id, name: d.food.name, per100: d.per100, score: 1);
+      if (d != null && foods.offered(d.food)) own[id] = (id: id, name: d.food.name, per100: d.per100, score: 1);
     }
     final out = <ReviewItem>[];
     void add(CaptureItem i, MealSlot? meal, DateTime? at, {bool log = true}) {
@@ -130,21 +130,24 @@ class CaptureService {
     return out;
   }
 
-  /// Persist reviewed items: log entries and/or reusable foods.
-  Future<({List<int> ids, int logged, int foodsCreated})> save(int batchId, List<ReviewItem> items) async {
+  /// Persist reviewed items: log entries and/or reusable foods. With [tempo],
+  /// what is not kept for good can still be found for 24 hours.
+  Future<({List<int> ids, int logged, int foodsCreated, int tempo})> save(int batchId, List<ReviewItem> items, {bool tempo = false}) async {
     final ids = <int>[];
     var created = 0;
+    var passing = 0;
     for (final it in items) {
       final g = it.grams ?? it.source.grams;
       if (g == null || g <= 0) continue;
       int? foodId;
       if (it.useVerified && it.match != null) foodId = it.match!.id;
-      if (it.saveAsFood && !(it.useVerified && it.match != null)) {
+      final keep = it.saveAsFood;
+      if ((keep || (tempo && it.logIt)) && !(it.useVerified && it.match != null)) {
         final per100 = it.per100;
         if (per100 != null) {
           foodId = await foods.createFood(
             name: it.name,
-            source: FoodSource.aiCapture,
+            source: keep ? FoodSource.aiCapture : FoodSource.tempo,
             per100: per100,
             brand: it.source.brand,
             defaultServingG: g,
@@ -153,7 +156,7 @@ class CaptureService {
               if (it.source.householdMeasure != null && it.source.portions.isEmpty) PortionOption(it.source.householdMeasure!, g),
             ],
           );
-          created++;
+          keep ? created++ : passing++;
         }
       }
       if (it.logIt) {
@@ -173,7 +176,7 @@ class CaptureService {
     }
     await _learn(items);
     await setBatchResult(batchId, 'saved');
-    return (ids: ids, logged: ids.length, foodsCreated: created);
+    return (ids: ids, logged: ids.length, foodsCreated: created, tempo: passing);
   }
 
   static String correctionKey(String name) => name.toLowerCase().replaceAll(RegExp(r'\s+'), ' ').trim();

@@ -106,7 +106,7 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
               Gap.v12,
               FcSegmented<_Range>(values: _Range.values, selected: _range, label: (r) => r.label, onChanged: (r) => setState(() => _range = r)),
               Gap.v8,
-              Text('Dots are single mornings, the line is the trend. Only the line counts.', style: FcType.footnote.tint(c.textSecondary)),
+              Text('Dots are single mornings, the line is the trend. It moves slowly on purpose: one morning shifts it by about a tenth.', style: FcType.footnote.tint(c.textSecondary)),
             ],
             const SizedBox(height: Space.x12),
             TourAnchor(target: TourTarget.progressEngineState, child: needs.met ? _Burn(dash: dash) : _Needs(needs: needs)),
@@ -143,7 +143,8 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
   }
 }
 
-/// One sentence on the trend, the number, and what it means for the goal.
+/// The last reading as the scale gave it, then the trend and what it means
+/// for the goal. The trend barely moves in a day, so it never stands alone.
 class _Hero extends StatelessWidget {
   const _Hero({required this.dash, required this.days, required this.imperial, required this.hide});
   final Dashboard dash;
@@ -166,6 +167,8 @@ class _Hero extends StatelessWidget {
     final c = context.fc;
     final p = dash.profile;
     final latest = dash.trend.latest!;
+    final reading = dash.latestWeighIn!;
+    final when = sameDay(reading.at, dash.today) ? 'Today at ${Fmt.time(reading.at)}' : Fmt.day(reading.at);
     final unit = imperial ? 'lb' : 'kg';
     double conv(double kg) => imperial ? kg / kgPerLb : kg;
     final from = addDays(dash.today, -days);
@@ -181,16 +184,21 @@ class _Hero extends StatelessWidget {
                 : '${conv(change).abs().toStringAsFixed(1)} $unit ${change < 0 ? 'down' : 'up'} $since';
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Semantics(
-        label: hide ? 'Weight hidden' : 'Trend weight ${conv(latest).toStringAsFixed(1)} $unit',
+        label: hide ? 'Weight hidden' : 'Last weigh-in ${conv(reading.kg).toStringAsFixed(1)} $unit, $when',
         excludeSemantics: true,
         child: hide
             ? Text(verdict(dash.drift.state), style: FcType.display.tint(c.textPrimary))
             : Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
-                Flexible(child: FittedBox(fit: BoxFit.scaleDown, child: CountUp(conv(latest), decimals: 1, style: FcType.hero.tint(c.textPrimary)))),
+                Flexible(child: FittedBox(fit: BoxFit.scaleDown, child: CountUp(conv(reading.kg), decimals: 1, style: FcType.hero.tint(c.textPrimary)))),
                 Gap.h8,
                 Text(unit, style: FcType.title2.tint(c.textSecondary)),
               ]),
       ),
+      if (!hide) ...[
+        ExcludeSemantics(child: Text('$when${reading.source == 'health' ? ', from Apple Health' : ''}', style: FcType.subhead.tint(c.textSecondary))),
+        Gap.v8,
+        Text('Trend ${conv(latest).toStringAsFixed(1)} $unit', style: FcType.headline.tabular.tint(c.textPrimary)),
+      ],
       AnimatedSwitcher(
         duration: Motion.base,
         layoutBuilder: (child, old) => Stack(alignment: Alignment.topLeft, children: [...old, ?child]),

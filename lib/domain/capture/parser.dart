@@ -162,6 +162,7 @@ class CaptureParser {
       meal: MealSlot.tryParse((map['meal'] ?? map['meal_type'] ?? map['slot'])?.toString()),
       eatenAt: eatenAt,
       notes: _str(map['notes']),
+      tempo: _bool(map['tempo']),
       items: items,
     );
   }

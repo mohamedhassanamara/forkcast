@@ -2,6 +2,7 @@ import 'package:forkcast/domain/nutrients/catalog.dart';
 import 'package:intl/intl.dart';
 
 const kgPerLb = 0.45359237;
+const mlPerFlOz = 29.5735;
 
 abstract final class Fmt {
   static final _int = NumberFormat.decimalPattern();
@@ -21,6 +22,14 @@ abstract final class Fmt {
 
   static String weight(double kg, {required bool imperial, int digits = 1}) =>
       imperial ? '${(kg / kgPerLb).toStringAsFixed(digits)} lb' : '${kg.toStringAsFixed(digits)} kg';
+
+  /// "750 ml", "1.25 L" or "42 fl oz".
+  static String water(int ml, {required bool imperial}) {
+    if (imperial) return '${(ml / mlPerFlOz).round()} fl oz';
+    if (ml < 1000) return '$ml ml';
+    final l = (ml / 1000).toStringAsFixed(2);
+    return '${l.endsWith('0') ? l.substring(0, l.length - 1) : l} L';
+  }
 
   static String rate(double kgPerWeek, {required bool imperial}) {
     final v = imperial ? kgPerWeek / kgPerLb : kgPerWeek;

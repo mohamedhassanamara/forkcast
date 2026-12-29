@@ -125,6 +125,7 @@ class _HomeShellState extends ConsumerState<HomeShell> with WidgetsBindingObserv
       });
     } else {
       tabs.go(AppTab.today);
+      if (payload.startsWith('water') && payload.contains('add=1')) unawaited(ref.read(appActionsProvider).drink());
     }
   }
 
@@ -209,7 +210,7 @@ class _PastePill extends StatelessWidget {
             : Pressable(
           key: const Key('paste-capture'),
           onTap: onTap,
-          semanticLabel: ready ? 'Paste the meal you copied' : 'Paste a meal from Gemini',
+          semanticLabel: ready ? 'Paste the meal you copied' : 'Paste a meal from your AI chat',
           child: AnimatedContainer(
             duration: Motion.base,
             constraints: const BoxConstraints(minHeight: Sizes.button - Space.x1),
@@ -218,7 +219,7 @@ class _PastePill extends StatelessWidget {
             child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
               Icon(FcIcons.paste, size: Sizes.icon, color: ink),
               Gap.h8,
-              Flexible(child: FittedBox(fit: BoxFit.scaleDown, child: Text(ready ? 'Paste what you copied' : 'Paste from Gemini', style: FcType.headline.tint(ink), maxLines: 1))),
+              Flexible(child: FittedBox(fit: BoxFit.scaleDown, child: Text(ready ? 'Paste what you copied' : 'Paste from AI chat', style: FcType.headline.tint(ink), maxLines: 1))),
             ]),
           ),
         ),

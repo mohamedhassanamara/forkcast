@@ -34,8 +34,8 @@ const ranks = ['Sprout', 'Forager', 'Hunter', 'Chef', 'Alchemist', 'Titan'];
       <div class="hero__copy">
         <h1 id="hero-title"><span class="visually-hidden">{config.siteName}: </span>Eat well.<br />See it work.</h1>
         <p class="lead">
-          Log a meal in seconds, see what’s really in it, and get a daily target that learns from you. Forkcast is a food, vitamin and
-          weight tracker for iPhone.
+          Log a meal in seconds, see what’s really in it, and get a daily target that learns from you. Forkcast is a food, vitamin,
+          water and weight tracker for iPhone.
         </p>
         <Cta />
         <p class="hero__note">No account. No ads. Everything stays on your phone.</p>
@@ -52,7 +52,7 @@ const ranks = ['Sprout', 'Forager', 'Hunter', 'Chef', 'Alchemist', 'Titan'];
       <div class="scene__copy">
         <h2 id="paste-title">Paste. The table sets itself.</h2>
         <p class="lead">
-          Show your lunch to Gemini with Forkcast’s prompt and copy the reply. One tap on Paste, and every food lands on your plate,
+          Show your lunch to your favorite AI chat with Forkcast’s prompt and copy the reply. One tap on Paste, and every food lands on your plate,
           weighed and counted.
         </p>
       </div>
@@ -69,10 +69,10 @@ const ranks = ['Sprout', 'Forager', 'Hunter', 'Chef', 'Alchemist', 'Titan'];
   </section>
   <div class="band band--coral">
     <div class="container duo">
-      <Clip src={pasteClip} poster={pasteStill} label="A reply from Gemini is pasted, four foods land on the plate, the calories count up to 596, and one tap adds them to lunch." />
+      <Clip src={pasteClip} poster={pasteStill} label="A reply from an AI chat is pasted, four foods land on the plate, the calories count up to 596, and one tap adds them to lunch." />
       <div class="points">
         <h3>Only what needs you stands out</h3>
-        <p>A good capture is saved with one more tap. If a weight is missing or Gemini wasn’t sure, that food says so, and nothing else does.</p>
+        <p>A good capture is saved with one more tap. If a weight is missing or the AI wasn’t sure, that food says so, and nothing else does.</p>
         <h3>Swap a guess for a fact</h3>
         <p>Forkcast finds the matching food among 369 from the USDA database and shows what would change before you swap.</p>
         <h3>It remembers your corrections</h3>
@@ -100,7 +100,7 @@ const ranks = ['Sprout', 'Forager', 'Hunter', 'Chef', 'Alchemist', 'Titan'];
             diet.
           </p>
           <h3>Verified means measured</h3>
-          <p>Verified foods come from USDA FoodData Central. Estimates from Gemini are marked as estimates, every time.</p>
+          <p>Verified foods come from USDA FoodData Central. AI estimates are marked as estimates, every time.</p>
           <h3>Recipes that feel like cooking</h3>
           <p>Ingredients drop on the plate and the totals move. Weigh the finished pot, and each serving is right.</p>
         </div>
@@ -135,6 +135,26 @@ const ranks = ['Sprout', 'Forager', 'Hunter', 'Chef', 'Alchemist', 'Titan'];
           <p>There is a minimum your target can’t go below, and a limit to how fast you lose or gain.</p>
           <h3>Walks before cuts</h3>
           <p>When progress stalls, Forkcast plans short walks into your day before it suggests eating less.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="water" class="section" aria-labelledby="water-title" data-scene>
+    <div class="container">
+      <header class="section__header">
+        <h2 id="water-title">Water, one glass at a time.</h2>
+        <p class="lead">Forkcast suggests how much to drink from your weight and the season, a little more in summer. Tap once for every glass.</p>
+      </header>
+      <div class="duo duo--flip">
+        <Phone><ThemedShot name="water" sizes="(min-width: 768px) 300px, 70vw" /></Phone>
+        <div class="points">
+          <h3>A nudge when it’s been too long</h3>
+          <p>Two hours without a glass? You get a reminder, and can log the glass right from it. You choose how long is too long, and it stops once you reach your target.</p>
+          <h3>Saved to Apple Health</h3>
+          <p>Every glass goes to Apple Health if you connect it, and water from your other apps counts too.</p>
+          <h3>Your glass, your target</h3>
+          <p>Set the size you really drink from, or a target of your own.</p>
         </div>
       </div>
     </div>
@@ -231,9 +251,9 @@ const ranks = ['Sprout', 'Forager', 'Hunter', 'Chef', 'Alchemist', 'Titan'];
     <div class="container more">
       <h2 id="more-title">And the rest of the kitchen</h2>
       <dl class="more__list">
-        <div><dt>Apple Health, both ways</dt><dd>Reads your weight, steps and sleep, writes your meals. You choose each type.</dd></div>
+        <div><dt>Apple Health, both ways</dt><dd>Reads your weight, steps and sleep, writes your meals, water and weigh-ins. You choose each type.</dd></div>
         <div><dt>On your Home Screen</dt><dd>Widgets for calories and protein left, on the Lock Screen too.</dd></div>
-        <div><dt>From the share sheet</dt><dd>Send Gemini’s reply straight to Forkcast.</dd></div>
+        <div><dt>From the share sheet</dt><dd>Send your AI chat’s reply straight to Forkcast.</dd></div>
         <div><dt>Your week, as a story</dt><dd>A minute to read, with a plan for the next one at the end.</dd></div>
         <div><dt>Reminders that check first</dt><dd>Nothing for a meal you already logged, and quiet at night.</dd></div>
         <div><dt>Backups you own</dt><dd>One file with everything in it. Take it wherever you like.</dd></div>

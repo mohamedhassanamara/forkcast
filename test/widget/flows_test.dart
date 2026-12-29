@@ -11,6 +11,7 @@ import 'package:forkcast/domain/engine/day_scoring.dart';
 import 'package:forkcast/domain/entities/enums.dart';
 import 'package:forkcast/domain/nutrients/catalog.dart';
 import 'package:forkcast/domain/nutrients/nutrient_math.dart';
+import 'package:forkcast/features/foods/custom_food_screen.dart';
 import 'package:forkcast/features/game/celebrations.dart';
 import 'package:forkcast/features/pantry/pantry_screen.dart';
 import 'package:forkcast/features/today/close_day.dart';
@@ -197,6 +198,55 @@ void main() {
     await tester.tap(find.text('Continue'));
     await settle(tester, rounds: 20);
     expect(find.byType(MomentScreen), findsOneWidget, reason: 'three days logged in a row');
+  });
+
+  testWidgets('Today shows what was eaten as well as what is left', (tester) async {
+    final app = await pumpForkcast(tester);
+    String line() => tester.widget<Text>(find.byKey(const Key('today-eaten'))).data!;
+    expect(line(), startsWith('0 eaten of '));
+    await tester.runAsync(() => LogRepository(app.db).add(
+          LogDraft(name: 'Soup', grams: 300, slot: MealSlot.lunch, eatenAt: testNow, day: dayOf(testNow), nutrients: const {NutrientKeys.energy: 300, NutrientKeys.protein: 20}),
+        ));
+    ProviderScope.containerOf(tester.element(find.byType(TodayScreen))).read(appActionsProvider).changed();
+    await settle(tester, rounds: 10);
+    expect(line(), startsWith('300 eaten of '));
+    expect(find.textContaining(RegExp(r'^20 of \d+ g$')), findsOneWidget);
+  });
+
+  testWidgets('My foods keeps its create button when foods are already there', (tester) async {
+    final app = await pumpForkcast(tester);
+    await tester.runAsync(() => FoodRepository(app.db).createFood(name: 'House granola', source: FoodSource.custom, per100: const {NutrientKeys.energy: 450}));
+    await tapAndSettle(tester, find.bySemanticsLabel('Add food').first);
+    await tapAndSettle(tester, find.text('My foods'));
+    expect(find.text('House granola'), findsOneWidget);
+    await tapAndSettle(tester, find.byKey(const Key('my-foods-create')));
+    expect(find.byType(CustomFoodScreen), findsOneWidget);
+  });
+
+  testWidgets('Tempo: the photo answer is logged and waits in its tab with the time left', (tester) async {
+    final app = await pumpForkcast(tester);
+    String? copied;
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+      if (call.method == 'Clipboard.setData') copied = (call.arguments as Map)['text'] as String;
+      if (call.method == 'Clipboard.getData') return {'text': '{"schema":"forkcast.capture.v1","items":[{"name":"Street kafteji","quantity":350,"unit":"g","confidence":0.8,"nutrients":{"energy_kcal":520,"protein_g":18,"fat_g":30,"carbs_g":45}}]}'};
+      if (call.method == 'Clipboard.hasStrings') return {'value': true};
+      return null;
+    });
+    addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null));
+    await tapAndSettle(tester, find.bySemanticsLabel('Add food').first);
+    expect(find.text('From Gemini'), findsNothing);
+    await tester.drag(find.text('Verified'), const Offset(-250, 0));
+    await settle(tester);
+    await tapAndSettle(tester, find.text('Tempo'));
+    await tapAndSettle(tester, find.byKey(const Key('tempo-copy')));
+    expect(copied, contains('ONE PHOTO'));
+    await tapAndSettle(tester, find.byKey(const Key('tempo-paste')));
+    expect(find.text('Keep this food for good'), findsOneWidget);
+    await tapAndSettle(tester, find.byKey(const Key('capture-save')));
+    await settle(tester, rounds: 10);
+    expect(await tester.runAsync(() => LogRepository(app.db).forDay(dayOf(testNow))), hasLength(1));
+    expect(find.text('Street kafteji'), findsWidgets);
+    expect(find.textContaining('h left'), findsOneWidget);
   });
 
   testWidgets('create food: copy template, paste JSON fills the form, save', (tester) async {

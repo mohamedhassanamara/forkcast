@@ -175,6 +175,13 @@ class RealHealthGateway implements HealthGateway {
     return id == null ? null : '${HealthDataType.BODY_FAT_PERCENTAGE.name}:$id';
   }
 
+  @override
+  Future<String?> writeWater(DateTime at, int ml) async {
+    await _ensure();
+    final id = await _health.writeHealthDataUUID(value: ml / 1000, type: HealthDataType.WATER, startTime: at, endTime: at, recordingMethod: RecordingMethod.manual);
+    return id == null ? null : '${HealthDataType.WATER.name}:$id';
+  }
+
   Future<List<HealthDataPoint>> _read(HealthDataType t, DateTime from, DateTime to) async {
     await _ensure();
     try {

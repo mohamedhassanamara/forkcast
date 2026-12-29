@@ -11,18 +11,18 @@ const reads = [
   ['Active energy, resting (basal) energy', 'An optional, small adjustment to your daily target (off unless you turn it on).'],
   ['Workouts', 'Shown on Today.'],
   ['Sleep, resting heart rate, heart rate variability', 'Shown as context on Progress.'],
-  ['Water', 'Shown with your day.'],
+  ['Water', 'Counts water logged in your other apps toward your daily target.'],
   ['Nutrition logged by other apps', 'Only if you turn on “Import meals from other apps” (off by default). Shown read-only.'],
 ] as const;
 
 const writes = [
   [
     'Dietary energy and nutrients, per logged item',
-    'Energy, protein, carbohydrates, fat (total, saturated, monounsaturated, polyunsaturated), fiber, sugar, cholesterol, caffeine, sodium, potassium, calcium, iron, magnesium, zinc, phosphorus, selenium, copper, manganese, iodine, vitamins A, C, D, E and K, thiamin, riboflavin, niacin, pantothenic acid, vitamin B6, folate and vitamin B12, whenever the food has a known value. Can be turned off with “Write nutrition to Health”.',
+    'Energy, protein, carbohydrates, fat (total, saturated, monounsaturated, polyunsaturated), fiber, sugar, cholesterol, caffeine, sodium, potassium, calcium, iron, magnesium, zinc, phosphorus, selenium, copper, manganese, iodine, vitamins A, C, D, E and K, thiamin, riboflavin, niacin, pantothenic acid, vitamin B6, folate and vitamin B12, whenever the food has a known value. Can be turned off with “Save meals and water to Health”.',
   ],
   ['Weight', 'Weigh-ins you enter in Forkcast.'],
   ['Body fat percentage', 'When you enter it in Forkcast.'],
-  ['Water', 'When you log water or a zero-calorie drink.'],
+  ['Water', 'Each glass you log, and zero-calorie drinks. Turned off together with “Save meals and water to Health”.'],
 ] as const;
 ---
 
@@ -34,7 +34,7 @@ const writes = [
 
     <h2>Where your data lives</h2>
     <ul>
-      <li>Everything you log (foods, recipes, weigh-ins, settings, game progress) is stored in a database on your iPhone.</li>
+      <li>Everything you log (foods, water, recipes, weigh-ins, settings, game progress) is stored in a database on your iPhone.</li>
       <li>Forkcast does not send your data to the developer or to anyone else. There is no sign-up and no cloud sync.</li>
       <li>
         AI meal capture works through your clipboard: you paste a reply from the AI chat you chose. Forkcast reads the clipboard only
@@ -81,7 +81,7 @@ const writes = [
       <li>Deleting the app from your iPhone also removes its data.</li>
       <li>
         Samples that Forkcast wrote to Apple Health stay in Health, because they belong to you there. Remove them in the Health app
-        (Browse › a data type › Show All Data, or Sharing › Apps › Forkcast). Deleting a single logged item in Forkcast also removes the
+        (Browse › a data type › Show All Data, or Sharing › Apps › Forkcast). Deleting a single logged item or taking back a glass in Forkcast also removes the
         samples it wrote for that item.
       </li>
     </ul>
