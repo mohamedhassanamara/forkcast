@@ -22,6 +22,7 @@ class ForkcastColors extends ThemeExtension<ForkcastColors> {
     required this.carbs,
     required this.fat,
     required this.fiber,
+    required this.water,
     required this.win,
     required this.draw,
     required this.loss,
@@ -48,6 +49,7 @@ class ForkcastColors extends ThemeExtension<ForkcastColors> {
   final Color carbs;
   final Color fat;
   final Color fiber;
+  final Color water;
   final Color win;
   final Color draw;
   final Color loss;
@@ -90,6 +92,7 @@ class ForkcastColors extends ThemeExtension<ForkcastColors> {
     carbs: Color(0xFFFFCB52),
     fat: Color(0xFFD0A6FF),
     fiber: Color(0xFF93D173),
+    water: Color(0xFF7CC4F2),
     win: Color(0xFF93D173),
     draw: Color(0xFFCDBBAC),
     loss: Color(0xFFFF8FAE),
@@ -115,6 +118,7 @@ class ForkcastColors extends ThemeExtension<ForkcastColors> {
     carbs: Color(0xFFA05A00),
     fat: Color(0xFF8647C4),
     fiber: Color(0xFF3B7522),
+    water: Color(0xFF1B6494),
     win: Color(0xFF3B7522),
     draw: Color(0xFF766458),
     loss: Color(0xFFBE2A56),
@@ -149,6 +153,7 @@ class ForkcastColors extends ThemeExtension<ForkcastColors> {
         carbs: carbs,
         fat: fat,
         fiber: fiber,
+        water: water,
         win: win,
         draw: draw,
         loss: loss,

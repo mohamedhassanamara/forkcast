@@ -35,6 +35,11 @@ class LocalNotificationScheduler implements NotificationScheduler {
 
   static const logCategory = 'forkcast_log';
   static const walkCategory = 'forkcast_walk';
+  static const waterCategory = 'forkcast_water';
+  static const _drankAction = 'water_add';
+
+  /// "Drank a glass" on the notification itself logs one.
+  static String? _payload(NotificationResponse? r) => r?.actionId == _drankAction ? 'water?add=1' : r?.payload;
 
   @override
   Future<void> init(void Function(String payload) onOpen) async {
@@ -57,17 +62,21 @@ class LocalNotificationScheduler implements NotificationScheduler {
         DarwinNotificationCategory(walkCategory, actions: [
           DarwinNotificationAction.plain('open_quest', 'Open quest', options: {DarwinNotificationActionOption.foreground}),
         ]),
+        DarwinNotificationCategory(waterCategory, actions: [
+          DarwinNotificationAction.plain(_drankAction, 'Drank a glass', options: {DarwinNotificationActionOption.foreground}),
+        ]),
       ],
     );
     await _plugin.initialize(
       settings: InitializationSettings(iOS: darwin),
       onDidReceiveNotificationResponse: (r) {
-        if (r.payload != null) onOpen(r.payload!);
+        final p = _payload(r);
+        if (p != null) onOpen(p);
       },
     );
     final launch = await _plugin.getNotificationAppLaunchDetails();
     if (launch?.didNotificationLaunchApp ?? false) {
-      final p = launch!.notificationResponse?.payload;
+      final p = _payload(launch!.notificationResponse);
       if (p != null) scheduleMicrotask(() => onOpen(p));
     }
     _ready = true;
@@ -94,6 +103,7 @@ class LocalNotificationScheduler implements NotificationScheduler {
     final category = switch (n.type) {
       ReminderType.meal => logCategory,
       ReminderType.walk => walkCategory,
+      ReminderType.water => waterCategory,
       _ => null,
     };
     await _plugin.zonedSchedule(
@@ -160,6 +170,7 @@ class NotificationService {
     if (payload.startsWith('weight')) return ReminderType.weighIn;
     if (payload.startsWith('today')) return ReminderType.closeDay;
     if (payload.startsWith('review')) return ReminderType.checkIn;
+    if (payload.startsWith('water')) return ReminderType.water;
     return null;
   }
 
@@ -223,6 +234,7 @@ class NotificationService {
         isCheckInDay: day.weekday == p.checkInWeekday,
         enabled: p.reminderToggles,
         consecutiveIgnores: stats,
+        water: offset == 0 && dash.water.reached ? null : (lastDrink: offset == 0 ? dash.water.lastAt : null, everyMinutes: p.waterReminderMinutes),
       ));
       out.addAll(r.notifications);
       ad.addAll(r.adaptations);

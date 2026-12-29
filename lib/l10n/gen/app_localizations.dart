@@ -926,7 +926,7 @@ abstract class AppLocalizations {
   /// No description provided for @tHealthConnectBody.
   ///
   /// In en, this message translates to:
-  /// **'Forkcast reads weight, steps, sleep, heart rate and workouts. It writes your meals and weigh-ins.'**
+  /// **'Forkcast reads weight, steps, sleep, heart rate and workouts. It writes your meals, water and weigh-ins.'**
   String get tHealthConnectBody;
 
   /// No description provided for @tHealthStatusTitle.
@@ -950,7 +950,7 @@ abstract class AppLocalizations {
   /// No description provided for @tHealthTypesBody.
   ///
   /// In en, this message translates to:
-  /// **'Turn each nudge on or off: weigh-ins, meals, walks, closing the day and check-ins.'**
+  /// **'Turn each nudge on or off: weigh-ins, meals, water, walks, closing the day and check-ins.'**
   String get tHealthTypesBody;
 
   /// No description provided for @tHealthQuietTitle.

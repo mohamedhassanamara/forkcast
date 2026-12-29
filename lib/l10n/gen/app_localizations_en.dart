@@ -484,7 +484,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tHealthConnectBody =>
-      'Forkcast reads weight, steps, sleep, heart rate and workouts. It writes your meals and weigh-ins.';
+      'Forkcast reads weight, steps, sleep, heart rate and workouts. It writes your meals, water and weigh-ins.';
 
   @override
   String get tHealthStatusTitle => 'Sync status';
@@ -498,7 +498,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get tHealthTypesBody =>
-      'Turn each nudge on or off: weigh-ins, meals, walks, closing the day and check-ins.';
+      'Turn each nudge on or off: weigh-ins, meals, water, walks, closing the day and check-ins.';
 
   @override
   String get tHealthQuietTitle => 'Quiet hours, daily cap';

@@ -9,7 +9,7 @@ import 'package:material_ui/material_ui.dart';
 Future<void> showWeightSheet(BuildContext context, WidgetRef ref) =>
     showFcSheet<void>(context, builder: (_) => const _WeightSheet());
 
-/// Starts at your trend, so most mornings are one small push and Save.
+/// Starts at your last reading, so most mornings are one small push and Save.
 class _WeightSheet extends ConsumerStatefulWidget {
   const _WeightSheet();
   @override
@@ -40,7 +40,7 @@ class _WeightSheetState extends ConsumerState<_WeightSheet> {
   void _start(Dashboard? d) {
     if (_init || d == null) return;
     _init = true;
-    final kg = d.trend.latest ?? d.profile.startWeightKg;
+    final kg = d.latestWeighIn?.kg ?? d.profile.startWeightKg;
     _v = _round(_imperial ? kg / kgPerLb : kg);
     _text.text = _v!.toStringAsFixed(1);
   }

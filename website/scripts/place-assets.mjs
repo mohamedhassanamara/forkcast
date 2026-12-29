@@ -16,6 +16,7 @@ const SCREENS = {
   jar: '03_jar',
   target: '06_progress_2',
   path: '07_game_2',
+  water: '02_water',
 };
 const ART = {
   ...Object.fromEntries(['egg', 'avocado', 'fish', 'broccoli', 'berries', 'rice', 'drumstick', 'tomato', 'citrus'].map((n) => [`food_${n}`, 240])),

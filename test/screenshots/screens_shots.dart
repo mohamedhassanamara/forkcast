@@ -17,6 +17,7 @@ import 'package:forkcast/features/settings/health_settings_screen.dart';
 import 'package:forkcast/features/settings/profile_screen.dart';
 import 'package:forkcast/features/settings/reminders_screen.dart';
 import 'package:forkcast/features/settings/settings_screen.dart';
+import 'package:forkcast/features/today/water.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../widget/widget_helpers.dart' show settle;
@@ -86,6 +87,14 @@ void screenShots(Brightness mode) {
     testWidgets('today and log, demo $m', skip: skip, (tester) async {
       final s = await pumpShots(tester, data: ShotData.demo, brightness: mode);
       await _scrollShots(s, '${m}_02_today_midday', pages: 4);
+      await _reveal(s, find.byType(WaterSection));
+      await Scrollable.ensureVisible(tester.element(find.byType(WaterSection)), alignment: .3);
+      await settle(tester, rounds: 2);
+      await s.shot('${m}_02_water');
+      await tester.tap(find.bySemanticsLabel('Water settings'));
+      await settle(tester);
+      await s.shot('${m}_02_water_settings');
+      await s.popAll();
       await s.tab(1);
       await _scrollShots(s, '${m}_03_pantry', pages: 2);
       await tester.tap(find.byType(JarTile).hitTestable().first);

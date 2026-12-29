@@ -21,6 +21,7 @@ import 'package:forkcast/features/today/day_screen.dart';
 import 'package:forkcast/features/today/entry_sheets.dart';
 import 'package:forkcast/features/today/meal_list.dart';
 import 'package:forkcast/features/today/next_up.dart';
+import 'package:forkcast/features/today/water.dart';
 import 'package:forkcast/features/today/weight_sheet.dart';
 import 'package:forkcast/features/tour/tour_anchor.dart';
 import 'package:forkcast/features/tour/tour_entry.dart';
@@ -83,6 +84,7 @@ class _TodayBody extends ConsumerWidget {
           section(_Hero(dash: d), top: Space.x6),
           section(_FigCorner(dash: d), top: Space.x8),
           section(TourAnchor(target: TourTarget.todayMicros, child: JarShelfPreview(dash: d))),
+          section(WaterSection(dash: d)),
           if (showQuests) section(TourAnchor(target: TourTarget.todayQuests, child: _Quests(dash: d))),
           section(MealList(entries: d.summary.entries, day: d.today)),
           section(_Steps(dash: d), top: Space.x6),

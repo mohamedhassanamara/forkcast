@@ -5,6 +5,7 @@ import 'package:forkcast/core/design/design.dart';
 import 'package:forkcast/data/db/database.dart';
 import 'package:forkcast/data/repos/profile_repository.dart';
 import 'package:forkcast/domain/engine/reminder_planner.dart';
+import 'package:forkcast/features/today/water.dart';
 import 'package:forkcast/features/tour/tour_anchor.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -17,6 +18,7 @@ class RemindersScreen extends ConsumerWidget {
     ReminderType.walk: 'When a walk is waiting, until it is done.',
     ReminderType.closeDay: 'In the evening, if the day isn’t closed.',
     ReminderType.checkIn: 'Once a week, when your review is ready.',
+    ReminderType.water: 'When you go too long without a glass, until you reach your target.',
   };
 
   @override
@@ -35,7 +37,7 @@ class RemindersScreen extends ConsumerWidget {
           TourAnchor(
             target: TourTarget.remindersQuiet,
             child: Text(
-              'Planned around your day, never in quiet hours, six at most. Ignore one a few times and it comes half as often.',
+              'Planned around your day, never in quiet hours, six a day at most. Ignore one a few times and it comes half as often. Water keeps its own rhythm on top.',
               style: FcType.body.tint(c.textSecondary),
             ),
           ),
@@ -59,6 +61,8 @@ class RemindersScreen extends ConsumerWidget {
               ),
           ]),
           ),
+          Gap.v24,
+          const FcGroup(header: 'Water', children: [WaterIntervalRow()]),
           Gap.v24,
           FcGroup(header: 'Walks', children: [
             FcRow(
@@ -103,5 +107,6 @@ class RemindersScreen extends ConsumerWidget {
         ReminderType.walk => FcIcons.walk,
         ReminderType.closeDay => FcIcons.moon,
         ReminderType.checkIn => FcIcons.calendar,
+        ReminderType.water => FcIcons.drop,
       };
 }

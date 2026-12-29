@@ -27,6 +27,7 @@ void main() {
         'carbs': c.carbs,
         'fat': c.fat,
         'fiber': c.fiber,
+        'water': c.water,
         'win': c.win,
         'draw': c.draw,
         'loss': c.loss,

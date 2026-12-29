@@ -296,6 +296,40 @@ class $UserProfilesTable extends UserProfiles
         requiredDuringInsert: false,
         defaultValue: const Constant('{}'),
       );
+  static const VerificationMeta _waterTargetMlMeta = const VerificationMeta(
+    'waterTargetMl',
+  );
+  @override
+  late final GeneratedColumn<int> waterTargetMl = GeneratedColumn<int>(
+    'water_target_ml',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _waterGlassMlMeta = const VerificationMeta(
+    'waterGlassMl',
+  );
+  @override
+  late final GeneratedColumn<int> waterGlassMl = GeneratedColumn<int>(
+    'water_glass_ml',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(250),
+  );
+  static const VerificationMeta _waterReminderMinutesMeta =
+      const VerificationMeta('waterReminderMinutes');
+  @override
+  late final GeneratedColumn<int> waterReminderMinutes = GeneratedColumn<int>(
+    'water_reminder_minutes',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(120),
+  );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
   );
@@ -333,6 +367,9 @@ class $UserProfilesTable extends UserProfiles
     activityAdjustedTarget,
     minWalkSteps,
     reminderTogglesJson,
+    waterTargetMl,
+    waterGlassMl,
+    waterReminderMinutes,
     createdAt,
   ];
   @override
@@ -544,6 +581,33 @@ class $UserProfilesTable extends UserProfiles
         ),
       );
     }
+    if (data.containsKey('water_target_ml')) {
+      context.handle(
+        _waterTargetMlMeta,
+        waterTargetMl.isAcceptableOrUnknown(
+          data['water_target_ml']!,
+          _waterTargetMlMeta,
+        ),
+      );
+    }
+    if (data.containsKey('water_glass_ml')) {
+      context.handle(
+        _waterGlassMlMeta,
+        waterGlassMl.isAcceptableOrUnknown(
+          data['water_glass_ml']!,
+          _waterGlassMlMeta,
+        ),
+      );
+    }
+    if (data.containsKey('water_reminder_minutes')) {
+      context.handle(
+        _waterReminderMinutesMeta,
+        waterReminderMinutes.isAcceptableOrUnknown(
+          data['water_reminder_minutes']!,
+          _waterReminderMinutesMeta,
+        ),
+      );
+    }
     if (data.containsKey('created_at')) {
       context.handle(
         _createdAtMeta,
@@ -657,6 +721,18 @@ class $UserProfilesTable extends UserProfiles
         DriftSqlType.string,
         data['${effectivePrefix}reminder_toggles_json'],
       )!,
+      waterTargetMl: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}water_target_ml'],
+      ),
+      waterGlassMl: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}water_glass_ml'],
+      )!,
+      waterReminderMinutes: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}water_reminder_minutes'],
+      )!,
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
         data['${effectivePrefix}created_at'],
@@ -695,6 +771,13 @@ class UserProfile extends DataClass implements Insertable<UserProfile> {
   final bool activityAdjustedTarget;
   final int minWalkSteps;
   final String reminderTogglesJson;
+
+  /// Own daily water target; null follows weight and season (v3).
+  final int? waterTargetMl;
+  final int waterGlassMl;
+
+  /// Time without a drink before a reminder (v3).
+  final int waterReminderMinutes;
   final DateTime createdAt;
   const UserProfile({
     required this.id,
@@ -721,6 +804,9 @@ class UserProfile extends DataClass implements Insertable<UserProfile> {
     required this.activityAdjustedTarget,
     required this.minWalkSteps,
     required this.reminderTogglesJson,
+    this.waterTargetMl,
+    required this.waterGlassMl,
+    required this.waterReminderMinutes,
     required this.createdAt,
   });
   @override
@@ -752,6 +838,11 @@ class UserProfile extends DataClass implements Insertable<UserProfile> {
     map['activity_adjusted_target'] = Variable<bool>(activityAdjustedTarget);
     map['min_walk_steps'] = Variable<int>(minWalkSteps);
     map['reminder_toggles_json'] = Variable<String>(reminderTogglesJson);
+    if (!nullToAbsent || waterTargetMl != null) {
+      map['water_target_ml'] = Variable<int>(waterTargetMl);
+    }
+    map['water_glass_ml'] = Variable<int>(waterGlassMl);
+    map['water_reminder_minutes'] = Variable<int>(waterReminderMinutes);
     map['created_at'] = Variable<DateTime>(createdAt);
     return map;
   }
@@ -784,6 +875,11 @@ class UserProfile extends DataClass implements Insertable<UserProfile> {
       activityAdjustedTarget: Value(activityAdjustedTarget),
       minWalkSteps: Value(minWalkSteps),
       reminderTogglesJson: Value(reminderTogglesJson),
+      waterTargetMl: waterTargetMl == null && nullToAbsent
+          ? const Value.absent()
+          : Value(waterTargetMl),
+      waterGlassMl: Value(waterGlassMl),
+      waterReminderMinutes: Value(waterReminderMinutes),
       createdAt: Value(createdAt),
     );
   }
@@ -826,6 +922,11 @@ class UserProfile extends DataClass implements Insertable<UserProfile> {
       reminderTogglesJson: serializer.fromJson<String>(
         json['reminderTogglesJson'],
       ),
+      waterTargetMl: serializer.fromJson<int?>(json['waterTargetMl']),
+      waterGlassMl: serializer.fromJson<int>(json['waterGlassMl']),
+      waterReminderMinutes: serializer.fromJson<int>(
+        json['waterReminderMinutes'],
+      ),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
     );
   }
@@ -857,6 +958,9 @@ class UserProfile extends DataClass implements Insertable<UserProfile> {
       'activityAdjustedTarget': serializer.toJson<bool>(activityAdjustedTarget),
       'minWalkSteps': serializer.toJson<int>(minWalkSteps),
       'reminderTogglesJson': serializer.toJson<String>(reminderTogglesJson),
+      'waterTargetMl': serializer.toJson<int?>(waterTargetMl),
+      'waterGlassMl': serializer.toJson<int>(waterGlassMl),
+      'waterReminderMinutes': serializer.toJson<int>(waterReminderMinutes),
       'createdAt': serializer.toJson<DateTime>(createdAt),
     };
   }
@@ -886,6 +990,9 @@ class UserProfile extends DataClass implements Insertable<UserProfile> {
     bool? activityAdjustedTarget,
     int? minWalkSteps,
     String? reminderTogglesJson,
+    Value<int?> waterTargetMl = const Value.absent(),
+    int? waterGlassMl,
+    int? waterReminderMinutes,
     DateTime? createdAt,
   }) => UserProfile(
     id: id ?? this.id,
@@ -913,6 +1020,11 @@ class UserProfile extends DataClass implements Insertable<UserProfile> {
         activityAdjustedTarget ?? this.activityAdjustedTarget,
     minWalkSteps: minWalkSteps ?? this.minWalkSteps,
     reminderTogglesJson: reminderTogglesJson ?? this.reminderTogglesJson,
+    waterTargetMl: waterTargetMl.present
+        ? waterTargetMl.value
+        : this.waterTargetMl,
+    waterGlassMl: waterGlassMl ?? this.waterGlassMl,
+    waterReminderMinutes: waterReminderMinutes ?? this.waterReminderMinutes,
     createdAt: createdAt ?? this.createdAt,
   );
   UserProfile copyWithCompanion(UserProfilesCompanion data) {
@@ -975,6 +1087,15 @@ class UserProfile extends DataClass implements Insertable<UserProfile> {
       reminderTogglesJson: data.reminderTogglesJson.present
           ? data.reminderTogglesJson.value
           : this.reminderTogglesJson,
+      waterTargetMl: data.waterTargetMl.present
+          ? data.waterTargetMl.value
+          : this.waterTargetMl,
+      waterGlassMl: data.waterGlassMl.present
+          ? data.waterGlassMl.value
+          : this.waterGlassMl,
+      waterReminderMinutes: data.waterReminderMinutes.present
+          ? data.waterReminderMinutes.value
+          : this.waterReminderMinutes,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
     );
   }
@@ -1006,6 +1127,9 @@ class UserProfile extends DataClass implements Insertable<UserProfile> {
           ..write('activityAdjustedTarget: $activityAdjustedTarget, ')
           ..write('minWalkSteps: $minWalkSteps, ')
           ..write('reminderTogglesJson: $reminderTogglesJson, ')
+          ..write('waterTargetMl: $waterTargetMl, ')
+          ..write('waterGlassMl: $waterGlassMl, ')
+          ..write('waterReminderMinutes: $waterReminderMinutes, ')
           ..write('createdAt: $createdAt')
           ..write(')'))
         .toString();
@@ -1037,6 +1161,9 @@ class UserProfile extends DataClass implements Insertable<UserProfile> {
     activityAdjustedTarget,
     minWalkSteps,
     reminderTogglesJson,
+    waterTargetMl,
+    waterGlassMl,
+    waterReminderMinutes,
     createdAt,
   ]);
   @override
@@ -1067,6 +1194,9 @@ class UserProfile extends DataClass implements Insertable<UserProfile> {
           other.activityAdjustedTarget == this.activityAdjustedTarget &&
           other.minWalkSteps == this.minWalkSteps &&
           other.reminderTogglesJson == this.reminderTogglesJson &&
+          other.waterTargetMl == this.waterTargetMl &&
+          other.waterGlassMl == this.waterGlassMl &&
+          other.waterReminderMinutes == this.waterReminderMinutes &&
           other.createdAt == this.createdAt);
 }
 
@@ -1095,6 +1225,9 @@ class UserProfilesCompanion extends UpdateCompanion<UserProfile> {
   final Value<bool> activityAdjustedTarget;
   final Value<int> minWalkSteps;
   final Value<String> reminderTogglesJson;
+  final Value<int?> waterTargetMl;
+  final Value<int> waterGlassMl;
+  final Value<int> waterReminderMinutes;
   final Value<DateTime> createdAt;
   const UserProfilesCompanion({
     this.id = const Value.absent(),
@@ -1121,6 +1254,9 @@ class UserProfilesCompanion extends UpdateCompanion<UserProfile> {
     this.activityAdjustedTarget = const Value.absent(),
     this.minWalkSteps = const Value.absent(),
     this.reminderTogglesJson = const Value.absent(),
+    this.waterTargetMl = const Value.absent(),
+    this.waterGlassMl = const Value.absent(),
+    this.waterReminderMinutes = const Value.absent(),
     this.createdAt = const Value.absent(),
   });
   UserProfilesCompanion.insert({
@@ -1148,6 +1284,9 @@ class UserProfilesCompanion extends UpdateCompanion<UserProfile> {
     this.activityAdjustedTarget = const Value.absent(),
     this.minWalkSteps = const Value.absent(),
     this.reminderTogglesJson = const Value.absent(),
+    this.waterTargetMl = const Value.absent(),
+    this.waterGlassMl = const Value.absent(),
+    this.waterReminderMinutes = const Value.absent(),
     required DateTime createdAt,
   }) : sex = Value(sex),
        birthDate = Value(birthDate),
@@ -1182,6 +1321,9 @@ class UserProfilesCompanion extends UpdateCompanion<UserProfile> {
     Expression<bool>? activityAdjustedTarget,
     Expression<int>? minWalkSteps,
     Expression<String>? reminderTogglesJson,
+    Expression<int>? waterTargetMl,
+    Expression<int>? waterGlassMl,
+    Expression<int>? waterReminderMinutes,
     Expression<DateTime>? createdAt,
   }) {
     return RawValuesInsertable({
@@ -1213,6 +1355,10 @@ class UserProfilesCompanion extends UpdateCompanion<UserProfile> {
       if (minWalkSteps != null) 'min_walk_steps': minWalkSteps,
       if (reminderTogglesJson != null)
         'reminder_toggles_json': reminderTogglesJson,
+      if (waterTargetMl != null) 'water_target_ml': waterTargetMl,
+      if (waterGlassMl != null) 'water_glass_ml': waterGlassMl,
+      if (waterReminderMinutes != null)
+        'water_reminder_minutes': waterReminderMinutes,
       if (createdAt != null) 'created_at': createdAt,
     });
   }
@@ -1242,6 +1388,9 @@ class UserProfilesCompanion extends UpdateCompanion<UserProfile> {
     Value<bool>? activityAdjustedTarget,
     Value<int>? minWalkSteps,
     Value<String>? reminderTogglesJson,
+    Value<int?>? waterTargetMl,
+    Value<int>? waterGlassMl,
+    Value<int>? waterReminderMinutes,
     Value<DateTime>? createdAt,
   }) {
     return UserProfilesCompanion(
@@ -1270,6 +1419,9 @@ class UserProfilesCompanion extends UpdateCompanion<UserProfile> {
           activityAdjustedTarget ?? this.activityAdjustedTarget,
       minWalkSteps: minWalkSteps ?? this.minWalkSteps,
       reminderTogglesJson: reminderTogglesJson ?? this.reminderTogglesJson,
+      waterTargetMl: waterTargetMl ?? this.waterTargetMl,
+      waterGlassMl: waterGlassMl ?? this.waterGlassMl,
+      waterReminderMinutes: waterReminderMinutes ?? this.waterReminderMinutes,
       createdAt: createdAt ?? this.createdAt,
     );
   }
@@ -1355,6 +1507,15 @@ class UserProfilesCompanion extends UpdateCompanion<UserProfile> {
         reminderTogglesJson.value,
       );
     }
+    if (waterTargetMl.present) {
+      map['water_target_ml'] = Variable<int>(waterTargetMl.value);
+    }
+    if (waterGlassMl.present) {
+      map['water_glass_ml'] = Variable<int>(waterGlassMl.value);
+    }
+    if (waterReminderMinutes.present) {
+      map['water_reminder_minutes'] = Variable<int>(waterReminderMinutes.value);
+    }
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
     }
@@ -1388,6 +1549,9 @@ class UserProfilesCompanion extends UpdateCompanion<UserProfile> {
           ..write('activityAdjustedTarget: $activityAdjustedTarget, ')
           ..write('minWalkSteps: $minWalkSteps, ')
           ..write('reminderTogglesJson: $reminderTogglesJson, ')
+          ..write('waterTargetMl: $waterTargetMl, ')
+          ..write('waterGlassMl: $waterGlassMl, ')
+          ..write('waterReminderMinutes: $waterReminderMinutes, ')
           ..write('createdAt: $createdAt')
           ..write(')'))
         .toString();
@@ -2047,7 +2211,7 @@ class Food extends DataClass implements Insertable<Food> {
   final String name;
   final String? brand;
 
-  /// usda | ciqual | custom | ai_capture | external
+  /// usda | ciqual | custom | ai_capture | tempo | external
   final String source;
   final String? sourceRef;
   final String? foodGroup;
@@ -7175,6 +7339,299 @@ class WeightEntriesCompanion extends UpdateCompanion<WeightEntry> {
           ..write('healthUuid: $healthUuid, ')
           ..write('bodyFatUuid: $bodyFatUuid, ')
           ..write('healthSyncState: $healthSyncState')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $WaterEntriesTable extends WaterEntries
+    with TableInfo<$WaterEntriesTable, WaterEntry> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $WaterEntriesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _atMeta = const VerificationMeta('at');
+  @override
+  late final GeneratedColumn<DateTime> at = GeneratedColumn<DateTime>(
+    'at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _mlMeta = const VerificationMeta('ml');
+  @override
+  late final GeneratedColumn<int> ml = GeneratedColumn<int>(
+    'ml',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _healthUuidMeta = const VerificationMeta(
+    'healthUuid',
+  );
+  @override
+  late final GeneratedColumn<String> healthUuid = GeneratedColumn<String>(
+    'health_uuid',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, at, ml, healthUuid];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'water_entries';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<WaterEntry> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('at')) {
+      context.handle(_atMeta, at.isAcceptableOrUnknown(data['at']!, _atMeta));
+    } else if (isInserting) {
+      context.missing(_atMeta);
+    }
+    if (data.containsKey('ml')) {
+      context.handle(_mlMeta, ml.isAcceptableOrUnknown(data['ml']!, _mlMeta));
+    } else if (isInserting) {
+      context.missing(_mlMeta);
+    }
+    if (data.containsKey('health_uuid')) {
+      context.handle(
+        _healthUuidMeta,
+        healthUuid.isAcceptableOrUnknown(data['health_uuid']!, _healthUuidMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  WaterEntry map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return WaterEntry(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      at: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}at'],
+      )!,
+      ml: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}ml'],
+      )!,
+      healthUuid: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}health_uuid'],
+      ),
+    );
+  }
+
+  @override
+  $WaterEntriesTable createAlias(String alias) {
+    return $WaterEntriesTable(attachedDatabase, alias);
+  }
+}
+
+class WaterEntry extends DataClass implements Insertable<WaterEntry> {
+  final int id;
+  final DateTime at;
+  final int ml;
+  final String? healthUuid;
+  const WaterEntry({
+    required this.id,
+    required this.at,
+    required this.ml,
+    this.healthUuid,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['at'] = Variable<DateTime>(at);
+    map['ml'] = Variable<int>(ml);
+    if (!nullToAbsent || healthUuid != null) {
+      map['health_uuid'] = Variable<String>(healthUuid);
+    }
+    return map;
+  }
+
+  WaterEntriesCompanion toCompanion(bool nullToAbsent) {
+    return WaterEntriesCompanion(
+      id: Value(id),
+      at: Value(at),
+      ml: Value(ml),
+      healthUuid: healthUuid == null && nullToAbsent
+          ? const Value.absent()
+          : Value(healthUuid),
+    );
+  }
+
+  factory WaterEntry.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return WaterEntry(
+      id: serializer.fromJson<int>(json['id']),
+      at: serializer.fromJson<DateTime>(json['at']),
+      ml: serializer.fromJson<int>(json['ml']),
+      healthUuid: serializer.fromJson<String?>(json['healthUuid']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'at': serializer.toJson<DateTime>(at),
+      'ml': serializer.toJson<int>(ml),
+      'healthUuid': serializer.toJson<String?>(healthUuid),
+    };
+  }
+
+  WaterEntry copyWith({
+    int? id,
+    DateTime? at,
+    int? ml,
+    Value<String?> healthUuid = const Value.absent(),
+  }) => WaterEntry(
+    id: id ?? this.id,
+    at: at ?? this.at,
+    ml: ml ?? this.ml,
+    healthUuid: healthUuid.present ? healthUuid.value : this.healthUuid,
+  );
+  WaterEntry copyWithCompanion(WaterEntriesCompanion data) {
+    return WaterEntry(
+      id: data.id.present ? data.id.value : this.id,
+      at: data.at.present ? data.at.value : this.at,
+      ml: data.ml.present ? data.ml.value : this.ml,
+      healthUuid: data.healthUuid.present
+          ? data.healthUuid.value
+          : this.healthUuid,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('WaterEntry(')
+          ..write('id: $id, ')
+          ..write('at: $at, ')
+          ..write('ml: $ml, ')
+          ..write('healthUuid: $healthUuid')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, at, ml, healthUuid);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is WaterEntry &&
+          other.id == this.id &&
+          other.at == this.at &&
+          other.ml == this.ml &&
+          other.healthUuid == this.healthUuid);
+}
+
+class WaterEntriesCompanion extends UpdateCompanion<WaterEntry> {
+  final Value<int> id;
+  final Value<DateTime> at;
+  final Value<int> ml;
+  final Value<String?> healthUuid;
+  const WaterEntriesCompanion({
+    this.id = const Value.absent(),
+    this.at = const Value.absent(),
+    this.ml = const Value.absent(),
+    this.healthUuid = const Value.absent(),
+  });
+  WaterEntriesCompanion.insert({
+    this.id = const Value.absent(),
+    required DateTime at,
+    required int ml,
+    this.healthUuid = const Value.absent(),
+  }) : at = Value(at),
+       ml = Value(ml);
+  static Insertable<WaterEntry> custom({
+    Expression<int>? id,
+    Expression<DateTime>? at,
+    Expression<int>? ml,
+    Expression<String>? healthUuid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (at != null) 'at': at,
+      if (ml != null) 'ml': ml,
+      if (healthUuid != null) 'health_uuid': healthUuid,
+    });
+  }
+
+  WaterEntriesCompanion copyWith({
+    Value<int>? id,
+    Value<DateTime>? at,
+    Value<int>? ml,
+    Value<String?>? healthUuid,
+  }) {
+    return WaterEntriesCompanion(
+      id: id ?? this.id,
+      at: at ?? this.at,
+      ml: ml ?? this.ml,
+      healthUuid: healthUuid ?? this.healthUuid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (at.present) {
+      map['at'] = Variable<DateTime>(at.value);
+    }
+    if (ml.present) {
+      map['ml'] = Variable<int>(ml.value);
+    }
+    if (healthUuid.present) {
+      map['health_uuid'] = Variable<String>(healthUuid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('WaterEntriesCompanion(')
+          ..write('id: $id, ')
+          ..write('at: $at, ')
+          ..write('ml: $ml, ')
+          ..write('healthUuid: $healthUuid')
           ..write(')'))
         .toString();
   }
@@ -13670,6 +14127,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $HealthOutboxTable healthOutbox = $HealthOutboxTable(this);
   late final $DayStatusesTable dayStatuses = $DayStatusesTable(this);
   late final $WeightEntriesTable weightEntries = $WeightEntriesTable(this);
+  late final $WaterEntriesTable waterEntries = $WaterEntriesTable(this);
   late final $StepsHourlyTable stepsHourly = $StepsHourlyTable(this);
   late final $StepIntervalsTable stepIntervals = $StepIntervalsTable(this);
   late final $HealthDailyTable healthDaily = $HealthDailyTable(this);
@@ -13710,6 +14168,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     healthOutbox,
     dayStatuses,
     weightEntries,
+    waterEntries,
     stepsHourly,
     stepIntervals,
     healthDaily,

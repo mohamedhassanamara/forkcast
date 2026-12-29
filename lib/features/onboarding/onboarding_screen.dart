@@ -276,7 +276,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               (FcIcons.steps, 'Steps and workouts', 'Walks tick themselves off.'),
               (FcIcons.scale, 'Weight', 'Weigh in once, here or there.'),
               (FcIcons.moon, 'Sleep and heart rate', 'They explain an odd week.'),
-              (FcIcons.meal, 'Your meals', 'Saved to Health for your other apps.'),
+              (FcIcons.meal, 'Your meals and water', 'Saved to Health for your other apps.'),
             ])
               Padding(
                 padding: Insets.v(Space.x3),

@@ -8,10 +8,12 @@ import 'package:forkcast/data/health/health_gateway.dart';
 import 'package:forkcast/data/repos/food_repository.dart';
 import 'package:forkcast/data/repos/log_repository.dart';
 import 'package:forkcast/data/repos/profile_repository.dart';
+import 'package:forkcast/data/repos/water_repository.dart';
 import 'package:forkcast/domain/engine/dates.dart';
 import 'package:forkcast/domain/engine/day_scoring.dart';
 import 'package:forkcast/domain/engine/drift_detector.dart';
 import 'package:forkcast/domain/engine/gap_fixer.dart';
+import 'package:forkcast/domain/engine/hydration.dart';
 import 'package:forkcast/domain/engine/quest_generator.dart';
 import 'package:forkcast/domain/engine/targets.dart';
 import 'package:forkcast/domain/engine/tdee.dart';
@@ -77,7 +79,13 @@ class Dashboard {
     this.purchases = const [],
     this.results = const {},
     this.usual,
+    this.latestWeighIn,
+    required this.water,
   });
+
+  /// The newest reading, exactly as the scale gave it.
+  final WeightEntry? latestWeighIn;
+  final WaterDay water;
 
   /// What the trend is read from: the last 14 days.
   final int weighIns14;
@@ -183,7 +191,8 @@ class EngineService {
   final DriTable dri;
   static const _uuid = Uuid();
 
-  Future<Dashboard?> refresh({DateTime? now}) async {
+  /// [timeZone] tells the hemisphere, for the season behind the water target.
+  Future<Dashboard?> refresh({DateTime? now, String timeZone = ''}) async {
     final t = now ?? DateTime.now();
     final today = dayOf(t);
     final p = await ProfileRepository(db).get();
@@ -715,8 +724,24 @@ class EngineService {
       if (stepsChange != null) HealthInput('Activity trend', '${stepsChange >= 0 ? '+' : ''}${stepsChange.round()}% steps vs prior 2 weeks', 'Apple Health'),
     ];
 
+    final drinks = await WaterRepository(db).forDay(today);
+    final season = Hydration.seasonOn(today, southern: Hydration.isSouthern(timeZone));
+    final recommendedWater = Hydration.targetMl(weightKg: weightNow, season: season);
+    final water = WaterDay(
+      recommendedMl: recommendedWater,
+      targetMl: p.waterTargetMl ?? recommendedWater,
+      glassMl: p.waterGlassMl,
+      season: season,
+      loggedMl: drinks.fold(0, (a, w) => a + w.ml),
+      externalMl: (metric(HealthMetric.waterMl)[dateKey(today)] ?? 0).round(),
+      lastAt: drinks.lastOrNull?.at,
+      count: drinks.length,
+    );
+
     final st = await (db.select(db.dayStatuses)..where((x) => x.date.equals(dateKey(today)))).getSingleOrNull();
     return Dashboard(
+      latestWeighIn: weightRows.lastOrNull,
+      water: water,
       profile: p,
       today: today,
       now: t,

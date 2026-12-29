@@ -59,6 +59,12 @@ class HealthSyncService {
         createdAt: DateTime.now(),
       ));
 
+  Future<void> enqueueWater(int waterId) => db.into(db.healthOutbox).insert(HealthOutboxCompanion.insert(
+        op: 'write_water',
+        entityId: Value(waterId),
+        createdAt: DateTime.now(),
+      ));
+
   Future<void> enqueueDeleteSamples(List<String> uuids) => db.into(db.healthOutbox).insert(HealthOutboxCompanion.insert(
         op: 'delete_samples',
         payloadJson: Value(jsonEncode({'uuids': uuids})),
@@ -144,6 +150,14 @@ class HealthSyncService {
             final kept = await (db.update(db.weightEntries)..where((x) => x.id.equals(w.id)))
                 .write(WeightEntriesCompanion(healthUuid: Value(id), bodyFatUuid: Value(fatId), healthSyncState: const Value('synced')));
             if (kept == 0) await gateway.deleteSamples([?id, ?fatId]);
+            written++;
+          case 'write_water':
+            final w = await (db.select(db.waterEntries)..where((x) => x.id.equals(item.entityId!))).getSingleOrNull();
+            if (w == null || w.healthUuid != null || !writeNutrition) break;
+            final id = await gateway.writeWater(w.at, w.ml);
+            if (id == null) break; // not allowed in Apple Health
+            final kept = await (db.update(db.waterEntries)..where((x) => x.id.equals(w.id))).write(WaterEntriesCompanion(healthUuid: Value(id)));
+            if (kept == 0) await gateway.deleteSamples([id]);
             written++;
         }
         await (db.delete(db.healthOutbox)..where((o) => o.id.equals(item.id))).go();

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:forkcast/data/db/database.dart';
 import 'package:forkcast/data/health/health_gateway.dart';
 import 'package:forkcast/data/health/real_health_gateway.dart';
@@ -9,6 +10,7 @@ import 'package:forkcast/data/repos/food_repository.dart';
 import 'package:forkcast/data/repos/log_repository.dart';
 import 'package:forkcast/data/repos/profile_repository.dart';
 import 'package:forkcast/data/repos/shop_repository.dart';
+import 'package:forkcast/data/repos/water_repository.dart';
 import 'package:forkcast/data/services/backup_service.dart';
 import 'package:forkcast/data/services/capture_service.dart';
 import 'package:forkcast/data/services/day_service.dart';
@@ -48,6 +50,10 @@ final bodyRepoProvider = Provider((ref) {
   final sync = ref.watch(healthSyncProvider);
   return BodyRepository(ref.watch(dbProvider), onWeightWritten: sync.enqueueWeight, onSamplesRemoved: sync.enqueueDeleteSamples);
 });
+final waterRepoProvider = Provider((ref) {
+  final sync = ref.watch(healthSyncProvider);
+  return WaterRepository(ref.watch(dbProvider), onWritten: sync.enqueueWater, onSamplesRemoved: sync.enqueueDeleteSamples);
+});
 final dayServiceProvider = Provider((ref) => DayService(ref.watch(dbProvider)));
 final backupServiceProvider = Provider((ref) => BackupService(ref.watch(dbProvider)));
 final captureServiceProvider = Provider(
@@ -75,10 +81,19 @@ final profileProvider = StreamProvider<UserProfile?>((ref) => ref.watch(profileR
 /// Widgets and share sheet; the real one is set in main.
 final systemBridgeProvider = Provider<SystemBridge>((ref) => const SystemBridge());
 
+/// The phone's time zone name, or empty when it is unknown.
+final timeZoneProvider = FutureProvider<String>((ref) async {
+  try {
+    return (await FlutterTimezone.getLocalTimezone()).identifier;
+  } on Object {
+    return '';
+  }
+});
+
 final dashboardProvider = FutureProvider<Dashboard?>((ref) async {
   ref.watch(dataVersionProvider);
   await ref.watch(profileProvider.future);
-  final dash = await ref.read(engineServiceProvider).refresh(now: ref.read(clockProvider)());
+  final dash = await ref.read(engineServiceProvider).refresh(now: ref.read(clockProvider)(), timeZone: await ref.read(timeZoneProvider.future));
   unawaited(ref.read(systemBridgeProvider).publish(dash).catchError((Object _) {}));
   if (dash != null) unawaited(ref.read(notificationServiceProvider).sync(dash).catchError((Object _) => const <Never>[]));
   return dash;
@@ -108,6 +123,14 @@ class AppActions {
     } on Object {
       // Outbox keeps the work; status is shown in Settings → Health.
     }
+  }
+
+  /// One glass, now. Reminders restart from here.
+  Future<void> drink() async {
+    final p = await ref.read(profileRepoProvider).get();
+    if (p == null) return;
+    await ref.read(waterRepoProvider).add(ref.read(clockProvider)(), p.waterGlassMl);
+    changed();
   }
 
   /// App came to the foreground / pull-to-refresh.

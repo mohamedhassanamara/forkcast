@@ -26,6 +26,13 @@ class UserProfiles extends Table {
   BoolColumn get activityAdjustedTarget => boolean().withDefault(const Constant(false))();
   IntColumn get minWalkSteps => integer().withDefault(const Constant(1000))();
   TextColumn get reminderTogglesJson => text().withDefault(const Constant('{}'))();
+
+  /// Own daily water target; null follows weight and season (v3).
+  IntColumn get waterTargetMl => integer().nullable()();
+  IntColumn get waterGlassMl => integer().withDefault(const Constant(250))();
+
+  /// Time without a drink before a reminder (v3).
+  IntColumn get waterReminderMinutes => integer().withDefault(const Constant(120))();
   DateTimeColumn get createdAt => dateTime()();
 
   @override
@@ -190,6 +197,15 @@ class WeightEntries extends Table {
   /// Sample id of the body-fat value written with this weigh-in (v2).
   TextColumn get bodyFatUuid => text().nullable()();
   TextColumn get healthSyncState => text().withDefault(const Constant('pending'))();
+}
+
+/// Drinks logged in Forkcast (v3).
+@DataClassName('WaterEntry')
+class WaterEntries extends Table {
+  IntColumn get id => integer().autoIncrement()();
+  DateTimeColumn get at => dateTime()();
+  IntColumn get ml => integer()();
+  TextColumn get healthUuid => text().nullable()();
 }
 
 @DataClassName('HourlyStepRow')

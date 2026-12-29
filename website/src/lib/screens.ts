@@ -6,6 +6,7 @@ export const SCREENS = {
   jar: 'The vitamin D jar, open: 2.7 of 15 micrograms, and foods that fill it, each with a plus button.',
   target: 'What your body uses: 2,074 calories a day, and each change of target with its reason and the days it came from.',
   path: 'The season path: 28 stepping stones with Fig standing on today, the Plateau boss, and a 59-day logging streak.',
+  water: 'Water on Today: 1 of 2.7 liters, four of eleven drops filled, the last glass at 12:40, and a button that says Drank a glass.',
 } as const;
 
 export type ScreenName = keyof typeof SCREENS;

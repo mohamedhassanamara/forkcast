@@ -5,6 +5,7 @@ import 'package:forkcast/app/providers.dart';
 import 'package:forkcast/core/design/design.dart';
 import 'package:forkcast/core/format.dart';
 import 'package:forkcast/data/services/engine_service.dart';
+import 'package:forkcast/domain/engine/dates.dart';
 import 'package:forkcast/domain/engine/quest_generator.dart';
 import 'package:forkcast/features/game/live_walk.dart';
 import 'package:material_ui/material_ui.dart';
@@ -37,6 +38,13 @@ class QuestTile extends ConsumerWidget {
     };
   }
 
+  /// A finished weigh-in shows the number it was finished with.
+  String? _reading(Dashboard? d) {
+    final r = d?.latestWeighIn;
+    if (quest.spec.type != QuestType.weighIn || quest.status != QuestStatus.done || r == null || d!.profile.hideWeight || dateKey(r.at) != quest.row.date) return null;
+    return '${Fmt.weight(r.kg, imperial: d.profile.units == 'imperial')} at ${Fmt.time(r.at)}${r.source == 'health' ? ', from Apple Health' : ''}';
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final w = quest.spec;
@@ -47,7 +55,7 @@ class QuestTile extends ConsumerWidget {
     final state = _state(ref.read(clockProvider)());
     return QuestCard(
       title: w.title,
-      subtitle: w.description,
+      subtitle: _reading(ref.watch(dashboardProvider).value) ?? w.description,
       xp: w.xp,
       icon: _icon,
       state: state,

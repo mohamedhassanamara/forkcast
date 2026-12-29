@@ -489,7 +489,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get tHealthConnectBody =>
-      'Forkcast lit le poids, les pas, le sommeil, le cœur et les entraînements. Il écrit vos repas et vos pesées.';
+      'Forkcast lit le poids, les pas, le sommeil, le cœur et les entraînements. Il écrit vos repas, votre eau et vos pesées.';
 
   @override
   String get tHealthStatusTitle => 'État de synchronisation';
@@ -503,7 +503,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get tHealthTypesBody =>
-      'Activez ou non chaque rappel : pesée, repas, marche, clôture de journée et bilan.';
+      'Activez ou non chaque rappel : pesée, repas, eau, marche, clôture de journée et bilan.';
 
   @override
   String get tHealthQuietTitle => 'Heures calmes, limite';

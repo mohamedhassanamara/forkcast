@@ -125,6 +125,7 @@ class _HomeShellState extends ConsumerState<HomeShell> with WidgetsBindingObserv
       });
     } else {
       tabs.go(AppTab.today);
+      if (payload.startsWith('water') && payload.contains('add=1')) unawaited(ref.read(appActionsProvider).drink());
     }
   }
 
