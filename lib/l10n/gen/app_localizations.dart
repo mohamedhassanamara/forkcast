@@ -920,7 +920,7 @@ abstract class AppLocalizations {
   /// No description provided for @tHealthConnectTitle.
   ///
   /// In en, this message translates to:
-  /// **'Apple Health, both ways'**
+  /// **'Health, both ways'**
   String get tHealthConnectTitle;
 
   /// No description provided for @tHealthConnectBody.

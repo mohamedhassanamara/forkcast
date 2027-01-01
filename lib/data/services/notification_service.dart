@@ -68,7 +68,7 @@ class LocalNotificationScheduler implements NotificationScheduler {
       ],
     );
     await _plugin.initialize(
-      settings: InitializationSettings(iOS: darwin),
+      settings: InitializationSettings(iOS: darwin, android: const AndroidInitializationSettings('ic_notification')),
       onDidReceiveNotificationResponse: (r) {
         final p = _payload(r);
         if (p != null) onOpen(p);
@@ -85,6 +85,8 @@ class LocalNotificationScheduler implements NotificationScheduler {
 
   @override
   Future<bool> requestPermission() async {
+    final android = _plugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
+    if (android != null) return await android.requestNotificationsPermission() ?? false;
     final ios = _plugin.resolvePlatformSpecificImplementation<IOSFlutterLocalNotificationsPlugin>();
     return await ios?.requestPermissions(alert: true, sound: true) ?? false;
   }
@@ -100,6 +102,15 @@ class LocalNotificationScheduler implements NotificationScheduler {
   @override
   Future<void> schedule(PlannedNotification n) async {
     await _whenReady;
+    // One channel per kind, so each can be turned off in Android Settings too.
+    final (channel, action) = switch (n.type) {
+      ReminderType.meal => ('Meals', const AndroidNotificationAction('log_now', 'Log now', showsUserInterface: true)),
+      ReminderType.walk => ('Walks', const AndroidNotificationAction('open_quest', 'Open quest', showsUserInterface: true)),
+      ReminderType.water => ('Water', const AndroidNotificationAction(_drankAction, 'Drank a glass', showsUserInterface: true)),
+      ReminderType.weighIn => ('Weigh-in', null),
+      ReminderType.closeDay => ('Close the day', null),
+      ReminderType.checkIn => ('Weekly review', null),
+    };
     final category = switch (n.type) {
       ReminderType.meal => logCategory,
       ReminderType.walk => walkCategory,
@@ -111,6 +122,12 @@ class LocalNotificationScheduler implements NotificationScheduler {
       scheduledDate: tz.TZDateTime.from(n.at, tz.local),
       notificationDetails: NotificationDetails(
         iOS: DarwinNotificationDetails(categoryIdentifier: category, presentBadge: false, threadIdentifier: n.type.name),
+        android: AndroidNotificationDetails(
+          n.type.name,
+          channel,
+          styleInformation: BigTextStyleInformation(n.body),
+          actions: [?action],
+        ),
       ),
       androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
       title: n.title,

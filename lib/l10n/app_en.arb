@@ -178,7 +178,7 @@
   "tGameAchBody": "Badges mark milestones along the way. They're just for fun.",
   "tGameRestTitle": "Rest or sick day",
   "tGameRestBody": "Use this menu to mark a rest or sick day. Your streak stays safe and the day isn't scored.",
-  "tHealthConnectTitle": "Apple Health, both ways",
+  "tHealthConnectTitle": "Health, both ways",
   "tHealthConnectBody": "Forkcast reads weight, steps, sleep, heart rate and workouts. It writes your meals, water and weigh-ins.",
   "tHealthStatusTitle": "Sync status",
   "tHealthStatusBody": "This shows whether Health is connected and when it last synced. Writes that fail retry by themselves.",

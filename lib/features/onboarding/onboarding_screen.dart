@@ -7,6 +7,7 @@ import 'package:forkcast/app/first_run.dart';
 import 'package:forkcast/app/providers.dart';
 import 'package:forkcast/core/design/design.dart';
 import 'package:forkcast/core/format.dart';
+import 'package:forkcast/core/phone.dart';
 import 'package:forkcast/data/db/database.dart';
 import 'package:forkcast/domain/engine/targets.dart';
 import 'package:forkcast/domain/engine/tdee.dart';
@@ -196,7 +197,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                   key: const Key('onb-next'),
                   label: switch (_page) {
                     _Page.welcome => 'Set my table',
-                    _Page.health => 'Connect Apple Health',
+                    _Page.health => Phone.connectHealth,
                     _Page.plan => 'Log my first meal',
                     _ => 'Continue',
                   },
@@ -222,7 +223,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
   Widget _content(ForkcastColors c) => switch (_page) {
         _Page.welcome => const _Welcome(),
-        _Page.you => _ask('First, a little about you', 'Energy and vitamin needs depend on it. It never leaves this iPhone.', [
+        _Page.you => _ask('First, a little about you', 'Energy and vitamin needs depend on it. It never leaves this ${Phone.name}.', [
             Row(children: [
               for (final (i, s) in const [Sex.female, Sex.male].indexed) ...[
                 if (i > 0) Gap.h12,
@@ -271,7 +272,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
             for (final a in ActivityLevel.values) Padding(padding: Insets.only(b: Space.x2), child: _Pick(title: a.label, subtitle: a.description, selected: _activity == a, onTap: () => setState(() => _activity = a))),
           ]),
         _Page.goal => _goalPage(c),
-        _Page.health => _ask('Let Apple Health help?', 'iOS will ask next. You choose each item, and everything stays on this iPhone.', [
+        _Page.health => _ask('Let ${Phone.health} help?', '${Phone.system} will ask next. You choose each item, and everything stays on this ${Phone.name}.', [
             for (final (icon, title, sub) in [
               (FcIcons.steps, 'Steps and workouts', 'Walks tick themselves off.'),
               (FcIcons.scale, 'Weight', 'Weigh in once, here or there.'),

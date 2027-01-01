@@ -5,6 +5,7 @@ import 'package:forkcast/app/navigation.dart';
 import 'package:forkcast/app/providers.dart';
 import 'package:forkcast/core/design/design.dart';
 import 'package:forkcast/core/format.dart';
+import 'package:forkcast/core/phone.dart';
 import 'package:forkcast/data/db/database.dart';
 import 'package:forkcast/data/repos/log_repository.dart';
 import 'package:forkcast/domain/engine/dates.dart';
@@ -85,7 +86,7 @@ class _Meal extends ConsumerWidget {
             meta: [
               if (e.grams > 0) Fmt.grams(e.grams),
               '${(e.nutrients[NutrientKeys.protein] ?? 0).round()} g protein',
-              if (e.external) 'from Apple Health',
+              if (e.external) 'from ${Phone.health}',
             ].join(' · '),
             kcal: e.kcal,
             art: icons.of(e.name, foodId: e.foodId),

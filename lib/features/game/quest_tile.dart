@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forkcast/app/providers.dart';
 import 'package:forkcast/core/design/design.dart';
 import 'package:forkcast/core/format.dart';
+import 'package:forkcast/core/phone.dart';
 import 'package:forkcast/data/services/engine_service.dart';
 import 'package:forkcast/domain/engine/dates.dart';
 import 'package:forkcast/domain/engine/quest_generator.dart';
@@ -42,7 +43,7 @@ class QuestTile extends ConsumerWidget {
   String? _reading(Dashboard? d) {
     final r = d?.latestWeighIn;
     if (quest.spec.type != QuestType.weighIn || quest.status != QuestStatus.done || r == null || d!.profile.hideWeight || dateKey(r.at) != quest.row.date) return null;
-    return '${Fmt.weight(r.kg, imperial: d.profile.units == 'imperial')} at ${Fmt.time(r.at)}${r.source == 'health' ? ', from Apple Health' : ''}';
+    return '${Fmt.weight(r.kg, imperial: d.profile.units == 'imperial')} at ${Fmt.time(r.at)}${r.source == 'health' ? ', from ${Phone.health}' : ''}';
   }
 
   @override

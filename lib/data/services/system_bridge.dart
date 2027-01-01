@@ -51,8 +51,9 @@ class SystemBridge {
   }
 }
 
-class IosSystemBridge extends SystemBridge {
-  const IosSystemBridge();
+/// Talks to SystemInbox (iOS) or MainActivity (Android, which has no widgets yet).
+class NativeSystemBridge extends SystemBridge {
+  const NativeSystemBridge();
   static const _channel = MethodChannel('forkcast/system');
 
   @override

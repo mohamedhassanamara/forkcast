@@ -480,7 +480,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Use this menu to mark a rest or sick day. Your streak stays safe and the day isn\'t scored.';
 
   @override
-  String get tHealthConnectTitle => 'Apple Health, both ways';
+  String get tHealthConnectTitle => 'Health, both ways';
 
   @override
   String get tHealthConnectBody =>

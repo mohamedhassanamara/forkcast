@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forkcast/app/providers.dart';
 import 'package:forkcast/core/design/design.dart';
 import 'package:forkcast/core/format.dart';
+import 'package:forkcast/core/phone.dart';
 import 'package:forkcast/data/db/database.dart';
 import 'package:forkcast/data/repos/profile_repository.dart';
 import 'package:forkcast/data/services/engine_service.dart';
@@ -90,7 +91,7 @@ class WaterSection extends ConsumerWidget {
       ]),
       if (w.externalMl > 0) ...[
         Gap.v8,
-        Text('Includes ${amount(w.externalMl)} from other apps in Apple Health.', style: FcType.footnote.tint(c.textSecondary)),
+        Text('Includes ${amount(w.externalMl)} from other apps in ${Phone.health}.', style: FcType.footnote.tint(c.textSecondary)),
       ],
     ]);
   }

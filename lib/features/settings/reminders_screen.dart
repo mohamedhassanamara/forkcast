@@ -2,6 +2,7 @@ import 'package:drift/drift.dart' show Value;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forkcast/app/providers.dart';
 import 'package:forkcast/core/design/design.dart';
+import 'package:forkcast/core/phone.dart';
 import 'package:forkcast/data/db/database.dart';
 import 'package:forkcast/data/repos/profile_repository.dart';
 import 'package:forkcast/domain/engine/reminder_planner.dart';
@@ -89,11 +90,11 @@ class RemindersScreen extends ConsumerWidget {
           ]),
           Gap.v24,
           FcButton.secondary(
-            label: 'Check iOS permission',
+            label: 'Check ${Phone.system} permission',
             icon: FcIcons.bell,
             onPressed: () async {
               final ok = await ref.read(notificationSchedulerProvider).requestPermission();
-              if (context.mounted) showToast(context, ok ? 'Notifications allowed' : 'Notifications are off. Enable them in iOS Settings → Forkcast.');
+              if (context.mounted) showToast(context, ok ? 'Notifications allowed' : 'Notifications are off. Enable them in ${Phone.system} Settings → Forkcast.');
             },
           ),
         ],

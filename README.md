@@ -1,6 +1,6 @@
 # Forkcast
 
-Forkcast is an iOS food, micronutrient and weight tracker with game mechanics, built in Flutter.
+Forkcast is a food, micronutrient and weight tracker with game mechanics, built in Flutter for iPhone and Android.
 
 - Paste an AI meal capture, or search 807 USDA foods and dishes, or take a photo of one food or several and check what it found (read on the phone). Photograph a nutrition label to fill in a new food.
 - Track macros and 26 vitamins and minerals against your DRIs.
@@ -18,6 +18,13 @@ flutter test
 ```bash
 flutter run -d "iPhone 17 Pro"
 ```
+
+```bash
+flutter run -d emulator-5554
+```
+
+Android needs version 8 (API 26) or later. What differs from iOS: label reading knows Latin letters only, health data goes
+to Health Connect, and there are no Home Screen widgets yet. Release builds have no internet permission.
 
 In debug builds, go to Settings › Developer › *Load 60-day demo data*.
 

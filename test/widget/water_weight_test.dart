@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forkcast/app/navigation.dart';
 import 'package:forkcast/app/providers.dart';
+import 'package:forkcast/core/phone.dart';
 import 'package:forkcast/data/db/database.dart';
 import 'package:forkcast/data/health/health_gateway.dart';
 import 'package:forkcast/data/repos/profile_repository.dart';
@@ -56,7 +57,7 @@ void main() {
     container(tester).read(tabProvider.notifier).go(AppTab.progress);
     await settle(tester, rounds: 12);
     expect(find.text('91.4'), findsOneWidget);
-    expect(find.textContaining('from Apple Health'), findsOneWidget);
+    expect(find.textContaining('from ${Phone.health}'), findsOneWidget);
     expect(find.text('Trend 91.9 kg'), findsOneWidget);
   });
 }

@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forkcast/app/providers.dart';
 import 'package:forkcast/core/design/design.dart';
 import 'package:forkcast/core/format.dart';
+import 'package:forkcast/core/phone.dart';
 import 'package:forkcast/data/repos/log_repository.dart';
 import 'package:forkcast/data/repos/profile_repository.dart';
 import 'package:forkcast/data/services/engine_service.dart';
@@ -125,7 +126,7 @@ class _ProgressScreenState extends ConsumerState<ProgressScreen> {
             ],
             if (dash.healthInputs.isNotEmpty) ...[
               const SizedBox(height: Space.x12),
-              const SectionHeader('From Apple Health', padding: Insets.none),
+              SectionHeader('From ${Phone.health}', padding: Insets.none),
               for (final h in dash.healthInputs)
                 Padding(
                   padding: Insets.v(Space.x2),
@@ -195,7 +196,7 @@ class _Hero extends StatelessWidget {
               ]),
       ),
       if (!hide) ...[
-        ExcludeSemantics(child: Text('$when${reading.source == 'health' ? ', from Apple Health' : ''}', style: FcType.subhead.tint(c.textSecondary))),
+        ExcludeSemantics(child: Text('$when${reading.source == 'health' ? ', from ${Phone.health}' : ''}', style: FcType.subhead.tint(c.textSecondary))),
         Gap.v8,
         Text('Trend ${conv(latest).toStringAsFixed(1)} $unit', style: FcType.headline.tabular.tint(c.textPrimary)),
       ],

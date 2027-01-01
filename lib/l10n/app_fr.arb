@@ -137,7 +137,7 @@
   "tGameAchBody": "Des badges marquent les étapes. Ils sont juste pour le plaisir.",
   "tGameRestTitle": "Repos ou maladie",
   "tGameRestBody": "Ce menu marque un jour de repos ou de maladie. Votre série est protégée et la journée n'est pas notée.",
-  "tHealthConnectTitle": "Santé Apple, double sens",
+  "tHealthConnectTitle": "Santé, double sens",
   "tHealthConnectBody": "Forkcast lit le poids, les pas, le sommeil, le cœur et les entraînements. Il écrit vos repas, votre eau et vos pesées.",
   "tHealthStatusTitle": "État de synchronisation",
   "tHealthStatusBody": "Vous voyez si Santé est connectée et quand elle a été synchronisée. Les écritures échouées réessaient seules.",
