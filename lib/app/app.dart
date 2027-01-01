@@ -3,6 +3,7 @@ import 'package:forkcast/app/home_shell.dart';
 import 'package:forkcast/app/providers.dart';
 import 'package:forkcast/app/ui_prefs.dart';
 import 'package:forkcast/core/design/design.dart';
+import 'package:forkcast/core/phone.dart';
 import 'package:forkcast/features/onboarding/onboarding_screen.dart';
 import 'package:forkcast/features/tour/tour_host.dart';
 import 'package:forkcast/l10n/gen/app_localizations.dart';
@@ -56,7 +57,7 @@ class _Fatal extends StatelessWidget {
         body: Center(
           child: Padding(
             padding: Insets.all(Space.x6),
-            child: EmptyState(art: EmptyArt.fig, title: 'Forkcast could not open your data', message: 'Nothing was deleted. Restart the app and try again; if it keeps happening, keep the app installed and make sure your iPhone has free space.\n\n$error'),
+            child: EmptyState(art: EmptyArt.fig, title: 'Forkcast could not open your data', message: 'Nothing was deleted. Restart the app and try again; if it keeps happening, keep the app installed and make sure your ${Phone.name} has free space.\n\n$error'),
           ),
         ),
       );

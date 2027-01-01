@@ -6,6 +6,7 @@ import 'package:forkcast/app/providers.dart';
 import 'package:forkcast/app/ui_prefs.dart';
 import 'package:forkcast/core/design/design.dart';
 import 'package:forkcast/core/format.dart';
+import 'package:forkcast/core/phone.dart';
 import 'package:forkcast/data/services/engine_service.dart';
 import 'package:forkcast/domain/companion/companion.dart';
 import 'package:forkcast/domain/engine/dates.dart';
@@ -217,7 +218,7 @@ class _Week extends StatelessWidget {
 }
 
 /// As large as it can be while calories and macros stay in the first screenful,
-/// on every iPhone.
+/// on every phone.
 double _plateSize(BuildContext context) {
   final screen = MediaQuery.sizeOf(context);
   return math.min<double>(math.min(Sizes.plate, screen.height * Sizes.plateOfHeight), screen.width - Space.screen * 2);
@@ -335,7 +336,7 @@ class _FigCornerState extends ConsumerState<_FigCorner> {
       case NextWalk(:final quest):
         final end = quest.spec.windowEnd!;
         final left = math.max(1, end.difference(d.now).inMinutes);
-        return says('Walking weather. $left min to go.', detail: 'Keep moving until ${Fmt.time(end)}. Apple Health ticks it off for you.', mood: FigMood.cheer);
+        return says('Walking weather. $left min to go.', detail: 'Keep moving until ${Fmt.time(end)}. ${Phone.health} ticks it off for you.', mood: FigMood.cheer);
       case NextUsual(:final slot, :final meal):
         final names = meal.entries.map((e) => e.name.split(',').first).take(3).join(', ');
         return says('Your usual ${slot.label.toLowerCase()}?', detail: '$names · ${Fmt.kcal(meal.kcal)}', mood: FigMood.curious, action: button('Add it', () => unawaited(LogActions(ref, context).logUsual(meal, slot, d.today)), icon: FcIcons.add));

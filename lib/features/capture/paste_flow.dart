@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forkcast/app/navigation.dart';
 import 'package:forkcast/app/providers.dart';
 import 'package:forkcast/core/design/design.dart';
+import 'package:forkcast/core/phone.dart';
 import 'package:forkcast/domain/capture/capture_models.dart';
 import 'package:forkcast/domain/capture/capture_repair.dart';
 import 'package:forkcast/domain/engine/dates.dart';
@@ -155,7 +156,7 @@ class _ManualPasteState extends State<_ManualPaste> {
     final c = context.fc;
     return SheetScaffold(
       title: widget.title,
-      subtitle: SystemPasteButton.available ? 'Copy your AI chat’s reply first, then tap Paste.' : 'The clipboard is empty, or iOS didn’t allow reading it. Press and hold below, then choose Paste.',
+      subtitle: SystemPasteButton.available ? 'Copy your AI chat’s reply first, then tap Paste.' : 'The clipboard is empty, or ${Phone.system} didn’t allow reading it. Press and hold below, then choose Paste.',
       footer: Column(mainAxisSize: MainAxisSize.min, children: [
         FcButton(key: const Key('manual-paste-review'), label: widget.action, onPressed: _text.text.trim().isEmpty ? null : () => Navigator.pop(context, _text.text)),
         Gap.v4,

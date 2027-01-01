@@ -29,8 +29,8 @@ abstract final class FcType {
   /// Tab bar labels.
   static const tabLabel = TextStyle(fontFamily: roundedFamily, fontSize: 11, height: 13 / 11, fontWeight: FontWeight.w700);
 
-  /// Monospace for prompts and JSON (Menlo ships with iOS; nothing bundled).
-  static const mono = TextStyle(fontFamily: 'Menlo', fontSize: 13, height: 18 / 13, fontWeight: FontWeight.w400);
+  /// Monospace for prompts and JSON (Menlo on iOS, the system's own on Android; nothing bundled).
+  static const mono = TextStyle(fontFamily: 'Menlo', fontFamilyFallback: ['monospace'], fontSize: 13, height: 18 / 13, fontWeight: FontWeight.w400);
 
   /// Small caps-like overline for section labels.
   static const overline = TextStyle(fontFamily: systemFamily, fontSize: 13, height: 18 / 13, fontWeight: FontWeight.w600, letterSpacing: 0.2);

@@ -7,8 +7,9 @@ abstract interface class LabelReader {
   Future<LabelRead?> read(Uint8List photo);
 }
 
-/// The phone's own text reader (Apple Vision, see `LabelText` in
-/// `ios/Runner/AppDelegate.swift`), then [parseLabel].
+/// A text reader on the phone (`LabelText`: Apple Vision in
+/// `ios/Runner/AppDelegate.swift`, ML Kit in `android/…/LabelText.kt`), then
+/// [parseLabel].
 class DeviceLabelReader implements LabelReader {
   static const _channel = MethodChannel('forkcast/label');
 

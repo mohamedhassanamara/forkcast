@@ -5,6 +5,7 @@ import 'package:forkcast/app/providers.dart';
 import 'package:forkcast/app/ui_prefs.dart';
 import 'package:forkcast/core/design/design.dart';
 import 'package:forkcast/core/format.dart';
+import 'package:forkcast/core/phone.dart';
 import 'package:forkcast/data/services/engine_service.dart';
 import 'package:forkcast/domain/engine/dates.dart';
 import 'package:forkcast/domain/engine/quest_generator.dart';
@@ -73,7 +74,7 @@ class _LiveWalkState extends ConsumerState<LiveWalk> {
               Text('+${s.xp} XP', style: FcType.headline.tint(c.textSecondary)),
             ]),
           ),
-          Text(auto ? 'Out walking. About ${Fmt.number(need.toDouble())} steps does it, and Apple Health ticks it off for you.' : 'Out walking. Mark it done when you’re back.', style: FcType.subhead.tint(c.textSecondary)),
+          Text(auto ? 'Out walking. About ${Fmt.number(need.toDouble())} steps does it, and ${Phone.health} ticks it off for you.' : 'Out walking. Mark it done when you’re back.', style: FcType.subhead.tint(c.textSecondary)),
           Gap.v8,
           ExcludeSemantics(
             child: LayoutBuilder(builder: (context, box) {

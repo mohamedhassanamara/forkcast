@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forkcast/app/providers.dart';
 import 'package:forkcast/core/design/design.dart';
 import 'package:forkcast/core/format.dart';
+import 'package:forkcast/core/phone.dart';
 import 'package:forkcast/data/db/database.dart';
 import 'package:forkcast/features/tour/tour_anchor.dart';
 import 'package:material_ui/material_ui.dart';
@@ -25,7 +26,7 @@ class _HealthSettingsScreenState extends ConsumerState<HealthSettingsScreen> {
     if (on) {
       final gw = ref.read(healthGatewayProvider);
       if (!await gw.isAvailable()) {
-        if (mounted) showToast(context, 'Apple Health is not available on this device.');
+        if (mounted) showToast(context, Phone.isAndroid ? 'Health Connect is not ready on this phone. Install or update it from the Play Store.' : 'Apple Health is not available on this device.');
         return;
       }
       await gw.requestPermissions();
@@ -45,11 +46,11 @@ class _HealthSettingsScreenState extends ConsumerState<HealthSettingsScreen> {
     final c = context.fc;
     final p = ref.watch(profileProvider).value;
     ref.watch(dataVersionProvider);
-    if (p == null) return const FcDetailPage(title: 'Apple Health', body: SizedBox.shrink());
+    if (p == null) return FcDetailPage(title: Phone.health, body: const SizedBox.shrink());
     final db = ref.read(dbProvider);
     final on = p.healthEnabled;
     return FcDetailPage(
-      title: 'Apple Health',
+      title: Phone.health,
       body: ListView(
         padding: Insets.screenList,
         children: [
@@ -63,8 +64,8 @@ class _HealthSettingsScreenState extends ConsumerState<HealthSettingsScreen> {
                 child: FcRow(
                   icon: FcIcons.health,
                   iconColor: c.loss,
-                  title: 'Connect Apple Health',
-                  subtitle: 'You choose each item in the iOS sheet',
+                  title: Phone.connectHealth,
+                  subtitle: 'You choose each item on the ${Phone.system} screen',
                   chevron: false,
                   trailing: Switch(value: on, onChanged: _enable),
                 ),
@@ -125,7 +126,9 @@ class _HealthSettingsScreenState extends ConsumerState<HealthSettingsScreen> {
                 final pending = (snap.data?[1] as int?) ?? 0;
                 return FcGroup(
                   header: 'Permissions',
-                  footer: 'iOS never tells apps whether reading is allowed. If something is missing, open Health, then Sharing, Apps, Forkcast.',
+                  footer: Phone.isAndroid
+                      ? 'To change what Forkcast can see, open Health Connect, then App permissions, Forkcast.'
+                      : 'iOS never tells apps whether reading is allowed. If something is missing, open Health, then Sharing, Apps, Forkcast.',
                   children: [
                     FcRow(
                       icon: pending == 0 ? FcIcons.check : FcIcons.refresh,
@@ -165,10 +168,10 @@ class _HealthSettingsScreenState extends ConsumerState<HealthSettingsScreen> {
               },
             ),
           ] else
-            const EmptyState(
+            EmptyState(
               art: EmptyArt.fig,
-              title: 'Let your iPhone help',
-              message: 'Walks tick themselves off, weigh-ins appear on their own, and odd weeks get an explanation. Everything stays on this iPhone.',
+              title: 'Let your ${Phone.name} help',
+              message: 'Walks tick themselves off, weigh-ins appear on their own, and odd weeks get an explanation. Everything stays on this ${Phone.name}.',
             ),
         ],
       ),
@@ -188,7 +191,7 @@ class _StatusHeader extends StatelessWidget {
     final c = context.fc;
     final color = on ? c.win : c.textTertiary;
     return Semantics(
-      label: on ? 'Apple Health connected' : 'Apple Health not connected',
+      label: '${Phone.health} ${on ? '' : 'not '}connected',
       excludeSemantics: true,
       child: Row(
         children: [

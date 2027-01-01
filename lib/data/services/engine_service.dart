@@ -3,6 +3,7 @@ import 'dart:math' as math;
 
 import 'package:drift/drift.dart';
 import 'package:forkcast/core/format.dart';
+import 'package:forkcast/core/phone.dart';
 import 'package:forkcast/data/db/database.dart';
 import 'package:forkcast/data/health/health_gateway.dart';
 import 'package:forkcast/data/repos/food_repository.dart';
@@ -724,13 +725,13 @@ class EngineService {
     final game = await _replayGame(statuses: await db.select(db.dayStatuses).get(), snaps: snaps, weighDays: weighDays, today: today);
 
     final healthInputs = <HealthInput>[
-      if (dailySteps.isNotEmpty) HealthInput('Steps', '28-day median ${median(last28).round()}', 'Apple Health'),
-      if (weightRows.any((w) => w.source == 'health')) HealthInput('Body mass', '${weightRows.where((w) => w.source == 'health').length} readings', 'Apple Health'),
-      if (latestBf != null) HealthInput('Body fat', '${latestBf.toStringAsFixed(1)}%${latestLean != null ? ' · lean ${latestLean.toStringAsFixed(1)} kg' : ''}', 'Apple Health'),
-      if (sleep.isNotEmpty) HealthInput('Sleep', '7-day avg ${((avgOf(sleep, 0, 7) ?? 0) / 60).toStringAsFixed(1)} h', 'Apple Health'),
-      if (rhr7 != null) HealthInput('Resting HR', '7-day avg ${rhr7.round()} bpm${elevatedRhr ? ' (elevated)' : ''}', 'Apple Health'),
-      if (active.isNotEmpty) HealthInput('Active energy', '28-day avg ${(avgOf(active, 1, 29) ?? 0).round()} kcal', 'Apple Health'),
-      if (stepsChange != null) HealthInput('Activity trend', '${stepsChange >= 0 ? '+' : ''}${stepsChange.round()}% steps vs prior 2 weeks', 'Apple Health'),
+      if (dailySteps.isNotEmpty) HealthInput('Steps', '28-day median ${median(last28).round()}', Phone.health),
+      if (weightRows.any((w) => w.source == 'health')) HealthInput('Body mass', '${weightRows.where((w) => w.source == 'health').length} readings', Phone.health),
+      if (latestBf != null) HealthInput('Body fat', '${latestBf.toStringAsFixed(1)}%${latestLean != null ? ' · lean ${latestLean.toStringAsFixed(1)} kg' : ''}', Phone.health),
+      if (sleep.isNotEmpty) HealthInput('Sleep', '7-day avg ${((avgOf(sleep, 0, 7) ?? 0) / 60).toStringAsFixed(1)} h', Phone.health),
+      if (rhr7 != null) HealthInput('Resting HR', '7-day avg ${rhr7.round()} bpm${elevatedRhr ? ' (elevated)' : ''}', Phone.health),
+      if (active.isNotEmpty) HealthInput('Active energy', '28-day avg ${(avgOf(active, 1, 29) ?? 0).round()} kcal', Phone.health),
+      if (stepsChange != null) HealthInput('Activity trend', '${stepsChange >= 0 ? '+' : ''}${stepsChange.round()}% steps vs prior 2 weeks', Phone.health),
     ];
 
     final drinks = await WaterRepository(db).forDay(today);

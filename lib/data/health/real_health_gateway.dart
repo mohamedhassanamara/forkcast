@@ -7,6 +7,7 @@ import 'package:forkcast/domain/health/health_rules.dart';
 import 'package:forkcast/domain/nutrients/catalog.dart';
 import 'package:forkcast/domain/nutrients/nutrient_math.dart';
 import 'package:health/health.dart';
+import 'package:uuid/uuid.dart';
 
 /// Catalog key → (HealthKit type, factor from catalog unit to the plugin's
 /// unit). The plugin writes micronutrients in grams.
@@ -47,18 +48,22 @@ const Map<String, (HealthDataType, double)> nutritionTypes = {
   NutrientKeys.b12: (HealthDataType.DIETARY_VITAMIN_B12, 1e-6),
 };
 
-const _readTypes = [
+/// Health Connect measures distance and heart rate variability its own way.
+final _distance = Platform.isAndroid ? HealthDataType.DISTANCE_DELTA : HealthDataType.DISTANCE_WALKING_RUNNING;
+final _hrv = Platform.isAndroid ? HealthDataType.HEART_RATE_VARIABILITY_RMSSD : HealthDataType.HEART_RATE_VARIABILITY_SDNN;
+
+final _readTypes = [
   HealthDataType.WEIGHT,
   HealthDataType.BODY_FAT_PERCENTAGE,
   HealthDataType.LEAN_BODY_MASS,
   HealthDataType.STEPS,
-  HealthDataType.DISTANCE_WALKING_RUNNING,
+  _distance,
   HealthDataType.ACTIVE_ENERGY_BURNED,
   HealthDataType.BASAL_ENERGY_BURNED,
   HealthDataType.WORKOUT,
   HealthDataType.SLEEP_ASLEEP,
   HealthDataType.RESTING_HEART_RATE,
-  HealthDataType.HEART_RATE_VARIABILITY_SDNN,
+  _hrv,
   HealthDataType.NUTRITION,
   HealthDataType.WATER,
 ];
@@ -67,6 +72,15 @@ class RealHealthGateway implements HealthGateway {
   RealHealthGateway({this.bundleId = 'com.hassan.forkcast'});
 
   final String bundleId;
+  /// Marks a sample found by our own id rather than Health's.
+  static const _ours = 'ours:';
+
+  /// Health Connect wants food and water to take some time.
+  static const _moment = Duration(minutes: 1);
+
+  /// Health Connect names the app that wrote a sample where HealthKit gives an id.
+  static String _source(HealthDataPoint p) => Platform.isAndroid ? p.sourceName : p.sourceId;
+
   final Health _health = Health();
   bool _configured = false;
 
@@ -80,14 +94,14 @@ class RealHealthGateway implements HealthGateway {
   }
 
   List<HealthDataType> get _writeTypes => [
-        ...nutritionTypes.values.map((e) => e.$1),
+        if (Platform.isAndroid) HealthDataType.NUTRITION else ...nutritionTypes.values.map((e) => e.$1),
         HealthDataType.WEIGHT,
         HealthDataType.BODY_FAT_PERCENTAGE,
         HealthDataType.WATER,
       ];
 
   @override
-  Future<bool> isAvailable() async => Platform.isIOS;
+  Future<bool> isAvailable() async => Platform.isIOS || (Platform.isAndroid && await _health.getHealthConnectSdkStatus() == HealthConnectSdkStatus.sdkAvailable);
 
   @override
   Future<bool> requestPermissions() async {
@@ -116,7 +130,7 @@ class RealHealthGateway implements HealthGateway {
       }
     }
 
-    await check('Nutrition (write)', HealthDataType.DIETARY_ENERGY_CONSUMED, HealthDataAccess.READ_WRITE);
+    await check('Nutrition (write)', Platform.isAndroid ? HealthDataType.NUTRITION : HealthDataType.DIETARY_ENERGY_CONSUMED, HealthDataAccess.READ_WRITE);
     await check('Body mass', HealthDataType.WEIGHT, HealthDataAccess.READ_WRITE);
     await check('Body fat %', HealthDataType.BODY_FAT_PERCENTAGE, HealthDataAccess.READ_WRITE);
     await check('Steps', HealthDataType.STEPS, HealthDataAccess.READ);
@@ -124,13 +138,14 @@ class RealHealthGateway implements HealthGateway {
     await check('Workouts', HealthDataType.WORKOUT, HealthDataAccess.READ);
     await check('Sleep', HealthDataType.SLEEP_ASLEEP, HealthDataAccess.READ);
     await check('Resting heart rate', HealthDataType.RESTING_HEART_RATE, HealthDataAccess.READ);
-    await check('HRV', HealthDataType.HEART_RATE_VARIABILITY_SDNN, HealthDataAccess.READ);
+    await check('HRV', _hrv, HealthDataAccess.READ);
     return out;
   }
 
   @override
   Future<List<String>> writeNutrition({required DateTime at, required String name, required NutrientMap nutrients}) async {
     await _ensure();
+    if (Platform.isAndroid) return _writeMeal(at, name, nutrients);
     final ids = <String>[];
     for (final e in nutritionTypes.entries) {
       final v = nutrients[e.key];
@@ -148,6 +163,69 @@ class RealHealthGateway implements HealthGateway {
     return ids;
   }
 
+  /// Health Connect keeps a food as one record, in grams, found again by an id
+  /// of ours because the plugin doesn't return its own.
+  Future<List<String>> _writeMeal(DateTime at, String name, NutrientMap nutrients) async {
+    double? of(String key) {
+      final v = nutrients[key];
+      return v == null || v <= 0 ? null : v * nutritionTypes[key]!.$2;
+    }
+
+    final ids = <String>[];
+    if (nutritionTypes.keys.any((k) => of(k) != null)) {
+      final id = const Uuid().v4();
+      final ok = await _health.writeMeal(
+        mealType: MealType.UNKNOWN,
+        startTime: at.subtract(_moment),
+        endTime: at,
+        clientRecordId: id,
+        recordingMethod: RecordingMethod.manual,
+        name: name,
+        caloriesConsumed: of(NutrientKeys.energy),
+        protein: of(NutrientKeys.protein),
+        carbohydrates: of(NutrientKeys.carbs),
+        fatTotal: of(NutrientKeys.fat),
+        fiber: of(NutrientKeys.fiber),
+        sugar: of(NutrientKeys.sugars),
+        fatSaturated: of(NutrientKeys.satFat),
+        fatMonounsaturated: of(NutrientKeys.monoFat),
+        fatPolyunsaturated: of(NutrientKeys.polyFat),
+        cholesterol: of(NutrientKeys.cholesterol),
+        caffeine: of(NutrientKeys.caffeine),
+        sodium: of(NutrientKeys.sodium),
+        potassium: of(NutrientKeys.potassium),
+        calcium: of(NutrientKeys.calcium),
+        iron: of(NutrientKeys.iron),
+        magnesium: of(NutrientKeys.magnesium),
+        zinc: of(NutrientKeys.zinc),
+        phosphorus: of(NutrientKeys.phosphorus),
+        selenium: of(NutrientKeys.selenium),
+        copper: of(NutrientKeys.copper),
+        manganese: of(NutrientKeys.manganese),
+        iodine: of(NutrientKeys.iodine),
+        vitaminA: of(NutrientKeys.vitaminA),
+        vitaminC: of(NutrientKeys.vitaminC),
+        vitaminD: of(NutrientKeys.vitaminD),
+        vitaminE: of(NutrientKeys.vitaminE),
+        vitaminK: of(NutrientKeys.vitaminK),
+        b1Thiamin: of(NutrientKeys.thiamin),
+        b2Riboflavin: of(NutrientKeys.riboflavin),
+        b3Niacin: of(NutrientKeys.niacin),
+        b5PantothenicAcid: of(NutrientKeys.pantothenic),
+        b6Pyridoxine: of(NutrientKeys.b6),
+        b9Folate: of(NutrientKeys.folate),
+        b12Cobalamin: of(NutrientKeys.b12),
+      );
+      if (ok) ids.add('${HealthDataType.NUTRITION.name}:$_ours$id');
+    }
+    final water = nutrients[NutrientKeys.water];
+    if (water != null && water > 0 && (nutrients[NutrientKeys.energy] ?? 0) < 5) {
+      final id = await writeWater(at, water.round());
+      if (id != null) ids.add(id);
+    }
+    return ids;
+  }
+
   @override
   Future<bool> deleteSamples(List<String> uuids) async {
     await _ensure();
@@ -156,7 +234,8 @@ class RealHealthGateway implements HealthGateway {
       final i = tagged.indexOf(':');
       if (i < 0) continue;
       final type = HealthDataType.values.byName(tagged.substring(0, i));
-      ok = await _health.deleteByUUID(uuid: tagged.substring(i + 1), type: type) && ok;
+      final id = tagged.substring(i + 1);
+      ok = (id.startsWith(_ours) ? await _health.deleteByClientRecordId(dataTypeKey: type, clientRecordId: id.substring(_ours.length)) : await _health.deleteByUUID(uuid: id, type: type)) && ok;
     }
     return ok;
   }
@@ -171,14 +250,14 @@ class RealHealthGateway implements HealthGateway {
   @override
   Future<String?> writeBodyFat(DateTime at, double pct) async {
     await _ensure();
-    final id = await _health.writeHealthDataUUID(value: pct / 100, type: HealthDataType.BODY_FAT_PERCENTAGE, startTime: at, recordingMethod: RecordingMethod.manual);
+    final id = await _health.writeHealthDataUUID(value: Platform.isAndroid ? pct : pct / 100, type: HealthDataType.BODY_FAT_PERCENTAGE, startTime: at, recordingMethod: RecordingMethod.manual);
     return id == null ? null : '${HealthDataType.BODY_FAT_PERCENTAGE.name}:$id';
   }
 
   @override
   Future<String?> writeWater(DateTime at, int ml) async {
     await _ensure();
-    final id = await _health.writeHealthDataUUID(value: ml / 1000, type: HealthDataType.WATER, startTime: at, endTime: at, recordingMethod: RecordingMethod.manual);
+    final id = await _health.writeHealthDataUUID(value: ml / 1000, type: HealthDataType.WATER, startTime: Platform.isAndroid ? at.subtract(_moment) : at, endTime: at, recordingMethod: RecordingMethod.manual);
     return id == null ? null : '${HealthDataType.WATER.name}:$id';
   }
 
@@ -196,7 +275,7 @@ class RealHealthGateway implements HealthGateway {
   @override
   Future<List<WeightReading>> readWeights(DateTime from, DateTime to) async => [
         for (final p in await _read(HealthDataType.WEIGHT, from, to))
-          WeightReading(at: p.dateFrom, kg: _num(p), uuid: '${HealthDataType.WEIGHT.name}:${p.uuid}', sourceId: p.sourceId),
+          WeightReading(at: p.dateFrom, kg: _num(p), uuid: '${HealthDataType.WEIGHT.name}:${p.uuid}', sourceId: _source(p)),
       ];
 
   Future<List<HealthDataPoint>> _interval(HealthDataType t, DateTime from, DateTime to, int seconds) async {
@@ -239,7 +318,7 @@ class RealHealthGateway implements HealthGateway {
           sum(dateKey(p.dateFrom), _num(p));
         }
       case HealthMetric.distanceM:
-        for (final p in await _interval(HealthDataType.DISTANCE_WALKING_RUNNING, from, to, 86400)) {
+        for (final p in await _interval(_distance, from, to, 86400)) {
           sum(dateKey(p.dateFrom), _num(p));
         }
       case HealthMetric.sleepMin:
@@ -252,7 +331,7 @@ class RealHealthGateway implements HealthGateway {
           avg(dateKey(p.dateFrom), _num(p));
         }
       case HealthMetric.hrv:
-        for (final p in await _read(HealthDataType.HEART_RATE_VARIABILITY_SDNN, from, to)) {
+        for (final p in await _read(_hrv, from, to)) {
           avg(dateKey(p.dateFrom), _num(p));
         }
       case HealthMetric.bodyFatPct:
@@ -266,7 +345,7 @@ class RealHealthGateway implements HealthGateway {
         }
       case HealthMetric.waterMl:
         for (final p in await _read(HealthDataType.WATER, from, to)) {
-          if (HealthRules.isOwnSample(p.sourceId, bundleId)) continue;
+          if (HealthRules.isOwnSample(_source(p), bundleId)) continue;
           sum(dateKey(p.dateFrom), _num(p) * 1000);
         }
     }
@@ -293,11 +372,11 @@ class RealHealthGateway implements HealthGateway {
   @override
   Future<List<ExternalMeal>> readExternalMeals(DateTime from, DateTime to) async => [
         for (final p in await _read(HealthDataType.NUTRITION, from, to))
-          if (p.value is NutritionHealthValue && !HealthRules.isOwnSample(p.sourceId, bundleId))
+          if (p.value is NutritionHealthValue && !HealthRules.isOwnSample(_source(p), bundleId))
             ExternalMeal(
               uuid: p.uuid,
               at: p.dateFrom,
-              sourceId: p.sourceId,
+              sourceId: _source(p),
               name: (p.value as NutritionHealthValue).name ?? 'Logged in ${p.sourceName}',
               nutrients: {
                 NutrientKeys.energy: (p.value as NutritionHealthValue).calories,

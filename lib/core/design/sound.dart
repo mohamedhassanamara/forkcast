@@ -3,8 +3,8 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 
 /// Every sound in the app. Synthesised by tool/make_sounds.py, played by a
-/// small native player in the "ambient" audio session: it follows the Silent
-/// switch and never interrupts music.
+/// small native player that stays quiet when the phone is on silent and never
+/// interrupts music.
 enum Sfx {
   /// A food put on the plate.
   plate,

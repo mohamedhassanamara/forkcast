@@ -9,6 +9,7 @@ import 'package:forkcast/app/providers.dart';
 import 'package:forkcast/app/ui_prefs.dart';
 import 'package:forkcast/core/design/design.dart';
 import 'package:forkcast/core/format.dart';
+import 'package:forkcast/core/phone.dart';
 import 'package:forkcast/data/db/database.dart';
 import 'package:forkcast/features/capture/capture_prompt_screen.dart';
 import 'package:forkcast/features/settings/about_screen.dart';
@@ -54,7 +55,7 @@ class SettingsScreen extends ConsumerWidget {
               FcRow(icon: FcIcons.bell, title: 'Reminders', subtitle: 'What to nudge you about, and when not to', onTap: () => _push(context, const RemindersScreen())),
               FcRow(
                 icon: FcIcons.health,
-                title: 'Apple Health',
+                title: Phone.health,
                 subtitle: 'Steps, weight, sleep in. Meals out.',
                 value: health ? 'On' : 'Off',
                 onTap: () => _push(context, const HealthSettingsScreen()),

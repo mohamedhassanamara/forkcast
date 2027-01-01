@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forkcast/app/navigation.dart';
 import 'package:forkcast/app/providers.dart';
 import 'package:forkcast/core/design/design.dart';
+import 'package:forkcast/core/phone.dart';
 import 'package:forkcast/domain/engine/dates.dart';
 import 'package:forkcast/domain/entities/enums.dart';
 import 'package:forkcast/features/log/log_screen.dart';
@@ -41,7 +42,7 @@ class _ReminderAsk extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) => SheetScaffold(
         title: 'A nudge when it helps?',
-        subtitle: 'For meals you haven’t logged, walks that are waiting and long gaps without water. Never during quiet hours, and you can turn off each one. iOS asks next.',
+        subtitle: 'For meals you haven’t logged, walks that are waiting and long gaps without water. Never during quiet hours, and you can turn off each one. ${Phone.system} asks next.',
         footer: Column(mainAxisSize: MainAxisSize.min, children: [
           FcButton(
             key: const Key('first-reminders'),
@@ -53,7 +54,7 @@ class _ReminderAsk extends ConsumerWidget {
               final ok = await ref.read(notificationSchedulerProvider).requestPermission();
               ref.read(appActionsProvider).changed();
               nav.pop();
-              toast.show(ok ? 'Reminders are on' : 'You can turn them on later in iOS Settings.');
+              toast.show(ok ? 'Reminders are on' : 'You can turn them on later in ${Phone.system} Settings.');
             },
           ),
           FcButton.tertiary(key: const Key('first-reminders-skip'), label: 'Not now', onPressed: () => Navigator.pop(context)),

@@ -210,6 +210,27 @@ void main() {
     });
   });
 
+  test('scraps of a label: every number is marked', () {
+    final r = lines([
+      [('Energie', 0), ('50,79 kcal', 500)],
+      [('satures', 0), ('0.1 g', 500)],
+    ])!;
+    expect(r.check, {_kcal, _sat});
+    expect(r.notes.last, contains('hard to read'));
+  });
+
+  test('"<1 g" misread as "61 g": the vitamin beside them is marked too', () {
+    final r = lines([
+      [('pour 100 ml', 500)],
+      [('Energie', 0), ('17 kcal', 500)],
+      [('Lipides', 0), ('61 g', 500)],
+      [('Glucides', 0), ('1 g', 500)],
+      [('Proteines', 0), ('61 g', 500)],
+      [('Vitamine C', 0), ('245 mg', 500)],
+    ])!;
+    expect(r.check, contains(NutrientKeys.vitaminC));
+  });
+
   test('no table', () {
     expect(lines([[('Best before 12 2027', 0)], [('Poids net 250 g', 0)]]), isNull);
     expect(parseLabel(const []), isNull);

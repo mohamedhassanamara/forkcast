@@ -28,6 +28,8 @@ class LabelRead {
   const LabelRead({required this.nutrients, required this.perServing, required this.servingG, required this.check, required this.notes});
 
   /// Catalog key → value in the catalog unit, per 100 g or per serving.
+  static const mainKeys = [NutrientKeys.energy, NutrientKeys.protein, NutrientKeys.carbs, NutrientKeys.fat];
+
   final Map<String, double> nutrients;
   final bool perServing;
   final double? servingG;
@@ -40,7 +42,7 @@ class LabelRead {
   double get score => 2.0 * mains + nutrients.length - 1.5 * check.length;
 
   /// How many of calories, protein, carbs and fat were found.
-  int get mains => const [NutrientKeys.energy, NutrientKeys.protein, NutrientKeys.carbs, NutrientKeys.fat].where(nutrients.containsKey).length;
+  int get mains => mainKeys.where(nutrients.containsKey).length;
 }
 
 /// Pseudo nutrients: salt becomes sodium; [_skip] swallows the values of
@@ -339,6 +341,12 @@ LabelRead? parseLabel(List<LabelWord> words) {
     notes.add(explained == null ? 'Calories don’t match protein, carbs and fat.' : 'Calories were hard to read. This is the reading that fits protein, carbs and fat.');
   }
   if (x100 == null && !perServing) notes.add('I couldn’t find whether this is per 100 g or per serving.');
+  // Mostly missing or mostly wrong: then nothing else on it can be trusted either.
+  final mains = LabelRead.mainKeys.where(nutrients.containsKey);
+  if (mains.length < 2 || mains.where(check.contains).length > 2) {
+    check.addAll(nutrients.keys);
+    notes.add('This label was hard to read. Check every number, or try a closer, flatter photo.');
+  }
   return LabelRead(nutrients: nutrients, perServing: perServing, servingG: servingG, check: check.intersection(nutrients.keys.toSet()), notes: notes);
 }
 

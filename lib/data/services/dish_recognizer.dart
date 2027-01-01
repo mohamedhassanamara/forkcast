@@ -23,30 +23,41 @@ class LiteRtDishRecognizer implements DishRecognizer {
 
   /// Side of the square picture the model looks at.
   static const side = 384;
-  static const _threads = 4;
 
-  Future<(Interpreter, PhotoIndex)>? _loaded;
+  /// Copies of the model that share the looks at a photo, and threads for each.
+  /// On Android more than two threads don't help, but a second copy more than
+  /// halves the wait.
+  static final _workers = Platform.isAndroid ? 2 : 1;
+  static final _threads = Platform.isAndroid ? 2 : 4;
+
+  Future<(List<Interpreter>, PhotoIndex)>? _loaded;
   Future<void> _last = Future.value();
 
-  Future<(Interpreter, PhotoIndex)> _load() async {
+  Future<(List<Interpreter>, PhotoIndex)> _load() async {
     final bytes = await rootBundle.load(vectors);
     final foods = PhotoIndex.parse(await rootBundle.loadString(index), bytes.buffer.asInt8List(bytes.offsetInBytes, bytes.lengthInBytes));
-    final options = InterpreterOptions()
+    InterpreterOptions options() => InterpreterOptions()
       ..threads = _threads
       // Many times faster, and not on unless asked for.
       ..addDelegate(XNNPackDelegate(options: XNNPackDelegateOptions(numThreads: _threads)));
-    return (await Interpreter.fromAsset(model, options: options), foods);
+    return ([for (var i = 0; i < _workers; i++) await Interpreter.fromAsset(model, options: options())], foods);
   }
 
   @override
   Future<List<FoodSpot>> recognize(Uint8List photo) async {
     final (pictures, areas) = await rgbSquares(photo, side);
-    final (Interpreter net, PhotoIndex foods) = await (_loaded ??= _load()).onError((e, s) {
+    final (List<Interpreter> nets, PhotoIndex foods) = await (_loaded ??= _load()).onError((e, s) {
       _loaded = null; // Try again next time.
       return Error.throwWithStackTrace(e!, s);
     });
-    // One photo at a time: the model has a single workspace.
-    final run = _last.then((_) => _embed(net.address, pictures));
+    // One photo at a time: each model has a single workspace.
+    final share = (pictures.length / nets.length).ceil();
+    final run = _last.then((_) async => [
+          for (final part in await Future.wait([
+            for (final (i, net) in nets.indexed) _embed(net.address, pictures.skip(i * share).take(share).toList()),
+          ]))
+            ...part,
+        ]);
     _last = run.then<void>((_) {}, onError: (_) {});
     return foods.spots(await run, areas);
   }
@@ -54,7 +65,7 @@ class LiteRtDishRecognizer implements DishRecognizer {
   /// Away from the main isolate, so the screen stays smooth.
   static Future<List<Float32List>> _embed(int address, List<Uint8List> pictures) => Isolate.run(() {
         final net = Interpreter.fromAddress(address);
-        final pixels = Float32List(pictures.first.length);
+        final pixels = Float32List(side * side * 3);
         Float32List look(Uint8List rgb) {
           for (var i = 0; i < rgb.length; i++) {
             pixels[i] = rgb[i].toDouble();
@@ -67,7 +78,11 @@ class LiteRtDishRecognizer implements DishRecognizer {
         return [for (final rgb in pictures) look(rgb)];
       });
 
-  void close() => _last.whenComplete(() => _loaded?.then((l) => l.$1.close()).ignore()).ignore();
+  void close() => _last.whenComplete(() async {
+        for (final net in (await _loaded)?.$1 ?? const <Interpreter>[]) {
+          net.close();
+        }
+      }).ignore();
 }
 
 /// The parts of a photo to look at, each as [side] × [side] RGB bytes.

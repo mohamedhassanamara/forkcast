@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forkcast/app/providers.dart';
 import 'package:forkcast/core/design/design.dart';
 import 'package:forkcast/core/format.dart';
+import 'package:forkcast/core/phone.dart';
 import 'package:forkcast/data/db/database.dart';
 import 'package:forkcast/data/repos/food_repository.dart';
 import 'package:forkcast/data/repos/log_repository.dart';
@@ -101,7 +102,7 @@ class _EditEntryState extends ConsumerState<_EditEntry> {
           ),
         if (e.external) ...[
           Gap.v16,
-          Text('This came from Apple Health. Change it in the app that created it.', style: FcType.subhead.tint(c.textSecondary)),
+          Text('This came from ${Phone.health}. Change it in the app that created it.', style: FcType.subhead.tint(c.textSecondary)),
         ] else ...[
           Gap.v16,
           FcSegmented<MealSlot>(values: MealSlot.values, selected: _slot, label: (s) => s.label, onChanged: (s) => setState(() => _slot = s)),

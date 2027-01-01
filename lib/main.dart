@@ -24,7 +24,7 @@ Future<void> main() async {
         dbProvider.overrideWithValue(db),
         driProvider.overrideWithValue(dri),
         developerModeProvider.overrideWithValue(kDebugMode),
-        if (defaultTargetPlatform == TargetPlatform.iOS) systemBridgeProvider.overrideWithValue(const IosSystemBridge()),
+        systemBridgeProvider.overrideWithValue(const NativeSystemBridge()),
       ],
       child: const ForkcastApp(),
     ),
