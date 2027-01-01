@@ -20,7 +20,7 @@ class SystemBridge {
   /// Called when something arrives while the app is already in front.
   void onArrival(void Function()? listener) {}
 
-  /// The day as the widgets read it (see ios/Shared/DaySnapshot.swift).
+  /// The day as the widgets read it (see DaySnapshot.swift and DayWidget.kt).
   static Map<String, Object?> snapshot(Dashboard d) => {
         'day': dateKey(d.today),
         'target': d.kcalTarget.roundToDouble(),
@@ -51,7 +51,7 @@ class SystemBridge {
   }
 }
 
-/// Talks to SystemInbox (iOS) or MainActivity (Android, which has no widgets yet).
+/// Talks to SystemInbox (iOS) or MainActivity (Android and its DayWidget).
 class NativeSystemBridge extends SystemBridge {
   const NativeSystemBridge();
   static const _channel = MethodChannel('forkcast/system');

@@ -1,4 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="background">#1C1416</color>
+    <!-- The widget, as in ForkcastWidgets.swift. -->
+    <color name="widget_track">#392B2D</color>
+    <color name="widget_accent">#FF7D52</color>
+    <color name="widget_on_accent">#2A0E06</color>
+    <color name="widget_raised">#392B2D</color>
+    <color name="widget_ink">#FFF4E6</color>
+    <color name="widget_soft">#D3C0B4</color>
+    <color name="widget_protein">#9DB2FF</color>
 </resources>

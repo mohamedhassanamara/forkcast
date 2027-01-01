@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_background"
+    android:padding="12dp">
+    <FrameLayout
+        android:id="@+id/dish"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+        <ImageView android:id="@+id/plate" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" android:src="@drawable/widget_plate" android:importantForAccessibility="no"/>
+        <LinearLayout android:layout_width="76dp" android:layout_height="wrap_content" android:layout_gravity="center" android:orientation="vertical" android:importantForAccessibility="noHideDescendants">
+            <TextView android:id="@+id/number" android:layout_width="match_parent" android:layout_height="34dp" android:gravity="center" android:includeFontPadding="false" android:maxLines="1" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="14dp" android:autoSizeMaxTextSize="30dp" android:textColor="@color/widget_dish_ink" android:textStyle="bold"/>
+            <TextView android:id="@+id/unit" android:layout_width="match_parent" android:layout_height="16dp" android:gravity="center" android:includeFontPadding="false" android:maxLines="1" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="8dp" android:autoSizeMaxTextSize="12dp" android:textColor="@color/widget_dish_soft" android:textStyle="bold"/>
+        </LinearLayout>
+    </FrameLayout>
+</FrameLayout>

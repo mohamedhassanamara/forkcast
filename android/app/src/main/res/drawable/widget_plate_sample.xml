@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- widget_plate at 63%, for the widget picker, which can't set a level. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="160dp"
+    android:height="160dp"
+    android:viewportWidth="160"
+    android:viewportHeight="160">
+    <path android:pathData="M5.5,80a74.5,74.5 0,1 1,149.0,0a74.5,74.5 0,1 1,-149.0,0" android:strokeColor="@color/widget_track" android:strokeWidth="9"/>
+    <path android:pathData="M80,5.5A74.5,74.5 0,1 1,25.7,131.0" android:strokeColor="@color/widget_accent" android:strokeWidth="9"/>
+    <path android:pathData="M14,80a66,66 0,1 1,132,0a66,66 0,1 1,-132,0" android:fillColor="@color/widget_rim"/>
+    <path android:pathData="M23,80a57,57 0,1 1,114,0a57,57 0,1 1,-114,0" android:fillColor="@color/widget_well"/>
+</vector>

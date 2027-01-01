@@ -7,7 +7,7 @@ import 'package:forkcast/domain/nutrients/units.dart';
 /// One word on a photographed label: the middles of its left and right edges,
 /// and its height, in pixels from the top left.
 class LabelWord {
-  const LabelWord(this.text, this.lx, this.ly, this.rx, this.ry, this.h);
+  const LabelWord(this.text, this.lx, this.ly, this.rx, this.ry, this.h, {this.sure = true});
 
   /// `[text, lx, ly, rx, ry, h]`, as the phone's text reader sends it.
   factory LabelWord.of(List<Object?> w) {
@@ -21,6 +21,9 @@ class LabelWord {
   final double rx;
   final double ry;
   final double h;
+
+  /// False when the reader had doubts about the digits.
+  final bool sure;
 }
 
 /// What a nutrition label says.
@@ -179,7 +182,7 @@ LabelRead? parseLabel(List<LabelWord> words) {
         final b = _num(m[2]!);
         final ratio = math.max(a, b) / math.max(1, math.min(a, b));
         if (ratio < 3.7 || ratio > 4.7) continue;
-        if (!_has(kcal, r)) kcal.add(_Value(math.min(a, b), 'kcal', r.xOf(m), m.start, r.index));
+        if (!_has(kcal, r)) kcal.add(_Value(math.min(a, b), 'kcal', r.xOf(m), m.start, r.index, sure: r.sure(m)));
         values.removeWhere((v) => v.at >= m.start && v.at < m.end);
       }
     }
@@ -264,7 +267,9 @@ LabelRead? parseLabel(List<LabelWord> words) {
       v = line.reduce((p, q) => (q.x - a).abs() < (p.x - a).abs() ? q : p);
     }
     final n = value(v);
-    if (n != null) out[key] = n;
+    if (n == null) return;
+    out[key] = n;
+    if (!v.sure) check.add(key);
   }
 
   // Energy the other numbers can explain: used when the first one can't be right.
@@ -343,7 +348,7 @@ LabelRead? parseLabel(List<LabelWord> words) {
   if (x100 == null && !perServing) notes.add('I couldn’t find whether this is per 100 g or per serving.');
   // Mostly missing or mostly wrong: then nothing else on it can be trusted either.
   final mains = LabelRead.mainKeys.where(nutrients.containsKey);
-  if (mains.length < 2 || mains.where(check.contains).length > 2) {
+  if (mains.where((k) => !check.contains(k)).length < 2) {
     check.addAll(nutrients.keys);
     notes.add('This label was hard to read. Check every number, or try a closer, flatter photo.');
   }
@@ -477,7 +482,7 @@ List<LabelWord> mergeLooks(List<LabelWord> latin, List<LabelWord> arabic) {
 bool _has(List<_Value> list, _Row r) => list.any((v) => v.row < r.index);
 
 class _Value {
-  const _Value(this.n, this.unit, this.x, this.at, this.row, {this.misread, this.arabic = false});
+  const _Value(this.n, this.unit, this.x, this.at, this.row, {this.misread, this.arabic = false, this.sure = true});
   final double n;
   final String? unit;
   final double x;
@@ -491,6 +496,7 @@ class _Value {
 
   /// Stands next to Arabic text.
   final bool arabic;
+  final bool sure;
 }
 
 double _num(String s) => double.parse(s.replaceAll(' ', '').replaceAll(',', '.'));
@@ -557,6 +563,8 @@ class _Row {
     // "2.044 kJ" and "1,046 kJ": a thousands mark.
     if (unit == 'kj' && RegExp(r'^\d[.,]\d{3}$').hasMatch(raw)) raw = raw.replaceAll(RegExp('[.,]'), '');
     if (unit == 'ml' || unit == 'cl') return null;
+    // "0.33 g/L" is how strong an ingredient is.
+    if (unit != null && RegExp(r'^\s*/\s*[lL]\b').hasMatch(masked.substring(m.end))) return null;
     // Arabic lines have the unit on the left.
     final arabic = RegExp('[\u0620-\u064a]').hasMatch(text);
     final rest = unit != null
@@ -566,8 +574,11 @@ class _Row {
             : raw.endsWith('9')
                 ? raw.substring(0, raw.length - 1)
                 : null;
-    return _Value(_num(raw), unit, xOf(m), m.start, index, misread: rest == null ? null : double.tryParse(rest.replaceAll(',', '.')), arabic: _besideArabic(m));
+    return _Value(_num(raw), unit, xOf(m), m.start, index, misread: rest == null ? null : double.tryParse(rest.replaceAll(',', '.')), arabic: _besideArabic(m), sure: sure(m));
   }
+
+  /// Whether the reader was sure of every word in this stretch.
+  bool sure(Match m) => _at.where((w) => w.$1 < m.end && w.$1 + w.$2 > m.start).every((w) => w.$3.word.sure);
 
   /// Whether the closest word is an Arabic one (units aside).
   bool _besideArabic(Match m) {

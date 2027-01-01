@@ -1,3 +1,4 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forkcast/app/providers.dart';
 import 'package:forkcast/data/repos/log_repository.dart';
@@ -53,5 +54,21 @@ void main() {
     await settle(t, rounds: 10);
     expect(bridge.published.last!['eaten'], 260);
     expect(bridge.published.last!['protein'], 5);
+  });
+
+  testWidgets('widgets are up to date when the app is left from another screen', (t) async {
+    final bridge = FakeBridge(link: 'log');
+    final app = await pumpForkcast(t, overrides: [systemBridgeProvider.overrideWithValue(bridge)]);
+    await settle(t, rounds: 10);
+    // Today is covered, and nothing else asks for the day's numbers.
+    expect(find.byType(LogScreen), findsOneWidget);
+    await t.runAsync(() => LogRepository(app.db).add(LogDraft(name: 'Egg', slot: MealSlot.lunch, eatenAt: testNow, grams: 46, nutrients: const {NutrientKeys.energy: 90})));
+    realContainer(t).read(appActionsProvider).changed();
+    await settle(t);
+    t.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    await settle(t, rounds: 10);
+    expect(bridge.published.last!['eaten'], 90);
+    t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await settle(t);
   });
 }

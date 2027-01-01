@@ -2,4 +2,17 @@
 <resources>
     <color name="background">#FFF7EC</color>
     <color name="icon_background">#FF7D52</color>
+    <!-- The widget, as in ForkcastWidgets.swift. -->
+    <color name="widget_track">#F0DFC9</color>
+    <color name="widget_accent">#C23F17</color>
+    <color name="widget_on_accent">#FFFFFF</color>
+    <color name="widget_raised">#F7EAD9</color>
+    <color name="widget_ink">#2A1B17</color>
+    <color name="widget_soft">#67534A</color>
+    <color name="widget_protein">#3F5BD0</color>
+    <!-- The dish itself, the same cream in light and dark. -->
+    <color name="widget_rim">#FFF1DE</color>
+    <color name="widget_well">#F2E0C7</color>
+    <color name="widget_dish_ink">#2A1B17</color>
+    <color name="widget_dish_soft">#5C453B</color>
 </resources>
