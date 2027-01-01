@@ -84,7 +84,6 @@ const sectionHref = (id: string) => (isHome ? `#${id}` : `${url()}#${id}`);
         </div>
         <nav aria-label="Footer">
           <ul class="site-footer__links">
-            {config.githubUrl && <li><a href={config.githubUrl} rel="noopener">GitHub</a></li>}
             <li><a href={url('privacy/')}>Privacy</a></li>
             {config.testflightUrl && <li><a href={config.testflightUrl}>TestFlight</a></li>}
           </ul>
@@ -99,7 +98,7 @@ const sectionHref = (id: string) => (isHome ? `#${id}` : `${url()}#${id}`);
             <a href="https://ods.od.nih.gov/factsheets/list-all/">NIH Office of Dietary Supplements fact sheets</a>.
           </p>
           <p><strong>Forkcast is not medical advice.</strong> Talk to a doctor or registered dietitian about your health and diet.</p>
-          <p class="muted">Apple Health and iPhone are trademarks of Apple Inc. Forkcast is an independent project and is not affiliated with Apple.</p>
+          <p class="muted">Apple Health, App Store and iPhone are trademarks of Apple Inc. Google Play is a trademark of Google LLC. Forkcast is an independent project and is not affiliated with Apple or Google.</p>
         </div>
       </div>
     </footer>

@@ -63,8 +63,7 @@ same build and checks but never deploy. It can also be started by hand (Actions 
 ### One-time setup (repository owner)
 
 1. GitHub repository **Settings › Pages › Build and deployment › Source: GitHub Actions**.
-2. The GitHub button points at the repository that runs the workflow (`GITHUB_REPOSITORY`); locally it is hidden unless you
-   set that variable. Optional: `testflightUrl` in `src/config.ts` (a `mailto:` address or a form URL).
+2. Optional: `testflightUrl` in `src/config.ts` (a `mailto:` address or a form URL).
 3. Optional custom domain: add it in Settings › Pages and put a `CNAME` file containing the domain in `website/public/`.
    The workflow reads the site origin and base path from the Pages settings, so no code change is needed. For local
    builds use `SITE_URL=https://your.domain BASE_PATH=/ npm run build`.

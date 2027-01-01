@@ -225,24 +225,22 @@ main:focus {
   transform: scale(0.98);
 }
 
-.btn--primary {
-  background: var(--fc-accent);
-  color: var(--fc-on-accent);
-}
-
-.btn--primary:hover {
-  background: color-mix(in srgb, var(--fc-accent) 88%, var(--fc-text-primary));
-}
-
 .btn--secondary {
   background: var(--fc-surface1);
   color: var(--fc-text-primary);
   border: 1px solid var(--fc-border);
 }
 
-.btn__icon {
-  width: 20px;
-  height: 20px;
+/* Not a button: there is nothing to tap yet. */
+.soon {
+  margin: 0;
+  padding: var(--fc-space-3) var(--fc-space-5);
+  border: 2px solid currentColor;
+  border-radius: var(--fc-radius-pill);
+  font-size: var(--fc-type-headline-size);
+  font-weight: var(--fc-type-headline-weight);
+  text-align: center;
+  text-wrap: balance;
 }
 
 /* ---------- header & footer ---------- */
@@ -1071,11 +1069,6 @@ main:focus {
 .final .lead {
   margin: var(--fc-space-5) 0 0;
   color: var(--coral-ink);
-}
-
-.final .btn--primary {
-  background: var(--coral-ink);
-  color: var(--rim);
 }
 
 .final__note {
