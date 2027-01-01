@@ -56,6 +56,8 @@ void main() {
     // Hands-on: Add food → search → pick → 150 g → Add.
     await waitStep(t, 'ess.add');
     await t.tap(find.byKey(const Key('today-add-food')));
+    await waitStep(t, 'ess.ways');
+    await tapNext(t);
     await waitStep(t, 'ess.search');
     await t.enterText(find.byKey(const Key('food-search')), 'greek yogurt');
     await waitStep(t, 'ess.pick');
@@ -65,8 +67,6 @@ void main() {
     await tapNext(t);
     await waitStep(t, 'ess.addIt');
     await t.tap(find.byKey(const Key('add-food')));
-    await waitStep(t, 'ess.paste');
-    await tapNext(t);
     await waitStep(t, 'ess.quests');
     await tapNext(t);
 

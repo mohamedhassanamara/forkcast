@@ -422,8 +422,9 @@ class _Ways extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.fc;
-    Widget way(IconData icon, String label, VoidCallback onTap) => Expanded(
+    Widget way(IconData icon, String label, VoidCallback onTap, {Key? key}) => Expanded(
           child: Pressable(
+            key: key,
             onTap: onTap,
             semanticLabel: label,
             child: Padding(
@@ -437,13 +438,16 @@ class _Ways extends StatelessWidget {
             ),
           ),
         );
-    return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      way(FcIcons.camera, 'Photo', onPhoto),
-      way(FcIcons.paste, 'Paste from AI chat', onPaste),
-      way(FcIcons.quickAdd, 'Quick calories', onQuick),
-      way(FcIcons.add, 'New food', onFood),
-      way(FcIcons.recipe, 'New recipe', onRecipe),
-    ]);
+    return TourAnchor(
+      target: TourTarget.logWays,
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        way(FcIcons.camera, 'Photo', onPhoto),
+        way(FcIcons.paste, 'Paste from AI chat', onPaste, key: const Key('log-paste')),
+        way(FcIcons.quickAdd, 'Quick calories', onQuick),
+        way(FcIcons.add, 'New food', onFood),
+        way(FcIcons.recipe, 'New recipe', onRecipe),
+      ]),
+    );
   }
 }
 

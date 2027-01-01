@@ -233,11 +233,11 @@ class AppLocalizationsFr extends AppLocalizations {
   String get tEssAddItBody => 'Touchez Add pour l\'ajouter à ce repas.';
 
   @override
-  String get tEssPasteTitle => 'Coller tout un repas';
+  String get tEssWaysTitle => 'À vous de choisir';
 
   @override
-  String get tEssPasteBody =>
-      'Copiez la réponse de votre chat IA sur un repas, puis touchez ici. Tous les aliments arrivent d\'un coup.';
+  String get tEssWaysBody =>
+      'Prenez une photo, collez la réponse de votre chat IA, ou ajoutez juste les calories. Cette fois, cherchons.';
 
   @override
   String get tEssQuestsTitle => 'Quêtes et marches';

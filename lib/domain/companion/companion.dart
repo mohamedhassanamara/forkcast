@@ -49,7 +49,7 @@ abstract final class Companion {
       'Paste it, snap it or search. I’m not picky.',
       'Lunch counts even when it’s late.',
       'Halfway through the day. What was on the menu?',
-      'One paste and the plate sets itself.',
+      'One photo or one paste, and the plate sets itself.',
       'Tell me about lunch.',
       'I’m curious what you had.',
     ],

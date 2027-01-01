@@ -108,7 +108,10 @@ void main() {
       return null;
     });
     addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, null));
-    await tapAndSettle(tester, find.byKey(const Key('paste-capture')));
+    // Pasting is one of the ways under Add food, not a button over Today.
+    expect(find.textContaining('Paste'), findsNothing);
+    await tapAndSettle(tester, find.byKey(const Key('today-add-food')));
+    await tapAndSettle(tester, find.byKey(const Key('log-paste')));
     await settle(tester, rounds: 10);
 
     expect(find.text('Grilled chicken breast'), findsWidgets);
@@ -187,6 +190,8 @@ void main() {
     container.read(appActionsProvider).changed();
     await settle(tester, rounds: 10);
     await tester.scrollUntilVisible(find.byKey(const Key('close-day')), 300, scrollable: find.byType(Scrollable).first);
+    await tester.ensureVisible(find.byKey(const Key('close-day')));
+    await settle(tester);
     await tester.tap(find.byKey(const Key('close-day')));
     for (var i = 0; i < 60 && find.byType(ResultReveal).evaluate().isEmpty; i++) {
       await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 5)));

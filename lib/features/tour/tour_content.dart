@@ -30,6 +30,15 @@ abstract final class Tours {
         advance: const TapTarget(),
       ),
       TourStep(
+        id: 'ess.ways',
+        route: TourRoute.log,
+        target: TourTarget.logWays,
+        title: (l) => l.tEssWaysTitle,
+        body: (l) => l.tEssWaysBody,
+        placement: TourPlacement.below,
+        checkpoint: false,
+      ),
+      TourStep(
         id: 'ess.search',
         route: TourRoute.log,
         target: TourTarget.logSearch,
@@ -67,14 +76,6 @@ abstract final class Tours {
         placement: TourPlacement.above,
         advance: const WaitFor(TourEvent.foodLogged),
         checkpoint: false,
-      ),
-      TourStep(
-        id: 'ess.paste',
-        route: TourRoute.today,
-        target: TourTarget.todayPaste,
-        title: (l) => l.tEssPasteTitle,
-        body: (l) => l.tEssPasteBody,
-        placement: TourPlacement.above,
       ),
       TourStep(id: 'ess.quests', route: TourRoute.today, target: TourTarget.todayQuests, title: (l) => l.tEssQuestsTitle, body: (l) => l.tEssQuestsBody),
       TourStep(

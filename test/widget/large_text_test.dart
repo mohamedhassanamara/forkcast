@@ -46,7 +46,9 @@ void main() {
   testWidgets('Capture review fits at 2× text', skip: skip != null, (tester) async {
     final s = await pumpShots(tester, data: ShotData.demo, textScale: 2);
     s.clipboard(sampleCapture);
-    await tester.tap(find.byKey(const Key('paste-capture')));
+    await tester.tap(find.byKey(const Key('today-add-food')));
+    await settle(tester);
+    await tester.tap(find.byKey(const Key('log-paste')));
     await settle(tester, rounds: 10);
     expect(find.byKey(const Key('capture-save')), findsOneWidget);
     await scrollThrough(tester);
