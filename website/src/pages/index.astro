@@ -74,7 +74,7 @@ const ranks = ['Sprout', 'Forager', 'Hunter', 'Chef', 'Alchemist', 'Titan'];
         <h3>Only what needs you stands out</h3>
         <p>A good capture is saved with one more tap. If a weight is missing or the AI wasn’t sure, that food says so, and nothing else does.</p>
         <h3>Swap a guess for a fact</h3>
-        <p>Forkcast finds the matching food among 369 from the USDA database and shows what would change before you swap.</p>
+        <p>Forkcast finds the matching food among 807 from the USDA database and shows what would change before you swap.</p>
         <h3>It remembers your corrections</h3>
         <p>Fix a portion once, and next time Forkcast suggests it.</p>
         <h3>Or don’t paste at all</h3>
@@ -82,6 +82,29 @@ const ranks = ['Sprout', 'Forager', 'Hunter', 'Chef', 'Alchemist', 'Titan'];
       </div>
     </div>
   </div>
+
+  <section id="photo" class="section" aria-labelledby="photo-title" data-scene>
+    <div class="container">
+      <header class="section__header">
+        <h2 id="photo-title">Or just take a photo.</h2>
+        <p class="lead">
+          Point the camera at an orange, a bowl of olives or a plate of couscous. Forkcast suggests what it could be. Pick the right one, set
+          the amount, done.
+        </p>
+      </header>
+      <div class="duo">
+        <Plate foods={['citrus', 'rice', 'fish', 'tomato', 'egg']} fill={0.6} />
+        <div class="points">
+          <h3>It looks, your phone thinks</h3>
+          <p>The photo is read on your iPhone, without internet. It isn’t sent anywhere, and Forkcast doesn’t keep it.</p>
+          <h3>Nearly a thousand foods by sight</h3>
+          <p>Fruit, vegetables and dishes from many kitchens. Each suggestion comes with its calories, and says so when it’s only the closest match.</p>
+          <h3>You have the last word</h3>
+          <p>It can be wrong, and it tells you when it isn’t sure. It can’t weigh your plate either, so the amount is yours to set. One food at a time works best.</p>
+        </div>
+      </div>
+    </div>
+  </section>
 
   <section id="pantry" class="section" aria-labelledby="pantry-title" data-scene>
     <div class="container">
@@ -99,8 +122,11 @@ const ranks = ['Sprout', 'Forager', 'Hunter', 'Chef', 'Alchemist', 'Titan'];
             When the data doesn’t say how much iodine a food has, neither does Forkcast. A gap in the data never looks like a gap in your
             diet.
           </p>
-          <h3>Verified means measured</h3>
-          <p>Verified foods come from USDA FoodData Central. AI estimates are marked as estimates, every time.</p>
+          <h3>Verified means USDA</h3>
+          <p>
+            Verified foods come from USDA FoodData Central. For cooked dishes, USDA works the numbers out from typical recipes, so your plate
+            can differ. AI estimates are marked as estimates, every time.
+          </p>
           <h3>Recipes that feel like cooking</h3>
           <p>Ingredients drop on the plate and the totals move. Weigh the finished pot, and each serving is right.</p>
         </div>
