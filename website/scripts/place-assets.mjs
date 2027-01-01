@@ -12,6 +12,9 @@ const assets = join(dirname(fileURLToPath(import.meta.url)), '../src/assets');
 
 /** Site name → render name (without the light_/dark_ prefix). */
 const SCREENS = {
+  photo: '03_photo',
+  label: '03_label',
+  filled: '03_label_2',
   pantry: '03_pantry_1',
   jar: '03_jar',
   target: '06_progress_2',

@@ -15,6 +15,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forkcast/app/app.dart';
 import 'package:forkcast/app/navigation.dart';
@@ -133,6 +134,7 @@ Future<Shooter> pumpShots(
   double textScale = 1,
   bool reduceMotion = false,
   DateTime? now,
+  List<Override> overrides = const [],
 }) async {
   debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
   tester.view.physicalSize = const Size(402 * 3, 874 * 3);
@@ -175,6 +177,7 @@ Future<Shooter> pumpShots(
         healthGatewayProvider.overrideWithValue(const NoHealthGateway()),
         notificationSchedulerProvider.overrideWithValue(FakeNotificationScheduler()),
         developerModeProvider.overrideWithValue(true),
+        ...overrides,
       ],
       child: const ForkcastApp(),
     ),

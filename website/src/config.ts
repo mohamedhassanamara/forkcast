@@ -7,7 +7,7 @@ export const config = {
   siteName: 'Forkcast',
   tagline: 'Eat well. See it work.',
   description:
-    'Forkcast is a food, vitamin, water and weight tracker for iPhone. Take a photo of your food or paste a meal from your favorite AI chat, see which vitamins run low, and get a target that learns from you.',
+    'Forkcast is a food, vitamin, water and weight tracker for iPhone. Take a photo of your meal or of a nutrition label, search, or paste from your favorite AI chat. See which vitamins run low, and get a target that learns from you.',
   /** Repository link. GitHub Actions fills it in; set GITHUB_REPOSITORY=owner/name to see it locally. */
   githubUrl: repo ? `https://github.com/${repo}` : '',
   /** Optional: a `mailto:` address or a form URL for TestFlight requests. */
