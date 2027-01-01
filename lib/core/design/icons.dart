@@ -16,6 +16,7 @@ abstract final class FcIcons {
   static const settingsOn = IconData(0xe272, fontFamily: 'PhosphorFill');
 
   // Actions.
+  static const camera = IconData(0xe10e, fontFamily: 'PhosphorRegular');
   static const paste = IconData(0xe198, fontFamily: 'PhosphorRegular');
   static const add = IconData(0xe3d4, fontFamily: 'PhosphorRegular');
   static const addBold = IconData(0xe3d4, fontFamily: 'PhosphorBold');

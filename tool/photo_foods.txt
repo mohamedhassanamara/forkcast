@@ -1,0 +1,267 @@
+# Simple foods the photo recognizer can name: name shown | food in foods.json | other wordings
+# After a change run tool/build_photo_index.py.
+# Prepared dishes come from tool/dish_foods.txt.
+Chicken breast|Chicken breast, roasted|cooked chicken breast
+Raw chicken breast|Chicken breast, raw
+Chicken thighs|Chicken thigh, roasted
+Chicken drumsticks|Chicken drumstick, roasted
+Chicken liver|Chicken liver, cooked
+Chicken wings|Chicken wings, roasted
+Ground beef|Ground beef 90%, cooked
+Raw ground beef|Ground beef 90%, raw
+Steak|Beef sirloin steak, broiled|grilled beef steak
+Beef liver|Beef liver, cooked
+Lamb chops|Lamb chop (loin), broiled
+Leg of lamb|Lamb leg, roasted
+Rabbit meat|Rabbit, roasted
+Canned tuna|Tuna, canned in water|tuna in a bowl
+Tuna steak|Tuna, fresh, cooked
+Canned sardines|Sardines, canned in oil
+Cooked salmon|Salmon, farmed, cooked|salmon
+Smoked salmon|Smoked salmon
+Cod|Cod, cooked
+Sea bass|Sea bass, cooked
+Sea bream|Sea bream / snapper, cooked
+Mackerel|Mackerel, cooked
+Trout|Trout, cooked
+Anchovies|Anchovies, canned in oil
+Shrimp|Shrimp, cooked
+Squid|Squid, raw
+Mussels|Mussels, cooked
+Crab|Crab, cooked
+Raw eggs|Egg, whole, raw
+Boiled egg|Egg, hard-boiled|hard-boiled eggs
+Fried egg|Egg, fried
+Scrambled eggs|Egg, scrambled
+Greek yogurt|Greek yogurt, plain, lowfat
+Yogurt|Yogurt, plain, whole milk|plain yogurt in a bowl
+Glass of milk|Milk, semi-skimmed (2%)|milk
+Cottage cheese|Cottage cheese, 2%
+Ricotta|Ricotta, part skim
+Feta cheese|Feta
+Mozzarella|Mozzarella, whole milk
+Cheddar cheese|Cheddar
+Grated parmesan|Parmesan, grated
+Swiss cheese|Swiss cheese / Emmental
+Goat cheese|Goat cheese, soft
+Gouda cheese|Gouda
+Cream cheese|Cream cheese
+Cheese triangle|Processed cheese wedge
+Protein powder|Whey protein powder
+Tofu|Tofu, firm
+Edamame|Edamame, cooked
+Lentils|Lentils, cooked
+Dry lentils|Lentils, dry
+Chickpeas|Chickpeas, cooked
+Kidney beans|Kidney beans, cooked
+White beans|White beans, cooked
+Black beans|Black beans, cooked
+Fresh fava beans|Fava beans, fresh, cooked
+Sliced turkey breast|Lunch meat, turkey breast
+Sliced ham|Ham, sliced
+Beef jerky|Beef jerky
+Brown rice|Brown rice, cooked
+Uncooked rice|White rice, dry
+Bulgur|Bulgur, cooked
+Quinoa|Quinoa, cooked
+Plain pasta|Pasta, cooked
+Dry pasta|Pasta, dry
+Egg noodles|Egg noodles, cooked
+Dry oats|Oats, rolled, dry
+Oatmeal|Oatmeal, cooked with water
+Corn flakes|Corn flakes
+Granola|Granola
+White bread|White bread
+Whole-wheat bread|Whole-wheat bread
+Baguette|Baguette / French bread
+Pita bread|Pita bread, white
+Tortilla|Flour tortilla
+Croissant|Croissant
+Crackers|Crackers, whole-wheat|cracker
+Rice cakes|Rice cakes
+Bagel|Bagel
+Flour|Wheat flour, white
+Boiled potatoes|Potatoes, boiled
+Raw potatoes|Potatoes, raw|potatoes
+Roast potatoes|Potatoes, baked with skin
+French fries|French fries, fast food|fries
+Sweet potato|Sweet potato, baked|sweet potatoes
+Popcorn|Popcorn, air-popped
+Corn on the cob|Corn, sweet, cooked|corn;sweetcorn
+Canned corn|Sweet corn, canned
+Green peas|Green peas, cooked|peas
+Olive oil|Olive oil
+Butter|Butter, salted
+Mayonnaise|Mayonnaise
+Almonds|Almonds
+Walnuts|Walnuts
+Peanuts|Peanuts, dry-roasted
+Pistachios|Pistachios, roasted
+Cashews|Cashews
+Hazelnuts|Hazelnuts
+Pine nuts|Pine nuts
+Sesame seeds|Sesame seeds
+Sunflower seeds|Sunflower seeds
+Pumpkin seeds|Pumpkin seeds
+Chia seeds|Chia seeds
+Black olives|Black olives|sliced black olives
+Green olives|Green olives|olives;sliced green olives;pitted olives in a bowl
+Avocado|Avocado
+Sour cream|Sour cream
+Dark chocolate|Dark chocolate 70-85%
+Milk chocolate|Milk chocolate
+Tomato|Tomato, raw|tomatoes
+Tomato paste|Tomato paste
+Sun-dried tomatoes|Sun-dried tomatoes
+Red bell pepper|Red bell pepper
+Green bell pepper|Green bell pepper
+Yellow bell pepper|Yellow bell pepper
+Green chili peppers|Hot chili pepper, green
+Red chili peppers|Hot chili pepper, red
+Onion|Onion|onions
+Spring onions|Spring onion
+Garlic|Garlic
+Zucchini|Zucchini, raw|courgettes
+Cooked zucchini|Zucchini, cooked
+Eggplant|Eggplant, raw|eggplants
+Spinach|Spinach, raw
+Cooked spinach|Spinach, cooked
+Swiss chard|Swiss chard, raw
+Carrots|Carrot, raw
+Cooked carrots|Carrots, cooked
+Cucumber|Cucumber|cucumbers
+Lettuce|Lettuce, romaine
+Iceberg lettuce|Lettuce, iceberg
+Arugula|Arugula
+Cabbage|Cabbage, raw
+Red cabbage|Red cabbage
+Broccoli|Broccoli, raw
+Cooked broccoli|Broccoli, cooked
+Cauliflower|Cauliflower, raw
+Green beans|Green beans, cooked
+Okra|Okra, cooked
+Artichoke|Artichoke, cooked
+Fennel|Fennel
+Celery|Celery
+Beetroot|Beetroot, cooked
+Pumpkin|Pumpkin, cooked
+Butternut squash|Butternut squash, baked
+Mushrooms|Mushrooms, white
+Kale|Kale
+Asparagus|Asparagus, cooked
+Leek|Leek
+Radishes|Radish
+Turnip|Turnip, cooked
+Parsley|Parsley, fresh
+Coriander leaves|Coriander / cilantro
+Mint leaves|Mint, fresh
+Brussels sprouts|Brussels sprouts, cooked
+Sauerkraut|Sauerkraut
+Green salad|Mixed salad greens|mixed salad
+Dates|Dates, Deglet Noor|dried dates
+Medjool dates|Dates, Medjool
+Figs|Figs, fresh
+Dried figs|Figs, dried
+Orange|Orange|oranges;a basket of oranges
+Mandarins|Mandarin / clementine|clementines;tangerines
+Pomegranate|Pomegranate|pomegranates
+Watermelon|Watermelon
+Melon|Melon (cantaloupe)
+Grapes|Grapes
+Banana|Banana|bananas
+Apple|Apple|apples
+Pear|Pear|pears
+Peach|Peach|peaches
+Nectarine|Nectarine
+Apricots|Apricot
+Dried apricots|Dried apricots
+Plums|Plum
+Prunes|Prunes
+Cherries|Cherries
+Strawberries|Strawberries
+Blueberries|Blueberries
+Raspberries|Raspberries
+Blackberries|Blackberries
+Kiwi|Kiwi|kiwis
+Lemon|Lemon|lemons
+Grapefruit|Grapefruit
+Mango|Mango|mangoes
+Pineapple|Pineapple
+Papaya|Papaya
+Guava|Guava
+Raisins|Raisins
+Prickly pear|Prickly pear
+Quince|Quince
+Persimmon|Persimmon
+Ginger root|Ginger root|ginger
+Jalapeño peppers|Jalapeño|jalapeno
+Honey|Honey
+Sugar|Sugar, white
+Jam|Jam
+Harissa chili paste|Harissa-style chili paste (sriracha)
+Ketchup|Ketchup
+Mustard|Mustard
+Pesto|Pesto
+Coffee|Coffee, brewed|cup of coffee
+Espresso|Espresso
+Cup of tea|Tea, black, brewed
+Green tea|Green tea, brewed
+Cola|Cola
+Orange juice|Orange juice
+Apple juice|Apple juice
+Lemonade|Lemonade
+Beer|Beer
+Red wine|Red wine
+White wine|White wine
+Glass of water|Water
+Energy drink|Energy drink
+Potato chips|Potato chips|crisps
+Tortilla chips|Tortilla chips
+Pretzels|Pretzels
+Vanilla ice cream|Ice cream, vanilla
+Chocolate ice cream|Ice cream, chocolate
+Cheese pizza|Pizza, cheese|pizza;mini pizza;small homemade pizza;pizza with olives
+Pizza with vegetables|Pizza with vegetables|pizza with peppers and mushrooms
+Pizza with meat|Pizza with meat and vegetables|pizza with ham;pizza with tuna
+Yellow rice|White rice, cooked|turmeric rice;saffron rice
+Yellow cake|Cake, yellow
+Chocolate cake|Chocolate cake
+Carrot cake|Carrot cake
+Cookies|Cookies, butter|biscuits
+Granola bar|Granola bar, chocolate chip
+Danish pastry|Pastry, Danish
+Rotisserie chicken|Roast chicken
+Grilled chicken|Chicken, grilled
+Salmon fillet, grilled|Salmon, baked or grilled
+Fish sticks|Fish sticks
+Pork ribs|Pork ribs, cooked
+Pork chop|Breaded pork cutlet
+Spaghetti with tomato sauce|Spaghetti with tomato sauce|pasta with tomato sauce
+Spaghetti bolognese|Spaghetti with meat sauce
+Pasta with cream sauce|Pasta with cream sauce
+Gnocchi|Gnocchi, potato
+Ravioli|Ravioli with tomato sauce
+Guacamole|Guacamole
+Salsa|Salsa
+Chicken soup|Chicken soup
+Vegetable soup|Vegetable soup
+Tomato soup|Tomato soup
+Lentil soup|Lentil soup
+Chicken noodle soup|Chicken noodle soup
+Dal|Dal
+Naan bread|Naan
+Garlic bread|Garlic bread
+Tiramisu|Tiramisu
+Chocolate mousse|Mousse
+Fruit salad|Fruit salad
+Fruit smoothie|Smoothie, fruit
+Caesar salad|Chicken Caesar salad, no dressing
+Tuna salad|Tuna salad
+Tomato and cucumber salad|Tomato and cucumber salad
+Chicken salad|Chicken salad
+Grilled cheese sandwich|Grilled cheese sandwich
+Meat pastry|Savoury pastry with meat|brik;fried pastry with filling
+Muffin|Muffin with fruit
+Chocolate muffin|Muffin, chocolate
+Churros|Churros
+Fruit tart|Fruit tart

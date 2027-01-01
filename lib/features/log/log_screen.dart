@@ -20,6 +20,7 @@ import 'package:forkcast/features/foods/food_badges.dart';
 import 'package:forkcast/features/foods/recipe_composer_screen.dart';
 import 'package:forkcast/features/log/add_food_sheet.dart';
 import 'package:forkcast/features/log/log_actions.dart';
+import 'package:forkcast/features/photo/food_photo_screen.dart';
 import 'package:forkcast/features/today/entry_sheets.dart';
 import 'package:forkcast/features/tour/tour_anchor.dart';
 import 'package:material_ui/material_ui.dart';
@@ -286,6 +287,7 @@ class _LogScreenState extends ConsumerState<LogScreen> {
                     ),
                 ] else if (shelf != null) ...[
                   _pad(_Ways(
+                    onPhoto: () => unawaited(logFromPhoto(context, ref, _target)),
                     onPaste: () => unawaited(PasteFlow.fromClipboard(context, ref, target: _target)),
                     onQuick: () => unawaited(showQuickAddSheet(context, ref, slot: _target.slot, day: _target.day)),
                     onFood: () => _push(const CustomFoodScreen()),
@@ -410,7 +412,8 @@ class _TempoIntroState extends State<_TempoIntro> {
 
 /// The other ways in, side by side.
 class _Ways extends StatelessWidget {
-  const _Ways({required this.onPaste, required this.onQuick, required this.onFood, required this.onRecipe});
+  const _Ways({required this.onPhoto, required this.onPaste, required this.onQuick, required this.onFood, required this.onRecipe});
+  final VoidCallback onPhoto;
   final VoidCallback onPaste;
   final VoidCallback onQuick;
   final VoidCallback onFood;
@@ -435,6 +438,7 @@ class _Ways extends StatelessWidget {
           ),
         );
     return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      way(FcIcons.camera, 'Photo', onPhoto),
       way(FcIcons.paste, 'Paste from AI chat', onPaste),
       way(FcIcons.quickAdd, 'Quick calories', onQuick),
       way(FcIcons.add, 'New food', onFood),
