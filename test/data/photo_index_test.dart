@@ -55,6 +55,38 @@ void main() {
     expect(() => PhotoIndex.parse('{"dim":2,"step":1,"scale":1,"rare":1,"foods":[["A","a"]],"words":[0]}', Int8List(3)), throwsFormatException);
   });
 
+  group('several foods', () {
+    final three = PhotoIndex.parse('{"dim":4,"step":0.01,"scale":40,"rare":0,"foods":[["A","a"],["B","b"],["C","c"]],"words":[0,1,2]}', Int8List.fromList([100, 0, 0, 0, 0, 100, 0, 0, 0, 0, 100, 0]));
+    const left = PhotoArea(0, 0, .4, 1);
+    const leftToo = PhotoArea(.1, 0, .5, 1);
+    const right = PhotoArea(.6, 0, 1, 1);
+    List<String> names(List<FoodSpot> s) => [for (final f in s) f.guesses.first.label.name];
+
+    test('one spot for each food, the clearest first', () {
+      final s = three.spots([[.5, .5, 0, 0], [.9, 0, 0, 0], [.85, 0, 0, 0], [0, .95, 0, 0]], const [PhotoArea.whole, left, leftToo, right]);
+      expect(names(s), ['B', 'A']);
+      expect(s.first.area, right);
+    });
+
+    test('the same food twice, or something that is no food, is not a second one', () {
+      expect(three.spots([[.9, 0, 0, 0], [.9, 0, 0, 0], [.88, 0, 0, 0], [.86, .9, 0, 0]], const [PhotoArea.whole, left, leftToo, right]), hasLength(1));
+      final s = three.spots([[.9, 0, 0, 0], [.9, 0, 0, 0], [.9, 0, 0, 0], [0, .6, 0, 0]], const [PhotoArea.whole, left, leftToo, right]);
+      expect(names(s), ['A']);
+      expect(s.single.area, PhotoArea.whole);
+    });
+
+    test('the squares cover the photo and stay inside it', () {
+      for (final (w, h) in const [(1024, 768), (768, 1024), (1024, 300), (500, 500)]) {
+        final all = photoAreas(w, h);
+        expect(all.length, lessThan(90));
+        for (final a in all.skip(1)) {
+          expect(a.left >= -1e-9 && a.top >= -1e-9 && a.right <= 1 + 1e-9 && a.bottom <= 1 + 1e-9, isTrue);
+          expect((a.right - a.left) * w, closeTo((a.bottom - a.top) * h, .01));
+        }
+      }
+    });
+  });
+
   test('prepared dishes are never offered to fill a nutrient gap', () {
     expect(GapFixer.eligibleGroups, isNot(contains('dish')));
     expect(foods.where((f) => f['group'] == 'dish').length, greaterThan(400));
@@ -86,7 +118,9 @@ void main() {
       ..drawRect(const ui.Rect.fromLTWH(0, 0, 80, 20), ui.Paint()..color = const ui.Color(0xFFFF0000))
       ..drawRect(const ui.Rect.fromLTWH(0, 20, 80, 20), ui.Paint()..color = const ui.Color(0xFF0000FF));
     final png = (await (await rec.endRecording().toImage(80, 40)).toByteData(format: ui.ImageByteFormat.png))!.buffer.asUint8List();
-    final rgb = await rgbSquare(png, 8);
+    final (pictures, areas) = await rgbSquares(png, 8);
+    expect(pictures, hasLength(areas.length));
+    final rgb = pictures.first;
     expect(rgb, hasLength(8 * 8 * 3));
     expect(rgb.sublist(0, 3), Uint8List.fromList([255, 0, 0]));
     expect(rgb.sublist(rgb.length - 3), Uint8List.fromList([0, 0, 255]));

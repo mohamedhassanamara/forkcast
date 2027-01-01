@@ -19,6 +19,7 @@ import 'package:forkcast/data/services/day_service.dart';
 import 'package:forkcast/data/services/dish_recognizer.dart';
 import 'package:forkcast/data/services/engine_service.dart';
 import 'package:forkcast/data/services/health_sync_service.dart';
+import 'package:forkcast/data/services/label_reader.dart';
 import 'package:forkcast/data/services/notification_service.dart';
 import 'package:forkcast/data/services/system_bridge.dart';
 import 'package:forkcast/domain/nutrients/dri.dart';
@@ -32,6 +33,7 @@ final healthGatewayProvider = Provider<HealthGateway>((ref) => RealHealthGateway
 final notificationSchedulerProvider = Provider<NotificationScheduler>((ref) => LocalNotificationScheduler());
 
 final photoSourceProvider = Provider<PhotoSource>((ref) => DevicePhotoSource());
+final labelReaderProvider = Provider<LabelReader>((ref) => DeviceLabelReader());
 final dishRecognizerProvider = Provider<DishRecognizer>((ref) {
   final r = LiteRtDishRecognizer();
   ref.onDispose(r.close);
