@@ -293,7 +293,11 @@ class EngineService {
     final elevatedRhr = rhr7 != null && rhr28 != null && rhr7 - rhr28 >= 5;
     final bfValues = bodyFat.entries.toList()..sort((a, b) => a.key.compareTo(b.key));
     final latestBf = bfValues.isEmpty ? null : bfValues.last.value;
-    final latestLean = lean.isEmpty ? null : (lean.entries.toList()..sort((a, b) => a.key.compareTo(b.key))).last.value;
+    // Lean mass from before the newest weigh-in describes an older body: the
+    // body fat % carries over to the new weight, kilos don't.
+    final newestLean = lean.isEmpty ? null : (lean.entries.toList()..sort((a, b) => a.key.compareTo(b.key))).last;
+    final leanIsOld = newestLean != null && weightRows.isNotEmpty && newestLean.key < dateKey(weightRows.last.at);
+    final latestLean = leanIsOld && latestBf != null ? null : newestLean?.value;
     final bf28 = bfValues.where((e) => e.key >= dateKey(addDays(today, -28))).toList();
     final recomp = HealthRules.isRecomp(
       weightSlope28: trend.rate(28, today)?.kgPerWeek,
