@@ -53,6 +53,13 @@ flutter:
     - assets/ml/pe_core_s.tflite
     - assets/ml/photo_foods.bin
     - assets/ml/photo_foods.json
+    # iPhones read Arabic themselves.
+    - path: assets/ml/text_finder.tflite
+      platforms: [android]
+    - path: assets/ml/arabic_reader.tflite
+      platforms: [android]
+    - path: assets/ml/arabic_reader.txt
+      platforms: [android]
   # Phosphor icons (MIT): the app's single icon set. Icon fonts only — body
   # text uses the platform's SF Pro.
   fonts:

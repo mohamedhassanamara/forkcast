@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_name">Today’s plate</string>
+    <string name="widget_description">Calories and protein left, and how the day is going.</string>
+    <string name="widget_empty">Open Forkcast once to set your table.</string>
+    <string name="widget_log">Log</string>
+    <string name="widget_paste">Paste</string>
+</resources>

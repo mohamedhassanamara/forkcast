@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forkcast/app/providers.dart';
@@ -97,10 +98,31 @@ void main() {
         });
     addTearDown(() => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(const MethodChannel('forkcast/label'), null));
     answer('italian.latin');
-    expect((await DeviceLabelReader().read(_png))!.nutrients[NutrientKeys.energy], 359);
+    final asArabic = <Uint8List>[];
+    Future<List<LabelWord>> arabic(Uint8List photo) async {
+      asArabic.add(photo);
+      return [for (final w in _words('arabic.arabic')) LabelWord.of(w! as List<Object?>)];
+    }
+
+    // iPhones read Arabic themselves; on Android it is a reader of our own.
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    final iphone = DeviceLabelReader();
+    debugDefaultTargetPlatformOverride = null;
+    expect((await iphone.read(_png))!.nutrients[NutrientKeys.energy], 359);
     expect(asked, [false]);
     answer('arabic.latin');
-    expect((await DeviceLabelReader().read(_png))!.nutrients[NutrientKeys.protein], 12);
+    expect((await iphone.read(_png))!.nutrients[NutrientKeys.protein], 12);
     expect(asked, [false, false, true]);
+    expect((await DeviceLabelReader(arabic: arabic).read(_png))!.nutrients[NutrientKeys.protein], 12);
+    expect(asked, [false, false, true, false]);
+    expect(asArabic, hasLength(1));
+    // What the first look found still counts when the second one fails.
+    final broken = DeviceLabelReader(arabic: (_) => throw StateError('no memory'));
+    final first = parseLabel([for (final w in _words('arabic.latin')) LabelWord.of(w! as List<Object?>)]);
+    if (first == null) {
+      await expectLater(broken.read(_png), throwsStateError);
+    } else {
+      expect((await broken.read(_png))!.nutrients, first.nutrients);
+    }
   });
 }

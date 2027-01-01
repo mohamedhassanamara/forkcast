@@ -8,3 +8,14 @@
 Checked with these files: the right food was first / in the first five in 68% / 89% of 276 Food-101 dish photos and
 82% / 98% of 178 fruit and vegetable photos. It cannot judge weight.
 It replaced Google's AIY Food V1, which knew dishes only and had no name for foods such as an orange or olives.
+
+# Arabic label models (Android only)
+
+- `text_finder.tflite`: finds the lines of text. **PP-OCRv5_mobile_det** by PaddlePaddle, Apache License 2.0
+  (https://huggingface.co/PaddlePaddle/PP-OCRv5_mobile_det_onnx). 1280 × 1280 in.
+- `arabic_reader.tflite`, `arabic_reader.txt`: reads one line. **arabic_PP-OCRv5_mobile_rec** by PaddlePaddle, Apache License 2.0
+  (https://huggingface.co/PaddlePaddle/arabic_PP-OCRv5_mobile_rec_onnx). 480 × 48 in; the text file lists its characters.
+- Converted with onnx2tf 2.6.9 at those fixed sizes, weights in 16-bit floats.
+
+Checked with eight drawn labels and two real packages, 79 values: 54 right, 17 not found, 8 wrong, all 8 marked for checking.
+Labels with our digits do much better than labels with Eastern digits (٠١٢).

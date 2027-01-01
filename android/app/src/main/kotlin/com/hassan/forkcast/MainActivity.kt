@@ -53,20 +53,24 @@ class MainActivity : FlutterFragmentActivity() {
         MethodChannel(messenger, "forkcast/label").setMethodCallHandler { call, result ->
             val photo = call.argument<ByteArray>("photo")
             if (call.method == "read" && photo != null) {
-                labels.read(photo, call.argument<Boolean>("arabic") ?: false, { result.success(it) }, { result.error("unreadable", it.message, null) })
+                labels.read(photo, { result.success(it) }, { result.error("unreadable", it.message, null) })
             } else {
                 result.notImplemented()
             }
         }
         system = MethodChannel(messenger, "forkcast/system").apply {
             setMethodCallHandler { call, result ->
-                if (call.method == "take") {
-                    result.success(mapOf("link" to link, "shared" to shared))
-                    link = null
-                    shared = null
-                } else {
-                    // No widgets on Android yet.
-                    result.success(null)
+                when (call.method) {
+                    "take" -> {
+                        result.success(mapOf("link" to link, "shared" to shared))
+                        link = null
+                        shared = null
+                    }
+                    "publish", "clear" -> {
+                        DayWidget.publish(applicationContext, call.arguments as? String)
+                        result.success(null)
+                    }
+                    else -> result.notImplemented()
                 }
             }
         }

@@ -16,9 +16,8 @@ import kotlin.math.hypot
 
 /**
  * Reads the words on a photographed label with ML Kit's bundled model, on the
- * phone and without internet. It knows Latin letters only: on Android the
- * Arabic look finds nothing, and a bilingual label is read from its French or
- * English side.
+ * phone and without internet. It knows Latin letters only; the Arabic look is
+ * taken in Dart (lib/data/services/arabic_text.dart).
  */
 class LabelText {
     private val recognizer = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
@@ -26,8 +25,7 @@ class LabelText {
     private val main = Handler(Looper.getMainLooper())
 
     /** Each word as `[text, left x, left y, right x, right y, height]`, in pixels from the top left. */
-    fun read(photo: ByteArray, arabic: Boolean, done: (List<List<Any>>) -> Unit, failed: (Exception) -> Unit) {
-        if (arabic) return done(emptyList())
+    fun read(photo: ByteArray, done: (List<List<Any>>) -> Unit, failed: (Exception) -> Unit) {
         worker.execute {
             val image = try {
                 upright(photo)

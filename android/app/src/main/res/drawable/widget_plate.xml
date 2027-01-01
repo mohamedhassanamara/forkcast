@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The plate from Today, 160dp wide. The image level (0 to 10000) fills its rim. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:width="160dp" android:height="160dp">
+        <shape android:shape="ring" android:innerRadius="70dp" android:thickness="9dp" android:useLevel="false"><size android:width="160dp" android:height="160dp"/><solid android:color="@color/widget_track"/></shape>
+    </item>
+    <item android:width="160dp" android:height="160dp">
+        <rotate android:fromDegrees="270" android:toDegrees="270">
+            <shape android:shape="ring" android:innerRadius="70dp" android:thickness="9dp" android:useLevel="true"><size android:width="160dp" android:height="160dp"/><solid android:color="@color/widget_accent"/></shape>
+        </rotate>
+    </item>
+    <item android:top="14dp" android:bottom="14dp" android:left="14dp" android:right="14dp">
+        <shape android:shape="oval"><solid android:color="@color/widget_rim"/></shape>
+    </item>
+    <item android:top="23dp" android:bottom="23dp" android:left="23dp" android:right="23dp">
+        <shape android:shape="oval"><solid android:color="@color/widget_well"/></shape>
+    </item>
+</layer-list>

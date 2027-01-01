@@ -64,6 +64,9 @@ class _HomeShellState extends ConsumerState<HomeShell> with WidgetsBindingObserv
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) unawaited(_onForeground());
+    // While another screen covers Today nothing asks for the day's numbers, so
+    // the widgets would keep the old ones.
+    if (state == AppLifecycleState.inactive) unawaited(ref.read(dashboardProvider.future).then((_) {}, onError: (Object _) {}));
   }
 
   /// The day turns over while the app is open: show the new one.

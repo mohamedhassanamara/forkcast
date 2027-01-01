@@ -23,8 +23,8 @@ flutter run -d "iPhone 17 Pro"
 flutter run -d emulator-5554
 ```
 
-Android needs version 8 (API 26) or later. What differs from iOS: label reading knows Latin letters only, health data goes
-to Health Connect, and there are no Home Screen widgets yet. Release builds have no internet permission.
+Android needs version 8 (API 26) or later. What differs from iOS: Arabic labels are read by two small
+models in the app (`assets/ml/SOURCES.md`), health data goes to Health Connect, and the widget is for the home screen only. Release builds have no internet permission.
 
 In debug builds, go to Settings › Developer › *Load 60-day demo data*.
 
