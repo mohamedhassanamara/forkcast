@@ -152,7 +152,7 @@ class _FoodDetailScreenState extends ConsumerState<FoodDetailScreen> {
               if (f.sourceRef != null) ...[
                 Gap.v24,
                 Text(
-                  'Source: ${f.source == 'usda' ? 'USDA FoodData Central (SR Legacy) FDC ${f.sourceRef}' : f.sourceRef}',
+                  'Source: ${f.source == 'usda' ? 'USDA FoodData Central, ${f.sourceRef}' : f.sourceRef}',
                   style: FcType.footnote.tint(c.textTertiary),
                 ),
               ],
