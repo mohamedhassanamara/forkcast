@@ -34,7 +34,7 @@ const ranks = ['Sprout', 'Forager', 'Hunter', 'Chef', 'Alchemist', 'Titan'];
       <div class="hero__copy">
         <h1 id="hero-title"><span class="visually-hidden">{config.siteName}: </span>Eat well.<br />See it work.</h1>
         <p class="lead">
-          Log a meal in seconds, see what’s really in it, and get a daily target that learns from you. Forkcast is a food, vitamin,
+          Log a meal with a photo, a label, a search or a paste. See what’s really in it, and get a daily target that learns from you. Forkcast is a food, vitamin,
           water and weight tracker for iPhone.
         </p>
         <Cta />
@@ -47,12 +47,65 @@ const ranks = ['Sprout', 'Forager', 'Hunter', 'Chef', 'Alchemist', 'Titan'];
     </div>
   </section>
 
+  <section id="photo" class="section" aria-labelledby="photo-title" data-scene>
+    <div class="container">
+      <header class="section__header">
+        <h2 id="photo-title">One photo. Every food on the table.</h2>
+        <p class="lead">
+          Take a picture of your breakfast. Forkcast names the egg, the avocado and the tomato, suggests an amount for each, and adds them all
+          with one tap.
+        </p>
+      </header>
+      <div class="duo duo--flip">
+        <Phone><ThemedShot name="photo" sizes="(min-width: 768px) 300px, 70vw" /></Phone>
+        <div class="points">
+          <h3>Fix one, keep the rest</h3>
+          <p>Each food shows the piece of the photo it came from. Tap one to pick another match or change the amount, untick what you didn’t eat, and add what it missed.</p>
+          <h3>Nearly a thousand foods by sight</h3>
+          <p>Fruit, vegetables and dishes from many kitchens, each with its calories. When it isn’t sure, it says so.</p>
+          <h3>Works without internet</h3>
+          <p>Your iPhone does the looking. The photo isn’t sent anywhere, and Forkcast doesn’t keep it.</p>
+          <h3>You have the last word</h3>
+          <p>It can be wrong, and a photo can’t be weighed, so check the amounts. Foods side by side work best. A mixed dish counts as one.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="label" class="section section--raised" aria-labelledby="label-title" data-scene>
+    <div class="container">
+      <header class="section__header">
+        <h2 id="label-title">Photograph the label. Skip the typing.</h2>
+        <p class="lead">
+          The granola you eat every morning isn’t in any database? Take a photo of its nutrition table, and Forkcast fills in the numbers. Save
+          it once, and from then on it’s one search away.
+        </p>
+      </header>
+      <div class="duo duo--shots">
+        <div class="points">
+          <h3>Labels from where you shop</h3>
+          <p>English, French, Arabic and more, per 100 g or per serving. A tilted or upside-down photo is fine.</p>
+          <h3>It checks the math</h3>
+          <p>Fat, carbs and protein should add up to the calories. When they don’t, the value to check is marked. What it can’t read stays empty.</p>
+          <h3>Nothing is saved until you say so</h3>
+          <p>Your photo sits above the numbers, so you can compare before you save. Small, blurry or creased print can be misread.</p>
+          <h3>Read on your phone</h3>
+          <p>No internet needed, and the photo isn’t kept.</p>
+        </div>
+        <div class="pair">
+          <Phone><ThemedShot name="label" sizes="(min-width: 1024px) 270px, 44vw" /></Phone>
+          <Phone class="pair__low"><ThemedShot name="filled" sizes="(min-width: 1024px) 270px, 44vw" /></Phone>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <section id="paste" class="scene scene--coral" aria-labelledby="paste-title" data-scene>
     <div class="scene__pin container">
       <div class="scene__copy">
-        <h2 id="paste-title">Paste. The table sets itself.</h2>
+        <h2 id="paste-title">Or paste it from your AI chat.</h2>
         <p class="lead">
-          Show your lunch to your favorite AI chat with Forkcast’s prompt and copy the reply. One tap on Paste, and every food lands on your plate,
+          Show your lunch to your favorite AI chat with Forkcast’s prompt and copy the reply. Tap Paste, and every food lands on your plate,
           weighed and counted.
         </p>
       </div>
@@ -74,10 +127,10 @@ const ranks = ['Sprout', 'Forager', 'Hunter', 'Chef', 'Alchemist', 'Titan'];
         <h3>Only what needs you stands out</h3>
         <p>A good capture is saved with one more tap. If a weight is missing or the AI wasn’t sure, that food says so, and nothing else does.</p>
         <h3>Swap a guess for a fact</h3>
-        <p>Forkcast finds the matching food among 369 from the USDA database and shows what would change before you swap.</p>
+        <p>Forkcast finds the matching food among 807 from the USDA database and shows what would change before you swap.</p>
         <h3>It remembers your corrections</h3>
         <p>Fix a portion once, and next time Forkcast suggests it.</p>
-        <h3>Or don’t paste at all</h3>
+        <h3>Or just search</h3>
         <p>Your usual lunch is one tap. Search forgives typos and puts what you eat at this hour first. Every change can be undone.</p>
       </div>
     </div>
@@ -99,8 +152,11 @@ const ranks = ['Sprout', 'Forager', 'Hunter', 'Chef', 'Alchemist', 'Titan'];
             When the data doesn’t say how much iodine a food has, neither does Forkcast. A gap in the data never looks like a gap in your
             diet.
           </p>
-          <h3>Verified means measured</h3>
-          <p>Verified foods come from USDA FoodData Central. AI estimates are marked as estimates, every time.</p>
+          <h3>Verified means USDA</h3>
+          <p>
+            Verified foods come from USDA FoodData Central. For cooked dishes, USDA works the numbers out from typical recipes, so your plate
+            can differ. AI estimates are marked as estimates, every time.
+          </p>
           <h3>Recipes that feel like cooking</h3>
           <p>Ingredients drop on the plate and the totals move. Weigh the finished pot, and each serving is right.</p>
         </div>

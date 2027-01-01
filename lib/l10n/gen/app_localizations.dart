@@ -485,17 +485,17 @@ abstract class AppLocalizations {
   /// **'Tap Add to log it to this meal.'**
   String get tEssAddItBody;
 
-  /// No description provided for @tEssPasteTitle.
+  /// No description provided for @tEssWaysTitle.
   ///
   /// In en, this message translates to:
-  /// **'Paste a whole meal'**
-  String get tEssPasteTitle;
+  /// **'Pick your way in'**
+  String get tEssWaysTitle;
 
-  /// No description provided for @tEssPasteBody.
+  /// No description provided for @tEssWaysBody.
   ///
   /// In en, this message translates to:
-  /// **'Copy your AI chat\'s answer about a meal, then tap here. Every food arrives at once.'**
-  String get tEssPasteBody;
+  /// **'Take a photo, paste your AI chat\'s answer about a meal, or add just the calories. Let\'s search this time.'**
+  String get tEssWaysBody;
 
   /// No description provided for @tEssQuestsTitle.
   ///

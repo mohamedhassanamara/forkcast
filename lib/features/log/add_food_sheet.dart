@@ -19,6 +19,26 @@ import 'package:material_ui/material_ui.dart';
 Future<bool?> showAddFoodSheet(BuildContext context, {required FoodHit hit, required DateTime day, required MealSlot slot}) =>
     showFcSheet<bool>(context, builder: (_) => AddFoodSheet(hit: hit, day: day, slot: slot));
 
+/// What it takes to choose an amount of [hit]. Null when it was deleted.
+Future<({NutrientMap per100, List<PortionOption> portions, double grams})?> loadAmounts(FoodRepository foods, FoodHit hit) async {
+  final NutrientMap per100;
+  final List<PortionOption> portions;
+  if (hit.isRecipe) {
+    final r = await foods.recipe(hit.id);
+    if (r == null) return null;
+    final sg = RecipeMath.servingGrams(r.spec);
+    per100 = r.per100;
+    portions = [if (sg != null) PortionOption('1 serving', sg), PortionOption('Whole recipe', r.spec.yieldG)];
+  } else {
+    final d = await foods.detail(hit.id);
+    if (d == null) return null;
+    per100 = d.per100;
+    portions = d.portions;
+  }
+  // What you had last time is the best guess for this time.
+  return (per100: per100, portions: portions, grams: hit.lastGrams ?? (portions.isEmpty ? 100 : portions.first.grams));
+}
+
 class AddFoodSheet extends ConsumerStatefulWidget {
   const AddFoodSheet({required this.hit, required this.day, required this.slot, super.key});
   final FoodHit hit;
@@ -43,27 +63,12 @@ class _AddFoodSheetState extends ConsumerState<AddFoodSheet> {
   }
 
   Future<void> _load() async {
-    final foods = ref.read(foodRepoProvider);
-    NutrientMap per100;
-    List<PortionOption> portions;
-    if (widget.hit.isRecipe) {
-      final r = await foods.recipe(widget.hit.id);
-      if (r == null) return;
-      final sg = RecipeMath.servingGrams(r.spec);
-      per100 = r.per100;
-      portions = [if (sg != null) PortionOption('1 serving', sg), PortionOption('Whole recipe', r.spec.yieldG)];
-    } else {
-      final d = await foods.detail(widget.hit.id);
-      if (d == null) return;
-      per100 = d.per100;
-      portions = d.portions;
-    }
-    if (!mounted) return;
+    final a = await loadAmounts(ref.read(foodRepoProvider), widget.hit);
+    if (!mounted || a == null) return;
     setState(() {
-      _per100 = per100;
-      _portions = portions;
-      // What you had last time is the best guess for this time.
-      _grams = widget.hit.lastGrams ?? (portions.isEmpty ? 100 : portions.first.grams);
+      _per100 = a.per100;
+      _portions = a.portions;
+      _grams = a.grams;
     });
   }
 

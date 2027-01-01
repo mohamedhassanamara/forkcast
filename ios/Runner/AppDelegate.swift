@@ -2,6 +2,7 @@ import AVFoundation
 import Flutter
 import UIKit
 import UserNotifications
+import Vision
 
 @main
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
@@ -28,6 +29,23 @@ import UserNotifications
         result(FlutterMethodNotImplemented)
       }
     }
+    if let label = engineBridge.pluginRegistry.registrar(forPlugin: "ForkcastLabel") {
+      FlutterMethodChannel(name: "forkcast/label", binaryMessenger: label.messenger())
+        .setMethodCallHandler { call, result in
+          guard call.method == "read", let a = call.arguments as? [String: Any], let photo = a["photo"] as? FlutterStandardTypedData else {
+            return result(FlutterMethodNotImplemented)
+          }
+          DispatchQueue.global(qos: .userInitiated).async {
+            let words = Result { try LabelText.words(in: photo.data, arabic: a["arabic"] as? Bool ?? false) }
+            DispatchQueue.main.async {
+              switch words {
+              case .success(let w): result(w)
+              case .failure(let e): result(FlutterError(code: "unreadable", message: e.localizedDescription, details: nil))
+              }
+            }
+          }
+        }
+    }
     if let paste = engineBridge.pluginRegistry.registrar(forPlugin: "ForkcastPaste") {
       FlutterMethodChannel(name: "forkcast/paste", binaryMessenger: paste.messenger())
         .setMethodCallHandler { _, result in
@@ -35,6 +53,73 @@ import UserNotifications
         }
       SystemInbox.connect(paste.messenger())
       paste.register(PasteButtonFactory(messenger: paste.messenger()), withId: "forkcast/paste")
+    }
+  }
+}
+
+/// Reads the words on a photographed label with Apple's text recognizer, which
+/// works on the phone, without internet.
+enum LabelText {
+  private static let whole = CGRect(x: 0, y: 0, width: 1, height: 1)
+
+  /// Each word as `[text, left x, left y, right x, right y, height]`, in pixels from the top left.
+  static func words(in photo: Data, arabic: Bool) throws -> [[Any]] {
+    guard let image = UIImage(data: photo), let cg = image.cgImage else { throw CocoaError(.fileReadCorruptFile) }
+    let handler = VNImageRequestHandler(cgImage: cg, orientation: CGImagePropertyOrientation(image.imageOrientation))
+    var area = whole
+    var found = try look(handler, area, arabic)
+    // A second look at the table alone finds the short values the first one skips.
+    let text = found.map(\.boundingBox).reduce(CGRect.null) { $0.union($1) }
+    if !text.isNull {
+      let table = CGRect(x: text.minX - 0.03, y: text.minY - 0.08, width: text.width + 0.06, height: text.height + 0.11).intersection(whole)
+      let closer = try look(handler, table, arabic)
+      if closer.count >= found.count { (found, area) = (closer, table) }
+    }
+
+    // UIImage.size is upright, like the positions.
+    let (w, h) = (image.size.width * image.scale, image.size.height * image.scale)
+    func pixel(_ a: CGPoint, _ b: CGPoint) -> CGPoint {
+      CGPoint(x: (area.minX + (a.x + b.x) / 2 * area.width) * w, y: (1 - area.minY - (a.y + b.y) / 2 * area.height) * h)
+    }
+    var words: [[Any]] = []
+    for line in found {
+      guard let text = line.topCandidates(1).first else { continue }
+      for word in text.string.split(separator: " ") {
+        let box: VNRectangleObservation = ((try? text.boundingBox(for: word.startIndex..<word.endIndex)) ?? nil) ?? line
+        let left = pixel(box.topLeft, box.bottomLeft)
+        let right = pixel(box.topRight, box.bottomRight)
+        let height = hypot((box.topLeft.x - box.bottomLeft.x) * area.width * w, (box.topLeft.y - box.bottomLeft.y) * area.height * h)
+        words.append([String(word), Double(left.x), Double(left.y), Double(right.x), Double(right.y), Double(height)])
+      }
+    }
+    return words
+  }
+
+  private static func look(_ handler: VNImageRequestHandler, _ area: CGRect, _ arabic: Bool) throws -> [VNRecognizedTextObservation] {
+    let request = VNRecognizeTextRequest()
+    request.recognitionLevel = .accurate
+    // Correction is for prose; it can change numbers.
+    request.usesLanguageCorrection = false
+    let known = try request.supportedRecognitionLanguages()
+    request.recognitionLanguages = ((arabic ? ["ar-SA"] : []) + ["fr-FR", "en-US"]).filter(known.contains)
+    request.regionOfInterest = area
+    try handler.perform([request])
+    return request.results ?? []
+  }
+}
+
+extension CGImagePropertyOrientation {
+  init(_ o: UIImage.Orientation) {
+    switch o {
+    case .up: self = .up
+    case .upMirrored: self = .upMirrored
+    case .down: self = .down
+    case .downMirrored: self = .downMirrored
+    case .left: self = .left
+    case .leftMirrored: self = .leftMirrored
+    case .right: self = .right
+    case .rightMirrored: self = .rightMirrored
+    @unknown default: self = .up
     }
   }
 }

@@ -1,0 +1,505 @@
+# Prepared dishes for tool/build_food_db.py, and the photo names that lead to them
+# (tool/build_photo_index.py).
+#
+#   Name in the app | USDA FNDDS description | photo labels
+#
+# - The description is exact, or parts separated by " ; " that must all appear (the shortest match wins).
+# - "=" instead of a description: a food that is already in food_selection.yaml.
+# - Labels are separated by ";": any dish name the recognizer should know.
+#   "~" marks a stand-in: a similar dish, which the app calls "closest match".
+# - No labels: the food is only found by searching.
+
+# Pizza
+Pizza, cheese, restaurant|Pizza, cheese, from restaurant or fast food, medium crust|New York-style pizza;~Detroit-style pizza;~Quad City-style pizza;~St. Louis-style pizza;~California-style pizza;~Pizza bagel
+Pizza, cheese, thin crust|Pizza, cheese, from restaurant or fast food, thin crust|Neapolitan pizza;~New Haven-style pizza;~Flammekueche;~Pissaladière;~Sardenara;~Lahoh
+Pizza, cheese, thick crust|Pizza, cheese, from restaurant or fast food, thick crust|~Chicago-style pizza
+Pizza, pepperoni|Pizza with pepperoni, from restaurant or fast food,  medium crust|~Pepperoni roll
+Pizza with meat and vegetables|Pizza with meat and vegetables, from restaurant or fast food, medium crust|
+Pizza with vegetables|Pizza, cheese, with vegetables ; restaurant ; medium crust|
+Calzone with meat and cheese|Calzone, with meat and cheese|Stromboli
+
+# Pasta and noodles
+Lasagna with meat|Lasagna with meat|Lasagne
+Lasagna, meatless|Lasagna, meatless|
+Spaghetti with tomato sauce|Pasta with tomato-based sauce, home recipe|~Spaghetti
+Spaghetti with meat sauce|Pasta with tomato-based sauce and meat, home recipe|~Ragout;~American chop suey;~Johnny Marzetti;~American goulash
+Pasta with seafood and tomato sauce|Pasta with tomato-based sauce and seafood, home recipe|
+Pasta with cream sauce|Pasta with cream sauce, home recipe|
+Pasta carbonara|Pasta with cream sauce and meat, home recipe|~Carbonara
+Pasta with chicken and cream sauce|Pasta with cream sauce and poultry, home recipe|
+Chicken tetrazzini|Chicken or turkey tetrazzini|Tetrazzini
+Macaroni and cheese|Macaroni or noodles with cheese|Macaroni and cheese;~Dirty macaroni
+Pasta salad|Macaroni or pasta salad, made with Italian dressing|Pasta salad
+Macaroni salad|Macaroni or pasta salad, made with mayonnaise|Macaroni salad
+Ravioli with tomato sauce|Ravioli, NS as to filling, with tomato sauce|
+Ravioli with cream sauce|Ravioli, NS as to filling, with cream sauce|~Pansotti;~Maultasche
+Gnocchi, potato|Gnocchi, potato|~Malloreddus;~Schupfnudel;~Kopytka;~Halušky
+Tuna noodle casserole|Tuna noodle casserole with cream or white sauce|Tuna casserole
+Lo mein|Lo mein, NFS|Lo mein;~Chow mein;~Chinese noodles;~Yakisoba;~Shanghai fried noodles;~Yi mein;~Hot dry noodles;~Yaki udon
+Lo mein with chicken|Lo mein, with chicken|
+Chow fun with meat and vegetables|Chow fun noodles with meat and vegetables|Beef chow fun;~Char kway teow;~Phat si-io;~Drunken noodles;~Rat na;~Shahe fen
+Pad thai|Pad Thai, NFS|Pad thai
+Pad thai with chicken|Pad Thai with chicken|
+Rice noodles, cooked|Rice noodles, cooked|~Mixian;~Lai fun;~Idiyappam;~Silver needle noodles
+Beef and noodles in soy sauce|Beef and noodles with soy-based sauce|
+Shrimp and noodles in soy sauce|Shrimp and noodles with soy-based sauce|
+
+# Rice
+Fried rice|Rice, fried, NFS|Fried rice;Chahan;~Arroz chaufa;~Thai fried rice;~American fried rice;~Hokkien fried rice;~Kimchi fried rice
+Fried rice with shrimp|Rice, fried, with shrimp|Yangzhou fried rice
+Fried rice with chicken|Rice, fried, with chicken|
+Biryani with chicken|Biryani with chicken|Hyderabadi biryani;~Mandi;~Majboos;~Maqluba;~Thieboudienne
+Biryani with meat|Biryani with meat|~Saleeg;~Quzi
+Biryani with vegetables|Biryani with vegetables|~Tahri
+Paella|Paella, NFS|Paella;~Arroz con pollo;~Galinhada
+Paella with seafood|Paella with seafood|~Arròs negre;~Portuguese seafood rice
+Jambalaya|Jambalaya with meat and rice|Jambalaya;~Chicken bog
+Rice pilaf|Rice pilaf|Pilaf;~Kateh
+Dirty rice|Dirty rice|Dirty rice
+Spanish rice|Spanish rice, NS as to fat|Spanish rice;~Charleston red rice;~Jollof rice;~Spanakorizo
+Coconut rice|Rice, cooked with coconut milk|Coconut rice;~Nasi lemak
+Beans and rice|Beans and rice, from fast food / restaurant|~Red beans and rice;~Hoppin' John;~Waakye
+Yellow rice|Yellow rice, cooked, NS as to fat|
+Sticky rice|Rice, sweet|~Xôi;~Lemang;~Ketupat
+Rice porridge (congee)|Congee|Congee;~Zosui;~Teochew porridge
+Rice porridge with meat|Congee, with meat|~Champorado
+Bibimbap|Bibimbap, Korean|Bibimbap
+Tteokbokki|Dukboki or Tteokbokki, Korean|
+Idli|Idli|Idli
+Rice croquette|Rice croquette|~Arancini
+
+# Sushi, dumplings, rolls
+Sushi|Sushi, NFS|Sushi;~Onigiri
+Sushi roll, California|Sushi roll, California|~Gimbap
+Sushi roll, salmon|Sushi roll, salmon|
+Sushi roll, tuna|Sushi roll tuna|
+Sushi roll, avocado|Sushi roll, avocado|
+Sushi roll, vegetable|Sushi roll, vegetable|
+Dumpling or wonton, meat|Wonton, dumpling or pot sticker|Dumpling;Jiaozi;Wonton;~Dim sum;~Shumai;~Xiaolongbao;~Har gow;~Manti;~Khinkali;~Kalduny;~Fun guo;~Chuchvara
+Bao bun with meat|Bao bun|Baozi;Nikuman;Cha siu bao;~Bánh bao;~Hoppang
+Spring roll, fried, meat|Egg roll, with beef and/or pork|Chả giò;~Ngo hiang
+Spring roll, fried, vegetable|Egg roll, meatless|
+Summer roll, rice paper|Roll with meat and/or shrimp, vegetables and rice paper|Gỏi cuốn;~Popiah;~Bánh cuốn
+Egg foo young|Egg foo yung, NFS|~Oyster omelette
+
+# Burgers and sandwiches
+Hamburger|Hamburger, NFS|Hamburger;~Buffalo burger;~Afghani burger
+Cheeseburger|Cheeseburger, NFS|Cheeseburger;~Jucy Lucy;~Ciabatta Bacon Cheeseburger
+Double cheeseburger|Double cheeseburger, on white bun|
+Chili burger|Chiliburger, with or without cheese, on bun|Chili burger
+Veggie burger|Veggie burger, on bun|Veggie burger
+Chicken sandwich, fried|Chicken fillet sandwich, fried|Chicken sandwich
+Chicken sandwich, grilled|Chicken fillet sandwich, grilled|
+Chicken wrap, grilled|Chicken fillet wrap sandwich, grilled|~Wrap
+Hot dog in a bun|Hot dog sandwich, NFS, on white bun|Hot dog;~Chicago-style hot dog;~Sonoran hot dog;~Seattle-style hot dog;~Dodger Dog;~Italian hot dog;~Half-smoke;~Maxwell Street Polish;~Cheese dog;~Bagel dog
+Chili dog|Chili hot dog sandwich, on white bun|Chili dog;~Coney Island hot dog;~Michigan hot dog;~Hot wiener
+Corn dog|Corn dog|Corn dog
+Pigs in a blanket|Pig in a blanket|Pigs in a blanket
+Sandwich, deli|Sandwich, NFS|~Sandwich;~Breakfast sandwich;~Mitraillette
+Club sandwich|Club sandwich on white|Club sandwich
+BLT sandwich|Bacon, lettuce|BLT
+Ham and cheese sandwich|Ham sandwich on white, with cheese|Ham and cheese sandwich;~Monte Cristo sandwich
+Grilled cheese sandwich|Grilled cheese sandwich, NFS|~Cheese sandwich;~Cheese dream;~Carrozza;~Melt sandwich
+Roast beef sandwich|Roast beef sandwich on white|Roast beef sandwich;~Beef on weck
+French dip sandwich|French dip sandwich|French dip;~Italian beef
+Reuben sandwich|Reuben sandwich|Reuben sandwich
+Corned beef sandwich|Corned beef sandwich on wheat|~Pastrami on rye
+Bologna sandwich|Bologna sandwich on white|Bologna sandwich
+Tuna salad sandwich|Tuna salad sandwich on white|Tuna fish sandwich;~Pan bagnat
+Turkey sandwich|Turkey sandwich on wheat|
+Egg salad sandwich|Egg salad sandwich on white|
+Submarine sandwich|Multiple meat sandwich or sub, restaurant|Submarine sandwich;~Muffuletta;~Po' boy
+Meatball sub|Meatball sandwich or sub|
+Steak sandwich|Steak sandwich or sub on white|Steak sandwich
+Cheesesteak|Cheese steak sandwich or sub on white|Cheesesteak
+Cuban sandwich|Cuban sandwich|Cuban sandwich
+Gyro or shawarma sandwich|Gyro sandwich|Gyro;~Shawarma;~Tantuni
+Falafel sandwich|Falafel sandwich|~Sabich salad
+Sloppy joe|Sloppy joe sandwich, on white bun|Sloppy joe;~Tavern sandwich
+Pulled pork sandwich|Barbecue pork sandwich, on white bun|
+Sausage sandwich|Italian sausage sandwich on white|Sausage sandwich
+Fish sandwich|Fish sandwich, fried|
+Seafood salad sandwich|Seafood salad sandwich|~Lobster roll
+Peanut butter and jelly sandwich|Peanut butter and jelly sandwich, NFS|Peanut butter and jelly sandwich;Sealed crustless sandwich
+Bruschetta|Bruschetta|~Pa amb tomàquet;~Dakos;~Smørrebrød
+Egg and bacon muffin|Egg sandwich on English muffin, with bacon|
+Biscuits and gravy|Biscuit with gravy|Biscuits and gravy
+
+# Mexican and Tex-Mex
+Taco with meat|Taco, meat|Taco;~Al pastor;~Cochinita pibil;~Birria;~Carnitas
+Taco with fish|Taco, fish|
+Burrito with meat|Burrito, meat|Burrito;Mission burrito
+Burrito, chicken|Burrito, chicken|
+Burrito, beans|Burrito, with beans|
+Breakfast burrito|Egg burrito|Breakfast burrito
+Burrito bowl|Burrito bowl, NFS|
+Chimichanga|Chimichanga, meat|Chimichanga
+Enchilada|Enchilada, NFS|Enchilada;~Entomatada
+Quesadilla with cheese|Quesadilla, cheese only|Quesadilla;~Sincronizada;~Arizona cheese crisp
+Quesadilla with chicken|Quesadilla, chicken|~Gringas
+Nachos|Nachos, NFS|Nachos;~Totopo
+Nachos with meat|Nachos, beef or pork|
+Tamale|Tamale, NFS|Tamale;~Zoque;~Corunda
+Gordita|Gordita, meat|Gordita;Sope;~Tlacoyo;~Huarache;~Memela
+Taquitos|Taquito, beef or pork|Taquito
+Fajita|Fajita, NFS|Fajita;~Carne asada
+Tostada or taco salad|Taco or tostada salad with meat|Tostada
+Chile relleno|Chiles rellenos, cheese-filled|Chile relleno
+Chilaquiles|Chilaquiles|Chilaquiles
+Huevos rancheros|Huevos rancheros|Huevos rancheros;~Huevos divorciados;~Huevos motuleños
+Empanada|Empanada, NFS|Empanada;~Natchitoches meat pie;~Salbute
+Chili con carne|Chili with meat and beans|Chili con carne
+Chili without beans|Chili with meat|~Cincinnati chili
+Refried beans|Refried beans|~Frijoles charros
+Guacamole|Guacamole, NFS|
+Salsa|Salsa, NFS|
+Pico de gallo|Salsa, pico de gallo|Pico de gallo
+Pozole|Soup, pozole|Pozole
+Tortilla soup|Soup, tortilla|~Caldo tlalpeño
+
+# Meat and poultry dishes
+Fried chicken|Chicken, NS as to part ; fried, coated ; eaten|~Fried chicken;~Crispy fried chicken;~Chicken Maryland;~Hot chicken
+Fried chicken breast|Chicken breast, fried, coated, skin / coating eaten, from raw|
+Chicken wings with hot sauce|Chicken "wings" with hot sauce, from fast food / restaurant|Buffalo wing
+Chicken nuggets|Chicken nuggets, NFS|Chicken nugget
+Chicken tenders|Chicken tenders or strips, NFS|Chicken fingers
+Chicken, grilled|Chicken, NS as to part ; grilled without sauce ; skin not eaten|~Jujeh kabab;~Tandoori chicken;~Kai yang;~Ayam bakar;~Galinha à africana
+Roast chicken|Chicken, NS as to part ; baked ; skin eaten|~Cornish game hen
+Breaded chicken escalope|Chicken fillet, breaded|~Chicken Française
+Chicken parmigiana|Chicken or turkey parmigiana|
+Chicken cordon bleu|Chicken or turkey cordon bleu|Cordon bleu
+Chicken curry|Chicken curry|Chicken curry;~Butter chicken;~Red curry;~Green curry;~Massaman curry;~Phanaeng curry;~Chicken karahi;~Rogan josh;~Mutton curry;~Xacuti;~Kaeng pa
+Chicken curry with rice|Chicken curry with rice|~Japanese curry
+Beef curry|Beef curry|~Rendang;~Nihari
+Chicken stew|Stew, chicken|~Chicken paprikash;~Yassa;~Coq au vin;~Dak-bokkeum-tang;~Muamba chicken
+Chicken fricassee|Chicken or turkey fricassee|Fricasse
+Chicken with mole sauce|Chicken with mole sauce|
+Chicken à la king|Chicken or turkey a la king with vegetables excluding|Chicken à la King
+Chicken divan|Chicken or turkey divan|Chicken Divan
+Barbecue chicken|Barbecue chicken|
+Chicken pot pie|Pot pie, chicken|Pot pie
+Chicken salad|Chicken or turkey salad, made with mayonnaise|
+Chicken Caesar salad, no dressing|Chicken or turkey caesar garden salad|
+Kung pao chicken|Kung pao chicken|Kung Pao chicken;~Laziji
+Orange chicken|Orange chicken|Orange chicken
+Sesame chicken|Sesame chicken|Sesame chicken
+General Tso chicken|General Tso chicken|
+Sweet and sour chicken|Sweet and sour chicken or turkey|
+Sweet and sour pork|Sweet and sour pork|Sweet and sour pork
+Chicken teriyaki|Chicken or turkey with teriyaki|~Yakitori
+Chicken skewers|Chicken or turkey shish kabob with vegetables, excluding potatoes|~Shish taouk;~Souvlaki;~Satay
+Beef skewers|Beef shish kabob with vegetables, excluding potatoes|~Shashlik;~Suya;~Bulgogi
+Lamb skewers|Lamb shish kabob with vegetables, excluding potatoes|~Arrosticini
+Peking duck|Duck, Peking|Peking duck
+Roast duck|Duck, roasted|~Zhangcha duck
+Steak, grilled|Beef, steak, NFS|~Churrasco;~London broil;~Delmonico steak;~Steak Diane
+Roast beef|Beef, roast|Roast beef;~Bull roast;~Tafelspitz
+Breaded pork cutlet|Pork, chop, coated, NS as to fat eaten|Schnitzel;Tonkatsu;Kotlet schabowy;~Escalope
+Pork ribs, cooked|Pork, ribs|
+Roast pork|Pork, roast|~Siu yuk;~Char siu;~Flæskesteg;~Suckling pig
+Beef patty|Beef, ground, patty|Patty;~Frikadeller;~Pljeskavica;~Ćevapi;~Frikkadel
+Meatballs in sauce|Meatballs, NS as to type of meat, with sauce|~Ciorbă de perișoare;~Kofta;~Meatball;~Smyrna meatballs
+Swedish meatballs|Swedish meatballs with cream or white sauce|Köttbullar
+Meatloaf|Meat loaf, NS as to type of meat|Meatloaf
+Salisbury steak|Salisbury steak with gravy|Salisbury steak;~Hayashi rice
+Beef stroganoff|Beef stroganoff|Beef Stroganoff
+Beef bourguignon|Beef burgundy|Beef bourguignon
+Beef stew|Stew, beef|Goulash;~Carbonade flamande;~Hachee;~Brunswick stew;~Gulyásleves;~Pichelsteiner;~Burgoo
+Lamb stew|Stew, lamb|~Tajine;~Mrouzia;~Méchoui;~Kharcho;~Scotch broth
+Pork stew|Stew, pork|~Feijoada
+Shepherd's pie|Shepherd's pie|
+Beef Wellington|Beef wellington|
+Pepper steak|Pepper steak|
+Beef and broccoli|Beef and broccoli|
+Stir-fried beef and vegetables|Stir fried beef and vegetables in soy sauce|
+Swiss steak|Swiss steak|Swiss steak
+Steak tartare|Steak tartare|Steak tartare;~Kitfo
+Stuffed cabbage rolls|Stuffed cabbage rolls with beef and rice|Cabbage roll;Sarma;Gołąbki
+Stuffed grape leaves with meat|Stuffed grape leaves with beef and rice|Dolma
+Stuffed grape leaves with rice|Grape leaves stuffed with rice|
+Stuffed peppers|Stuffed pepper, with rice and meat|Stuffed peppers;Punjena paprika
+Eggplant and meat casserole|Eggplant and meat casserole|Moussaka;~Karnıyarık;~Tepsi baytinijan
+Moo shu pork|Moo Shu pork|Moo shu pork
+Philippine adobo with rice|Adobo, with rice|~Philippine adobo
+Corned beef hash|Corned beef hash|~Pyttipanna
+Oxtail stew|Beef, oxtails|~Oxtail stew
+Liver pâté|Liver, paste or pate|Pâté;Liver pâté;Foie gras
+Tripe, cooked|Tripe|Tripe
+Scrapple|Scrapple, cooked|Scrapple
+Bratwurst|Bratwurst|Bratwurst;~Botifarra
+Chorizo|Chorizo|Chorizo;~Chistorra
+Blood sausage|Blood sausage|Black pudding;~Moronga
+Polish sausage (kielbasa)|Polish sausage|Kielbasa;~Debrecener
+Italian sausage|Italian sausage|
+Pork sausage|Pork sausage|Sausage;Breakfast sausage
+Pepperoni|Pepperoni, NFS|Pepperoni
+Mortadella|Mortadella|Mortadella
+Prosciutto|Ham, prosciutto|Prosciutto;~Jamón serrano;~Jamón ibérico;~Jamón;~Prosciutto di Norcia
+Bologna|Bologna|Bologna sausage
+Sausage gravy|Sausage gravy|Sausage gravy
+
+# Fish and seafood
+Fried fish|Fish, NS as to type ; fried|~Fried fish;~Ikan goreng;~Pecel Lele
+Fish sticks|Fish, stick|
+Salmon, baked or grilled|Fish, salmon, baked or broiled|
+Fish stew|Stew, fish|~Bouillabaisse;~Caldeirada;~Matelote
+Fish curry|Fish curry|~Machher Jhol;~Fish head curry;~Mas riha;~Kaeng som
+Crab cake|Crab, cake|Crab cake;~Deviled crab
+Fish cake|Fish, cake or patty|~Fish ball
+Clam cake|Clam cake or patty|Clam cake
+Clams casino|Clams Casino|Clams casino
+Steamed clams|Clams, steamed or boiled|Steamed clams
+Ceviche|Ceviche|Ceviche;~Aguachile
+Shrimp scampi|Shrimp scampi|Scampi;~Garlic butter shrimp;~Shrimp DeJonghe
+Fried shrimp|Shrimp, fried|Fried shrimp
+Shrimp cocktail|Shrimp cocktail|
+Shrimp creole with rice|Shrimp creole, with rice|Shrimp Creole;~Étouffée
+Gumbo with rice|Gumbo with rice|Gumbo
+Fried calamari|Calamari, fried|~Squid
+Escargot|Escargot|Escargot
+Oysters Rockefeller|Oysters Rockefeller|Oysters Rockefeller;~Oysters Bienville
+Tuna salad|Tuna salad, made with mayonnaise|
+
+# Eggs
+Omelette, plain|Egg omelet or scrambled egg, NS as to fat|Omelette;~Khai yat sai
+Omelette with cheese|Egg omelet or scrambled egg, with cheese, made with oil|
+Omelette with vegetables|Egg omelet or scrambled egg, with vegetables other than dark green|~Denver sandwich
+Omelette with potatoes and onions|Egg omelet or scrambled egg, with potatoes and/or onions|~Hangtown fry
+Eggs with tomatoes|Egg omelet or scrambled egg, with tomatoes, NS|~Shakshouka;~Menemen;~Stir-fried tomato and scrambled eggs;~Piperade
+Eggs Benedict|Egg, Benedict|Eggs Benedict;~Eggs Neptune;~Eggs Sardou
+Deviled eggs|Egg, deviled|Deviled egg
+Cheese soufflé|Cheese souffle|Soufflé
+Quiche with cheese|Cheese quiche, meatless|Quiche
+Quiche with meat|Quiche with meat, poultry or fish|
+Spinach quiche|Spinach quiche, meatless|
+
+# Vegetables, salads and legumes
+Greek salad, no dressing|Greek Salad, no dressing|Greek salad
+Cobb salad, no dressing|Cobb salad, no dressing|Cobb salad
+Garden salad with chicken, no dressing|Chicken or turkey garden salad, chicken and/or turkey|
+Potato salad|Potato salad, made with mayonnaise|Potato salad
+Coleslaw|Coleslaw|Coleslaw
+Caprese salad|Mozzarella cheese, tomato|Caprese salad
+Tomato and cucumber salad|Tomato and cucumber salad made with|~Kachumbari;~Fattoush
+Tabbouleh|Tabbouleh|Tabbouleh
+Seven-layer salad|Seven-layer salad|Seven-layer salad
+Ratatouille|Ratatouille|Ratatouille;~Caponata;~Pisto;~Lecsó;~Ajapsandali
+Eggplant parmigiana|Eggplant parmesan casserole, regular|Parmigiana
+Fried eggplant|Fried eggplant|Fried eggplant
+Eggplant dip (baba ghanoush)|Eggplant dip|Baba ghanoush;~Zaalouk
+Green bean casserole|Green bean casserole|Green bean casserole
+Creamed corn|Corn ; creamed|Creamed corn
+Corn pudding|Corn, scalloped or pudding|Corn pudding
+Onion rings|Fried onion rings|Onion ring
+Vegetable tempura|Vegetable tempura|~Tempura
+Pakora|Pakora|Pakora;~Bhaji
+Kimchi|Kimchi|Kimchi;~Baek-kimchi
+Fried green tomatoes|Fried green tomatoes|Fried green tomatoes
+Palak paneer|Palak Paneer|Palak paneer;~Shahi paneer
+Lentil curry|Lentil curry|~Dal makhani
+Dal|Dal|~Dal bhat
+Chickpea curry|Channa Saag|~Chana masala;~Chole bhature
+Sambar|Sambar, vegetable stew|Sambar
+Vegetable curry|Vegetable curry|~Aloo gobi
+Vegetable stew|Stew, vegetable|
+Baked beans|Baked beans|Boston baked beans
+Pork and beans|Pork and beans|Pork and beans
+Bean soup|Soup, bean|~Lablabi;~Revithia;~Fasolada;~Senate bean soup
+Vada|Vada|~Dahi vada
+Mashed potato|Potato, mashed, NFS|Mashed potato
+French fries|Potato, french fries, NFS|
+Fries with cheese|Potato, french fries, with cheese|Cheese fries
+Fries with chili and cheese|Potato, french fries, with chili and cheese|
+Home fries|Potato, home fries, NFS|Home fries;~Potatoes O'Brien;~Potato wedges
+Hash browns|Potato, hash brown, NFS|~Rösti
+Baked potato with topping|Potato, baked, NFS|Baked potato
+Loaded potato skins|Potato skins, with cheese and bacon|Potato skins
+Scalloped potatoes|Potato, scalloped, NFS|Gratin dauphinois;~Tartiflette;~Funeral potatoes;~Janssons frestelse
+Potato pancake|Potato pancake|~Boxty
+Croquette|Ham croquette|~Croquette
+Sweet potato fries|Sweet potato fries, NFS|
+Yuca fries|Yuca fries|
+Plantain, fried|Plantain, cooked with oil|Fried plantain;~Alloco
+
+# Soups
+Chicken noodle soup|Soup, chicken noodle|
+Chicken soup|Soup, chicken|Caldo de pollo;~Samgye-tang
+Vegetable soup|Soup, vegetable|~Garbure
+Minestrone|Soup, minestrone|Minestrone;~Ribollita;~Acquacotta
+Tomato soup|Soup, tomato|
+Lentil soup|Soup, lentil|~Harira;~Ezogelin soup
+Split pea soup|Soup, split pea|Pea soup
+French onion soup|Soup, French onion|French onion soup
+Clam chowder|Soup, New England clam chowder|Clam chowder;~Chowder
+Potato soup|Soup, potato|~Corn chowder;~Vichyssoise;~Leek soup
+Bisque|Soup, bisque|Bisque
+Gazpacho|Soup, gazpacho|Gazpacho;~Salmorejo
+Borscht|Soup, borscht|Borscht
+Beef soup|Soup, beef|~Galbi-tang;~Seolleongtang;~Shchi;~Solyanka;~Oxtail soup
+Italian wedding soup|Soup, Italian wedding|~Hochzeitssuppe
+Pho|Soup, pho, with meat|Pho;~Bún bò Huế;~Beef noodle soup;~Boat noodles
+Ramen|Ramen bowl, NFS|Ramen;~Champon;~Udon;~Okinawa soba
+Ramen with meat and egg|Ramen bowl with meat and egg|
+Miso soup|Soup, miso or tofu|Miso soup
+Egg drop soup|Soup, egg drop|Egg drop soup;~Tomato and egg soup
+Hot and sour soup|Soup, hot and sour|~Tom yum
+Wonton soup|Soup, wonton|~Wonton noodles
+Seaweed soup|Soup, seaweed|Miyeok-guk
+Peanut soup|Soup, peanut|Peanut soup;~Maafe
+
+# Savoury pastries, breads and sides
+Samosa|Samosa|Samosa
+Spanakopita|Spanakopita|Spanakopita
+Savoury pastry with meat|Pastry, meat / poultry-filled|~Börek;~Briouat;~Pastilla;~Pirozhki;~Qutab
+Savoury pastry with cheese|Cheese pastry puffs|~Tiropita;~Khachapuri;~Banitsa;~Bougatsa
+Pierogi|Pierogi|Pierogi
+Crêpe, plain|Crepe, plain|Crêpe;~Palatschinke;~Pannenkoek
+Crêpe with chocolate|Crepe, chocolate filled|
+Crêpe with meat|Crepe, with meat|
+Dosa|Dosa, plain|
+Dosa with filling|Dosa, with filling|
+Naan|Bread, naan|
+Flatbread (chapati, roti)|Bread, chappatti or roti|~Khubz;~Jolada rotti;~Bhakri;~Laobing
+Paratha|Bread, paratha|~Mughlai paratha;~Aloo paratha
+Puri|Bread, puri|Puri;~Luchi
+Injera|Injera, Ethiopian bread|Injera
+Focaccia|Focaccia, Italian, plain|~Fougasse;~Schiacciata
+Garlic bread|Garlic bread, NFS|
+Cornbread|Cornbread, prepared from mix|Cornbread
+Hush puppies|Hush puppy|Hushpuppy
+Scone|Scone|
+Biscuit, American|Biscuit, NFS|~Beaten biscuit
+Popover|Popover|Popover
+Grits|Grits, NFS|Grits
+Upma|Upma|Upma
+Challah or egg bread|Bread, egg, Challah|Challah;~Tsoureki;~Kalach;~Cozonac;~Paska
+Pretzel, soft|Pretzels, soft, NFS|
+
+# Breakfast and sweet bakes
+French toast|French toast, NFS|French toast;~Milk toast
+Waffle|Waffle, NFS|Waffle
+Pancakes with syrup|Pancakes, NFS|Pancake
+Muffin with fruit|Muffin, fruit|~Poppyseed muffin
+Muffin, chocolate|Muffin, chocolate|
+Chocolate croissant|Croissant, chocolate|Pain au chocolat
+Cinnamon roll|Roll, sweet, cinnamon bun|Cinnamon roll;~Chelsea bun
+Pan dulce|Pan Dulce, NFS|Pan dulce
+Doughnut, glazed|Doughnut, yeast type|Doughnut;~Cronut;~Sfenj;~Oliebol
+Doughnut, filled|Doughnut, custard-filled|Boston cream doughnut;~Berliner;~Pączki;~Krofne
+Doughnut, jelly|Doughnut, jelly|
+Fritter, sweet|Fritter, plain|~Bambalouni;~Fried dough;~Lokma;~Puff Puff;~Vetkoek
+Beignet|Beignet|Beignet
+Churros|Churros|Churro;~Youtiao
+Funnel cake|Funnel cake with sugar|Funnel cake
+Éclair or cream puff|Cream puff, eclair, custard or cream filled, NS as to icing|Éclair;Profiterole;~Croquembouche
+Panettone|Pannetone|Panettone
+Coffee cake|Coffee cake, crumb or quick-bread type|~Bundt cake;~Gugelhupf
+
+# Desserts
+Baklava|Baklava|Baklava
+Basbousa|Basbousa|Basbousa;~Kanafeh
+Ladoo|Ladoo, round ball|~Boondi
+Barfi|Barfi or Burfi, Indian dessert|Barfi;~Kaju katli;~Kalakand
+Torte|Cake, torte|~Dobos torte;~Sachertorte;~Linzer torte
+Tiramisu|Tiramisu|
+Cheesecake|Cheesecake, plain|Cheesecake
+Cheesecake with fruit|Cheesecake, fruit|
+Chocolate cake|Cake or cupcake, chocolate with chocolate icing|~Devil's food cake;~Petit gâteau;~Torta caprese;~Yule log
+Cupcake with icing|Cake or cupcake, white with white icing, bakery|Cupcake
+Red velvet cake|Cake or cupcake, red velvet|Red velvet cake
+Carrot cake|Cake or cupcake, carrot|
+Black Forest cake|Cake or cupcake, Black Forest|Black Forest gateau
+German chocolate cake|Cake or cupcake, German chocolate|German chocolate cake
+Apple cake|Cake or cupcake, apple|Apple cake
+Coconut cake|Cake or cupcake, coconut|Coconut cake
+Angel food cake|Cake, angel food|Angel food cake
+Pound cake|Cake, pound|Pound cake
+Sponge cake|Cake, sponge|~Castella
+Swiss roll|Cake, jelly roll|Swiss roll
+Tres leches cake|Cake, tres leche|Tres leches cake
+Boston cream pie|Cake, Boston cream pie|Boston cream pie
+Ice cream cake|Ice cream cake|Ice cream cake
+Strawberry shortcake|Cake, strawberry shortcake|Shortcake
+Fruit cake|Cake, fruit cake|~Barmbrack
+Apple pie|Pie, apple|Apple pie;~Pie à la Mode;~Tarte Tatin
+Cherry pie|Pie, cherry|Cherry pie
+Blueberry pie|Pie, blueberry|Blueberry pie
+Berry pie|Pie, berry|~Blackberry pie
+Pecan pie|Pie, pecan|Pecan pie
+Pumpkin pie|Pie, pumpkin|Pumpkin pie
+Sweet potato pie|Pie, sweet potato|Sweet potato pie
+Key lime pie|Pie, key lime|Key lime pie
+Lemon meringue pie|Pie, lemon meringue|
+Cream pie|Pie, vanilla cream|Cream pie
+Custard pie|Pie, custard|~Pastel de nata
+Fruit tart|Tart, all types|Tart
+Apple strudel|Strudel, apple|Apple strudel;Strudel
+Fruit cobbler|Cobbler, peach|Cobbler;~Clafoutis
+Apple crisp|Crisp, apple|Apple crisp;~Brown Betty
+Brownie|Cookie, brownie, NS as to icing|Chocolate brownie
+Chocolate chip cookie|Cookie, chocolate chip|Chocolate chip cookie
+Peanut butter cookie|Cookie, peanut butter|Peanut butter cookie
+Oatmeal cookie|Cookie, oatmeal|
+Shortbread|Cookie, shortbread|~Ghoriba;~Koulourakia
+Almond cookie|Cookie, almond|Almond biscuit
+Marie biscuit|Marie biscuit|Marie biscuit
+Macaroon|Cookie, macaroon|~Cocada
+Meringue|Cookie, meringue|Meringue
+Fortune cookie|Cookie, fortune|Fortune cookie
+Biscotti|Cookie, biscotti|~Rusk
+Rice cereal treat|Cookie, marshmallow, with rice cereal|Rice Krispies Treats
+Mousse|Mousse|
+Crème brûlée|Creme brulee|Crème brûlée
+Flan (crème caramel)|Flan|Flan;Crème caramel
+Custard|Custard|~Panna cotta;~Bavarian cream;~Muhallebi
+Bread pudding|Pudding, bread|~Capirotada;~Malva pudding
+Banana pudding|Banana pudding|Banana pudding
+Chocolate pudding|Pudding, chocolate, NFS|Chocolate pudding;~Assidat Zgougou
+Tapioca pudding|Pudding, tapioca|Tapioca pudding
+Kheer (firni)|Firni, Indian pudding|Kheer
+Trifle|Trifle|Trifle
+Dulce de leche|Dulce de leche|Dulce de leche
+Haupia|Haupia|Haupia
+Frozen yogurt|Frozen yogurt, NFS|Frozen yogurt
+Ice cream sundae|Ice cream sundae, NFS|Sundae;~Parfait;~Knickerbocker glory
+Banana split|Banana split|Banana split
+Fried ice cream|Ice cream, fried|Fried ice cream
+Ice cream, chocolate|Ice cream, chocolate|
+Gelato|Gelato, vanilla|
+Sorbet|Sorbet|
+Shaved ice with syrup|Snow cone|Shaved ice;Shave ice;~Kakigōri
+Fudge|Chocolate candy, fudge|Fudge
+Caramel|Candy, caramel|Caramel
+Nougat|Candy, nougat with nuts|~Turrón
+Peanut brittle|Candy, peanut brittle|~Chikki
+Fruit salad|Fruit salad, fresh or raw, including citrus fruits, no dressing|~Ambrosia
+Smoothie, fruit|Fruit smoothie, NFS|
+
+# Already in the bundled database
+Falafel|=|Falafel
+Hummus|=|Hummus
+White rice, cooked|=|White rice
+Couscous, cooked|=|~Couscous
+Halva|=|Halva
+Rice pudding|=|Rice pudding
+Bacon, cooked|=|Bacon
+Peanut butter|=|Peanut butter
+Salami|=|Salami;~Fuet
+Tahini|=|Tahini;~Tarator
+Pickled cucumber|=|Pickled cucumber
+Polenta / cornmeal, cooked|=|Polenta;~Ugali;~Mămăligă;~Kačamak;~Žganci;~Pap
+Protein bar|=|Protein bar
+Smoked salmon|=|Gravlax
+Octopus, cooked|=|Octopus
+Veal, cooked|=|Veal
+Rye bread|=|Rye bread
+Granola|=|~Muesli
+Merguez-style beef sausage|=|Merguez
+Fava beans (dried), cooked|=|~Ful medames
+Pastry, Danish|=|~Pastry;~Bear claw
+Mussels, cooked|=|
+Herring, pickled|=|~Rollmops
+Lamb leg, roasted|=|~Lechazo
+Collard greens, cooked|=|~Mulukhiyah
+Cookies, butter|=|Butter cookie;~Snickerdoodle
+French fries, fast food|=|

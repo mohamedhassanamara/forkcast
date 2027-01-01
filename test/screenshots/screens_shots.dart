@@ -23,6 +23,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../widget/widget_helpers.dart' show settle;
 import 'shot_harness.dart';
+import 'shot_photos.dart';
 
 Future<void> _scrollShots(Shooter s, String base, {int pages = 3}) async {
   await s.shot('${base}_1');
@@ -140,9 +141,35 @@ void screenShots(Brightness mode) {
     testWidgets('capture review $m', skip: skip, (tester) async {
       final s = await pumpShots(tester, data: ShotData.demo, brightness: mode);
       s.clipboard(sampleCapture);
-      await tester.tap(find.byKey(const Key('paste-capture')));
+      await tester.tap(find.byKey(const Key('today-add-food')));
+      await settle(tester);
+      await tester.tap(find.byKey(const Key('log-paste')));
       await settle(tester, rounds: 10);
       await _scrollShots(s, '${m}_04_capture_review', pages: 2);
+    });
+
+    testWidgets('food photo $m', skip: skip, (tester) async {
+      final s = await pumpShots(tester, data: ShotData.demo, brightness: mode, overrides: PhotoStandIn(await breakfastPhoto(tester)).overrides);
+      await tester.tap(find.byKey(const Key('today-add-food')));
+      await settle(tester);
+      await tester.tap(find.text('Photo'));
+      await settle(tester);
+      await tester.tap(find.byKey(const Key('photo-camera')));
+      await settle(tester, rounds: 12);
+      await s.shot('${m}_03_photo');
+    });
+
+    testWidgets('label photo $m', skip: skip, (tester) async {
+      final s = await pumpShots(tester, data: ShotData.demo, brightness: mode, overrides: PhotoStandIn(await labelPhoto(tester)).overrides);
+      await s.push(const CustomFoodScreen(initialName: 'Granola'));
+      await tester.tap(find.byKey(const Key('label-read')));
+      await settle(tester);
+      await tester.tap(find.byKey(const Key('photo-camera')));
+      await settle(tester, rounds: 12);
+      await s.shot('${m}_03_label');
+      await tester.drag(find.byType(Scrollable).last, const Offset(0, -760));
+      await settle(tester, rounds: 3);
+      await s.shot('${m}_03_label_2');
     });
 
     testWidgets('close day reveal $m', skip: skip, (tester) async {

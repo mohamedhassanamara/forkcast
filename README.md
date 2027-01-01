@@ -2,7 +2,7 @@
 
 Forkcast is an iOS food, micronutrient and weight tracker with game mechanics, built in Flutter.
 
-- Paste an AI meal capture, or search 369 verified USDA foods.
+- Paste an AI meal capture, or search 807 USDA foods and dishes, or take a photo of one food or several and check what it found (read on the phone). Photograph a nutrition label to fill in a new food.
 - Track macros and 26 vitamins and minerals against your DRIs.
 - An adaptive engine learns your real energy expenditure.
 - Win your days, climb ranks, and beat the Plateau Boss.

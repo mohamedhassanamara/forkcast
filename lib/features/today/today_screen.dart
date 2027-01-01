@@ -217,7 +217,7 @@ class _Week extends StatelessWidget {
 }
 
 /// As large as it can be while calories and macros stay in the first screenful,
-/// above the paste button, on every iPhone.
+/// on every iPhone.
 double _plateSize(BuildContext context) {
   final screen = MediaQuery.sizeOf(context);
   return math.min<double>(math.min(Sizes.plate, screen.height * Sizes.plateOfHeight), screen.width - Space.screen * 2);

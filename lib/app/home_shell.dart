@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:forkcast/app/first_run.dart';
 import 'package:forkcast/app/navigation.dart';
@@ -31,9 +30,6 @@ class _HomeShellState extends ConsumerState<HomeShell> with WidgetsBindingObserv
   StreamSubscription<String>? _opens;
   Timer? _midnight;
   late final _bridge = ref.read(systemBridgeProvider);
-
-  /// The clipboard holds text that has not been offered yet.
-  bool _clip = false;
 
   @override
   void initState() {
@@ -84,10 +80,6 @@ class _HomeShellState extends ConsumerState<HomeShell> with WidgetsBindingObserv
   Future<void> _onForeground() async {
     _armMidnight();
     unawaited(ref.read(appActionsProvider).foreground());
-    // hasStrings() does not trigger the iOS paste prompt; the content is only
-    // read when the user taps Paste.
-    final has = await Clipboard.hasStrings();
-    if (mounted && has != _clip) setState(() => _clip = has);
     await _collect();
   }
 
@@ -100,7 +92,7 @@ class _HomeShellState extends ConsumerState<HomeShell> with WidgetsBindingObserv
     if (shared != null) {
       await PasteFlow.fromText(context, ref, shared);
     } else if (link == 'paste') {
-      _paste();
+      await PasteFlow.fromClipboard(context, ref);
     } else if (link == 'log') {
       _add();
     }
@@ -135,23 +127,11 @@ class _HomeShellState extends ConsumerState<HomeShell> with WidgetsBindingObserv
     unawaited(openLog(context, LogTarget(dayOf(now), MealSlot.fromTime(now))));
   }
 
-  void _paste() {
-    setState(() => _clip = false);
-    unawaited(PasteFlow.fromClipboard(context, ref));
-  }
-
-  void _pasted(String text) {
-    if (text.trim().isEmpty) return _paste();
-    setState(() => _clip = false);
-    unawaited(PasteFlow.fromText(context, ref, text.trim()));
-  }
-
   @override
   Widget build(BuildContext context) {
     final tab = ref.watch(tabProvider);
     final c = context.fc;
     const pages = [TodayScreen(), PantryScreen(), ProgressScreen(), GameScreen()];
-    final showPaste = tab == AppTab.today || _clip;
     return Scaffold(
       backgroundColor: c.bg,
       // The new tab settles in without a blank frame, and keeps its state.
@@ -165,67 +145,15 @@ class _HomeShellState extends ConsumerState<HomeShell> with WidgetsBindingObserv
       ),
       bottomNavigationBar: ColoredBox(
         color: c.bg,
-        child: Column(mainAxisSize: MainAxisSize.min, children: [
-          AnimatedSize(
-            duration: Motion.of(context, Motion.base),
-            curve: Motion.emphasized,
-            child: showPaste ? _PastePill(ready: _clip, onTap: _paste, onText: _pasted, onDismiss: tab == AppTab.today ? null : () => setState(() => _clip = false)) : const SizedBox(width: double.infinity),
-          ),
-          _TabBar(
-            selected: tab,
-            onAdd: _add,
-            onSelect: (t) {
-              if (t != tab) Haptics.tap();
-              ref.read(tabProvider.notifier).go(t);
-            },
-          ),
-        ]),
-      ),
-    );
-  }
-}
-
-class _PastePill extends StatelessWidget {
-  const _PastePill({required this.ready, required this.onTap, required this.onText, this.onDismiss});
-
-  /// The system's Paste button delivered this text.
-  final ValueChanged<String> onText;
-  final VoidCallback? onDismiss;
-
-  /// There is something on the clipboard: the pill lights up.
-  final bool ready;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.fc;
-    final ink = ready ? c.onAccent : c.textPrimary;
-    return Padding(
-      padding: Insets.fromLTRB(Space.screen, Space.x2, Space.screen, Space.x1),
-      child: Row(children: [
-        Expanded(child: TourAnchor(
-        target: TourTarget.todayPaste,
-        child: ready && SystemPasteButton.available && !TourScope.active(context)
-            ? SystemPasteButton(key: const Key('system-paste'), height: Sizes.button - Space.x1, onText: onText)
-            : Pressable(
-          key: const Key('paste-capture'),
-          onTap: onTap,
-          semanticLabel: ready ? 'Paste the meal you copied' : 'Paste a meal from your AI chat',
-          child: AnimatedContainer(
-            duration: Motion.base,
-            constraints: const BoxConstraints(minHeight: Sizes.button - Space.x1),
-            padding: Insets.hv(Space.x5, Space.x3),
-            decoration: BoxDecoration(color: ready ? c.accent : c.surface2, borderRadius: Radii.pillR),
-            child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-              Icon(FcIcons.paste, size: Sizes.icon, color: ink),
-              Gap.h8,
-              Flexible(child: FittedBox(fit: BoxFit.scaleDown, child: Text(ready ? 'Paste what you copied' : 'Paste from AI chat', style: FcType.headline.tint(ink), maxLines: 1))),
-            ]),
-          ),
+        child: _TabBar(
+          selected: tab,
+          onAdd: _add,
+          onSelect: (t) {
+            if (t != tab) Haptics.tap();
+            ref.read(tabProvider.notifier).go(t);
+          },
         ),
-      )),
-        if (onDismiss != null) FcIconTap(icon: FcIcons.close, label: 'Not now', onTap: onDismiss!),
-      ]),
+      ),
     );
   }
 }

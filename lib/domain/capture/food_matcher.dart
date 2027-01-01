@@ -60,11 +60,13 @@ abstract final class FoodMatcher {
     return math.min(1, 0.6 * dice + 0.4 * recall);
   }
 
-  /// Best candidate with a similarity of at least [threshold].
-  static ({T item, double score})? best<T>(String query, Iterable<T> candidates, String Function(T) nameOf, {double threshold = 0.55}) {
+  /// Best candidate with a similarity of at least [threshold]. Prepared dishes
+  /// ([isDish]) yield to a simple food unless the name fits clearly better.
+  static ({T item, double score})? best<T>(String query, Iterable<T> candidates, String Function(T) nameOf, {double threshold = 0.55, bool Function(T)? isDish}) {
     ({T item, double score})? top;
     for (final c in candidates) {
-      final s = similarity(query, nameOf(c));
+      var s = similarity(query, nameOf(c));
+      if (s < 1 && (isDish?.call(c) ?? false)) s -= .15;
       if (top == null || s > top.score) top = (item: c, score: s);
     }
     if (top == null || top.score < threshold) return null;

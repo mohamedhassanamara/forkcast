@@ -16,8 +16,10 @@ import 'package:forkcast/data/repos/water_repository.dart';
 import 'package:forkcast/data/services/backup_service.dart';
 import 'package:forkcast/data/services/capture_service.dart';
 import 'package:forkcast/data/services/day_service.dart';
+import 'package:forkcast/data/services/dish_recognizer.dart';
 import 'package:forkcast/data/services/engine_service.dart';
 import 'package:forkcast/data/services/health_sync_service.dart';
+import 'package:forkcast/data/services/label_reader.dart';
 import 'package:forkcast/data/services/notification_service.dart';
 import 'package:forkcast/data/services/system_bridge.dart';
 import 'package:forkcast/domain/nutrients/dri.dart';
@@ -29,6 +31,14 @@ final driProvider = Provider<DriTable>((ref) => throw UnimplementedError('driPro
 final clockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
 final healthGatewayProvider = Provider<HealthGateway>((ref) => RealHealthGateway());
 final notificationSchedulerProvider = Provider<NotificationScheduler>((ref) => LocalNotificationScheduler());
+
+final photoSourceProvider = Provider<PhotoSource>((ref) => DevicePhotoSource());
+final labelReaderProvider = Provider<LabelReader>((ref) => DeviceLabelReader());
+final dishRecognizerProvider = Provider<DishRecognizer>((ref) {
+  final r = LiteRtDishRecognizer();
+  ref.onDispose(r.close);
+  return r;
+});
 
 /// Whether developer tools are shown (debug builds only, set in main).
 final developerModeProvider = Provider<bool>((ref) => false);

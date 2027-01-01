@@ -2,6 +2,9 @@ import type { ImageMetadata } from 'astro';
 
 /** Written by tool/website_assets.sh into src/assets/screenshots/{light,dark}/. Alt text says what each one shows. */
 export const SCREENS = {
+  photo: 'A photo of an egg, an avocado and a tomato, and under it the three foods Forkcast found, each ticked, with its weight and calories, and a button that says Add 3 foods to lunch.',
+  label: 'A new food: the photo of a granola label, tilted, under the words Compare with the label.',
+  filled: 'The same food filled in from the label: energy, fat, carbs, fiber and protein per 100 grams, and a Save food button.',
   pantry: 'The Pantry: rows of jars, one per vitamin or mineral, each filled to today’s share of its target, the emptiest first.',
   jar: 'The vitamin D jar, open: 2.7 of 15 micrograms, and foods that fill it, each with a plus button.',
   target: 'What your body uses: 2,074 calories a day, and each change of target with its reason and the days it came from.',

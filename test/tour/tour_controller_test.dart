@@ -44,7 +44,7 @@ void main() {
   test('user-driven steps ignore Next-only input and the wrong target/event', () {
     final c = TourController(_tour, startAt: 1);
     expect(c.canTapNext, isFalse);
-    c.targetTapped(TourTarget.todayPaste);
+    c.targetTapped(TourTarget.logWays);
     expect(c.step.id, 'b');
     c.event(TourEvent.foodLogged);
     expect(c.step.id, 'b');

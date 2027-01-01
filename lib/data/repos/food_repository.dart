@@ -47,6 +47,10 @@ class FoodHit {
   /// When a Tempo food stops being offered. Null for every other food.
   final DateTime? leavesAt;
 
+  /// The same food under the name of the dish it was recognized as.
+  FoodHit named(String name) => FoodHit(
+      id: id, name: name, source: source, verified: verified, kcalPer100: kcalPer100, proteinPer100: proteinPer100, isRecipe: isRecipe, brand: brand, uses: uses, group: group, lastGrams: lastGrams, leavesAt: leavesAt);
+
   FoodHit withUse(FoodUse u) => FoodHit(
       lastGrams: u.lastGrams,
       leavesAt: leavesAt,
@@ -54,8 +58,9 @@ class FoodHit {
 }
 
 class _Indexed {
-  _Indexed(this.hit, this.words);
+  _Indexed(this.hit, this.words, this.sourceRef);
   final FoodHit hit;
+  final String? sourceRef;
   final List<String> words;
 }
 
@@ -96,7 +101,7 @@ class FoodRepository {
   static DateTime? leavesAt(String source, DateTime createdAt) => source == 'tempo' ? createdAt.add(tempoLife) : null;
   bool offered(Food f) => !f.archived && (leavesAt(f.source, f.createdAt)?.isAfter(clock()) ?? true);
 
-  List<({int id, String name, NutrientMap per100})>? _verifiedCache;
+  List<({int id, String name, String? group, NutrientMap per100})>? _verifiedCache;
 
   void invalidate() {
     _verifiedCache = null;
@@ -120,12 +125,19 @@ class FoodRepository {
     return (await q.getSingle()).read(c) ?? 0;
   }
 
-  /// Seed verified foods from `assets/db/foods.json` content.
+  /// Adds the verified foods of `assets/db/foods.json` that are not there yet
+  /// and returns how many were added. Foods already there stay as they are.
   Future<int> seedFromJson(String json) async {
     final doc = jsonDecode(json) as Map<String, dynamic>;
-    final foods = (doc['foods'] as List<dynamic>).cast<Map<String, dynamic>>();
     final now = DateTime.now();
-    await db.transaction(() async {
+    final added = await db.transaction(() async {
+      final known = {
+        for (final r in await (db.selectOnly(db.foods)..addColumns([db.foods.sourceRef])..where(db.foods.verified.equals(true))).get()) r.read(db.foods.sourceRef),
+      };
+      final foods = [
+        for (final f in (doc['foods'] as List<dynamic>).cast<Map<String, dynamic>>())
+          if (!known.contains(f['source_ref'])) f,
+      ];
       for (final f in foods) {
         final id = await db.into(db.foods).insert(FoodsCompanion.insert(
               name: f['name'] as String,
@@ -149,9 +161,18 @@ class FoodRepository {
           ]);
         });
       }
+      return foods.length;
     });
     invalidate();
-    return foods.length;
+    return added;
+  }
+
+  /// The bundled food a photo label leads to, by its `source_ref`.
+  Future<FoodHit?> bySourceRef(String ref) async {
+    for (final i in await _searchIndex()) {
+      if (i.hit.verified && i.sourceRef == ref) return i.hit;
+    }
+    return null;
   }
 
   Future<int> createFood({
@@ -243,7 +264,7 @@ class FoodRepository {
 
   /// All verified foods with per-100 g values (cached), for matching and the
   /// gap fixer.
-  Future<List<({int id, String name, NutrientMap per100})>> verifiedFoods() async {
+  Future<List<({int id, String name, String? group, NutrientMap per100})>> verifiedFoods() async {
     if (_verifiedCache != null) return _verifiedCache!;
     final foods = await (db.select(db.foods)..where((f) => f.verified.equals(true) & f.archived.equals(false))).get();
     final rows = await db.select(db.foodNutrients).get();
@@ -251,7 +272,7 @@ class FoodRepository {
     for (final r in rows) {
       byFood.putIfAbsent(r.foodId, () => {})[r.nutrientKey] = r.amount;
     }
-    return _verifiedCache = [for (final f in foods) (id: f.id, name: f.name, per100: byFood[f.id] ?? {})];
+    return _verifiedCache = [for (final f in foods) (id: f.id, name: f.name, group: f.foodGroup, per100: byFood[f.id] ?? {})];
   }
 
   /// Use counts of foods over the last 90 days.
@@ -297,6 +318,7 @@ class FoodRepository {
             leavesAt: leavesAt(r.read<String>('source'), r.read<DateTime>('created_at')),
           ),
           FoodSearch.words('${r.read<String>('name')} ${r.readNullable<String>('brand') ?? ''}'),
+          r.readNullable<String>('source_ref'),
         ),
     ];
   }
@@ -345,7 +367,9 @@ class FoodRepository {
         final m = FoodSearch.match(q, f.words);
         if (m == null) continue;
         final u = uses[h.id] ?? const FoodUse();
-        scored.add((m + FoodSearch.habit(u) + (h.verified ? .8 : 0), h.withUse(u)));
+        // "chicken" means chicken first, then the dishes made with it.
+        final dish = q.isNotEmpty && h.group == 'dish' && f.words.any((w) => !q.contains(w));
+        scored.add((m + FoodSearch.habit(u) + (h.verified ? .8 : 0) - (dish ? 5 : 0), h.withUse(u)));
       }
     }
     if (filter == FoodFilter.all || filter == FoodFilter.recipes) {

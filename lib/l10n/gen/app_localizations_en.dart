@@ -229,11 +229,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tEssAddItBody => 'Tap Add to log it to this meal.';
 
   @override
-  String get tEssPasteTitle => 'Paste a whole meal';
+  String get tEssWaysTitle => 'Pick your way in';
 
   @override
-  String get tEssPasteBody =>
-      'Copy your AI chat\'s answer about a meal, then tap here. Every food arrives at once.';
+  String get tEssWaysBody =>
+      'Take a photo, paste your AI chat\'s answer about a meal, or add just the calories. Let\'s search this time.';
 
   @override
   String get tEssQuestsTitle => 'Quests and walks';
