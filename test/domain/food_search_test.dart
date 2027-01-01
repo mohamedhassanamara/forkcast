@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:forkcast/data/db/database.dart';
 import 'package:forkcast/data/repos/food_repository.dart';
 import 'package:forkcast/data/repos/log_repository.dart';
+import 'package:forkcast/domain/capture/food_matcher.dart';
 import 'package:forkcast/domain/entities/enums.dart';
 import 'package:forkcast/domain/nutrients/catalog.dart';
 
@@ -41,8 +42,24 @@ void main() {
     expect(await names('xqzwv'), isEmpty);
   });
 
+  test('a simple food comes before the dishes made with it, a named dish comes first', () async {
+    for (final (q, want) in [('chicken', 'Chicken breast, raw'), ('pasta', 'Pasta, cooked'), ('tuna', 'Tuna, fresh, cooked'), ('cheese', 'Cream cheese'), ('chicken curry', 'Chicken curry'), ('lasagna', 'Lasagna'), ('pad thai', 'Pad thai')]) {
+      expect((await names(q)).first, startsWith(want), reason: q);
+    }
+  });
+
+  test('a pasted simple food is not matched to a dish made with it', () async {
+    final all = await foods.verifiedFoods();
+    String? match(String q) => FoodMatcher.best(q, all, (f) => f.name, isDish: (f) => f.group == 'dish')?.item.name;
+    expect(match('Chicken'), 'Chicken breast, roasted');
+    expect(match('Lamb'), 'Lamb leg, roasted');
+    expect(match('Salad'), 'Mixed salad greens');
+    expect(match('Fried rice'), 'Fried rice');
+    expect(match('Lasagna'), startsWith('Lasagna'));
+  });
+
   test('what I usually eat at this hour comes first', () async {
-    final all = await foods.search('');
+    final all = await foods.search('', limit: 2000);
     final oat = all.firstWhere((f) => f.name.toLowerCase().contains('oat'));
     final rice = all.firstWhere((f) => f.name.toLowerCase().contains('rice'));
     for (var i = 1; i <= 5; i++) {

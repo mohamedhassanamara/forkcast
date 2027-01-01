@@ -6,7 +6,10 @@ Usage (from the project root):
     python3 -I tool/build_food_db.py --resolve  # re-resolve food_selection.yaml
                                                 # from food_selection_queries.txt
 
-Data: USDA FoodData Central "SR Legacy" (April 2018), public domain / CC0.
+Data: USDA FoodData Central "SR Legacy" (April 2018) for single foods and
+"FNDDS" (October 2024) for prepared dishes, both public domain / CC0. Dishes and
+their photo names are listed in tool/dish_foods.txt. Afterwards run
+tool/build_photo_index.py.
 Downloads are cached in tool/.cache/ (git-ignored). Standard library only.
 """
 
@@ -25,10 +28,14 @@ CACHE = os.path.join(ROOT, 'tool', '.cache')
 SELECTION = os.path.join(ROOT, 'tool', 'food_selection.yaml')
 QUERIES = os.path.join(ROOT, 'tool', 'food_selection_queries.txt')
 OUT_JSON = os.path.join(ROOT, 'assets', 'db', 'foods.json')
+DISHES = os.path.join(ROOT, 'tool', 'dish_foods.txt')
 OUT_SOURCES = os.path.join(ROOT, 'assets', 'db', 'SOURCES.md')
 
 SR_NAME = 'FoodData_Central_sr_legacy_food_csv_2018-04'
 SR_URL = 'https://fdc.nal.usda.gov/fdc-datasets/%s.zip' % SR_NAME
+
+FNDDS_NAME = 'FoodData_Central_survey_food_csv_2024-10-31'
+FNDDS_URL = 'https://fdc.nal.usda.gov/fdc-datasets/%s.zip' % FNDDS_NAME
 
 # FDC nutrient id -> (catalog key, factor to catalog unit). Earlier ids win.
 NUTRIENTS = {
@@ -73,18 +80,18 @@ NUTRIENTS = {
 }
 
 
-def ensure_dataset():
+def ensure_dataset(name, url):
     os.makedirs(CACHE, exist_ok=True)
-    folder = os.path.join(CACHE, SR_NAME, SR_NAME)
+    folder = os.path.join(CACHE, name, name)
     if os.path.exists(os.path.join(folder, 'food_nutrient.csv')):
         return folder
-    zpath = os.path.join(CACHE, SR_NAME + '.zip')
+    zpath = os.path.join(CACHE, name + '.zip')
     if not os.path.exists(zpath):
-        print('Downloading', SR_URL)
-        with urllib.request.urlopen(SR_URL, timeout=300) as r, open(zpath, 'wb') as f:
+        print('Downloading', url)
+        with urllib.request.urlopen(url, timeout=300) as r, open(zpath, 'wb') as f:
             f.write(r.read())
     with zipfile.ZipFile(zpath) as z:
-        z.extractall(os.path.join(CACHE, SR_NAME))
+        z.extractall(os.path.join(CACHE, name))
     return folder
 
 
@@ -156,19 +163,45 @@ def fmt_amount(a):
     return ('%.2f' % x).rstrip('0').rstrip('.')
 
 
-def build(folder):
-    selection = load_selection()
+def load_dishes(folder):
+    """The dishes to add."""
+    rows = [(int(r['fdc_id']), r['description']) for r in read_csv(folder, 'food.csv')]
+    exact = {d: i for i, d in rows}
+    selection = []
+    for line in open(DISHES, encoding='utf-8'):
+        line = line.strip()
+        if not line or line.startswith('#'):
+            continue
+        name, query, _ = line.split('|')
+        if query != '=':
+            fid = exact.get(query)
+            if fid is None:
+                parts = [p.strip().lower() for p in query.split(' ; ')]
+                hits = [(len(d), i) for i, d in rows if d.lower().startswith(parts[0]) and all(p in d.lower() for p in parts)]
+                if not hits:
+                    sys.exit('No FNDDS food for "%s": %s' % (name, query))
+                fid = min(hits)[1]
+            selection.append({'fdc': fid, 'name': name, 'group': 'dish'})
+    return selection
+
+
+def read_foods(folder, selection, release):
     wanted = {s['fdc'] for s in selection}
     descriptions = {int(r['fdc_id']): r['description'] for r in read_csv(folder, 'food.csv') if int(r['fdc_id']) in wanted}
     missing = wanted - set(descriptions)
     if missing:
-        sys.exit('FDC ids not found in SR Legacy: %s' % sorted(missing))
+        sys.exit('FDC ids not found in %s: %s' % (release, sorted(missing)))
 
     raw = {}
     for r in read_csv(folder, 'food_nutrient.csv'):
         fid = int(r['fdc_id'])
         if fid in wanted and r['amount'] != '':
             raw.setdefault(fid, {})[int(r['nutrient_id'])] = float(r['amount'])
+
+    # SR Legacy lists nutrients by id, FNDDS by the older nutrient number.
+    by_number = {int(r['nutrient_nbr']): int(r['id']) for r in read_csv(folder, 'nutrient.csv') if r['nutrient_nbr'].isdigit()}
+    if release == 'FNDDS':
+        raw = {f: {by_number[n]: v for n, v in values.items() if n in by_number} for f, values in raw.items()}
 
     units = {r['id']: r['name'] for r in read_csv(folder, 'measure_unit.csv')}
     portions = {}
@@ -182,7 +215,12 @@ def build(folder):
         label = ' '.join(x for x in (fmt_amount(r['amount']) if r['amount'] else '', unit, desc) if x).strip()
         label = re.sub(r'\s+', ' ', label)
         grams = round(float(r['gram_weight']), 1)
-        if label and grams > 0:
+        if not label or grams <= 0:
+            continue
+        if label == 'Quantity not specified':
+            # What USDA assumes when someone doesn't say how much: the best first guess.
+            portions.setdefault(fid, []).insert(0, {'label': '1 typical serving', 'grams': grams})
+        else:
             portions.setdefault(fid, []).append({'label': label, 'grams': grams})
 
     foods = []
@@ -211,11 +249,17 @@ def build(folder):
             'description': descriptions[fid],
             'group': s.get('group', 'other'),
             'source': 'usda',
-            'source_ref': 'FDC %d (SR Legacy)' % fid,
+            'source_ref': 'FDC %d (%s)' % (fid, release),
             'nutrients_per_100g': nutrients,
             'portions': ps[:8],
         })
+    return foods
 
+
+def build():
+    dishes = load_dishes(ensure_dataset(FNDDS_NAME, FNDDS_URL))
+    single = read_foods(ensure_dataset(SR_NAME, SR_URL), load_selection(), 'SR Legacy')
+    foods = single + read_foods(ensure_dataset(FNDDS_NAME, FNDDS_URL), dishes, 'FNDDS')
     doc = {
         'schema': 'forkcast.fooddb.v1',
         'generated_at': datetime.date.today().isoformat(),
@@ -224,6 +268,11 @@ def build(folder):
             'version': '2018-04',
             'url': SR_URL,
             'license': 'Public domain (CC0 1.0)',
+        }, {
+            'name': 'USDA FoodData Central — FNDDS 2021-2023',
+            'version': '2024-10',
+            'url': FNDDS_URL,
+            'license': 'Public domain (CC0 1.0)',
         }],
         'foods': foods,
     }
@@ -231,10 +280,10 @@ def build(folder):
     with open(OUT_JSON, 'w', encoding='utf-8') as f:
         json.dump(doc, f, ensure_ascii=False, separators=(',', ':'))
     print('Wrote %d foods to %s' % (len(foods), os.path.relpath(OUT_JSON, ROOT)))
-    write_sources(len(foods))
+    write_sources(len(single), len(dishes))
 
 
-def write_sources(n):
+def write_sources(n, dishes):
     dri = json.load(open(os.path.join(ROOT, 'assets', 'db', 'dri.json'), encoding='utf-8'))
     lines = [
         '# Data sources and licences',
@@ -244,12 +293,14 @@ def write_sources(n):
         '- **USDA FoodData Central, SR Legacy** (release April 2018). U.S. Department of Agriculture, Agricultural Research Service.',
         '  Public domain under CC0 1.0. %s' % SR_URL,
         '- %d foods selected in `tool/food_selection.yaml`; values are per 100 g edible portion; a missing value is `null` (unknown), never 0.' % n,
-        '- Household portions come from the SR Legacy `food_portion` table with their gram weights.',
+        '- **USDA FoodData Central, FNDDS 2021-2023** (release October 2024), public domain under CC0 1.0. %s' % FNDDS_URL,
+        '- %d prepared dishes selected in `tool/dish_foods.txt`. USDA calculates these from typical recipes, so a real plate can differ.' % dishes,
+        '- Household portions come from the `food_portion` tables with their gram weights.',
         '- Generated by `tool/build_food_db.py` on %s.' % datetime.date.today().isoformat(),
         '- CIQUAL (ANSES, Etalab Open Licence) was considered for Tunisian items such as harissa, but its download moved to a',
         '  research Dataverse that does not allow scripted access; harissa is represented by USDA chili paste (sriracha) instead.',
         '- USDA FoodData Central "Foundation Foods" (2026-10) was checked; its CSV release lacks the per-food nutrient table, so SR',
-        '  Legacy is used for every food.',
+        '  Legacy is used for every single food.',
         '',
         '## Dietary Reference Intakes — `dri.json`',
         '',
@@ -273,8 +324,7 @@ def write_sources(n):
 
 
 if __name__ == '__main__':
-    folder = ensure_dataset()
     if '--resolve' in sys.argv:
-        resolve(folder)
+        resolve(ensure_dataset(SR_NAME, SR_URL))
     else:
-        build(folder)
+        build()

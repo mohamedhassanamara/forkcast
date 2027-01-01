@@ -100,7 +100,7 @@ class CaptureService {
     }
     final out = <ReviewItem>[];
     void add(CaptureItem i, MealSlot? meal, DateTime? at, {bool log = true}) {
-      final m = FoodMatcher.best(i.name, verified, (f) => f.name);
+      final m = FoodMatcher.best(i.name, verified, (f) => f.name, isDish: (f) => f.group == 'dish');
       final when = at ?? time ?? t;
       final c = past[correctionKey(i.name)];
       final swapped = c?.foodId == null ? null : own[c!.foodId];
