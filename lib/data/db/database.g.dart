@@ -2043,6 +2043,15 @@ class $FoodsTable extends Foods with TableInfo<$FoodsTable, Food> {
     ),
     defaultValue: const Constant(false),
   );
+  static const VerificationMeta _iconMeta = const VerificationMeta('icon');
+  @override
+  late final GeneratedColumn<String> icon = GeneratedColumn<String>(
+    'icon',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -2056,6 +2065,7 @@ class $FoodsTable extends Foods with TableInfo<$FoodsTable, Food> {
     defaultServingG,
     createdAt,
     archived,
+    icon,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -2144,6 +2154,12 @@ class $FoodsTable extends Foods with TableInfo<$FoodsTable, Food> {
         archived.isAcceptableOrUnknown(data['archived']!, _archivedMeta),
       );
     }
+    if (data.containsKey('icon')) {
+      context.handle(
+        _iconMeta,
+        icon.isAcceptableOrUnknown(data['icon']!, _iconMeta),
+      );
+    }
     return context;
   }
 
@@ -2197,6 +2213,10 @@ class $FoodsTable extends Foods with TableInfo<$FoodsTable, Food> {
         DriftSqlType.bool,
         data['${effectivePrefix}archived'],
       )!,
+      icon: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}icon'],
+      ),
     );
   }
 
@@ -2220,6 +2240,9 @@ class Food extends DataClass implements Insertable<Food> {
   final double? defaultServingG;
   final DateTime createdAt;
   final bool archived;
+
+  /// Icon the user picked (a `FoodArt` name); null follows the food's name (v5).
+  final String? icon;
   const Food({
     required this.id,
     required this.name,
@@ -2232,6 +2255,7 @@ class Food extends DataClass implements Insertable<Food> {
     this.defaultServingG,
     required this.createdAt,
     required this.archived,
+    this.icon,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -2257,6 +2281,9 @@ class Food extends DataClass implements Insertable<Food> {
     }
     map['created_at'] = Variable<DateTime>(createdAt);
     map['archived'] = Variable<bool>(archived);
+    if (!nullToAbsent || icon != null) {
+      map['icon'] = Variable<String>(icon);
+    }
     return map;
   }
 
@@ -2283,6 +2310,7 @@ class Food extends DataClass implements Insertable<Food> {
           : Value(defaultServingG),
       createdAt: Value(createdAt),
       archived: Value(archived),
+      icon: icon == null && nullToAbsent ? const Value.absent() : Value(icon),
     );
   }
 
@@ -2303,6 +2331,7 @@ class Food extends DataClass implements Insertable<Food> {
       defaultServingG: serializer.fromJson<double?>(json['defaultServingG']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       archived: serializer.fromJson<bool>(json['archived']),
+      icon: serializer.fromJson<String?>(json['icon']),
     );
   }
   @override
@@ -2320,6 +2349,7 @@ class Food extends DataClass implements Insertable<Food> {
       'defaultServingG': serializer.toJson<double?>(defaultServingG),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'archived': serializer.toJson<bool>(archived),
+      'icon': serializer.toJson<String?>(icon),
     };
   }
 
@@ -2335,6 +2365,7 @@ class Food extends DataClass implements Insertable<Food> {
     Value<double?> defaultServingG = const Value.absent(),
     DateTime? createdAt,
     bool? archived,
+    Value<String?> icon = const Value.absent(),
   }) => Food(
     id: id ?? this.id,
     name: name ?? this.name,
@@ -2349,6 +2380,7 @@ class Food extends DataClass implements Insertable<Food> {
         : this.defaultServingG,
     createdAt: createdAt ?? this.createdAt,
     archived: archived ?? this.archived,
+    icon: icon.present ? icon.value : this.icon,
   );
   Food copyWithCompanion(FoodsCompanion data) {
     return Food(
@@ -2367,6 +2399,7 @@ class Food extends DataClass implements Insertable<Food> {
           : this.defaultServingG,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       archived: data.archived.present ? data.archived.value : this.archived,
+      icon: data.icon.present ? data.icon.value : this.icon,
     );
   }
 
@@ -2383,7 +2416,8 @@ class Food extends DataClass implements Insertable<Food> {
           ..write('verified: $verified, ')
           ..write('defaultServingG: $defaultServingG, ')
           ..write('createdAt: $createdAt, ')
-          ..write('archived: $archived')
+          ..write('archived: $archived, ')
+          ..write('icon: $icon')
           ..write(')'))
         .toString();
   }
@@ -2401,6 +2435,7 @@ class Food extends DataClass implements Insertable<Food> {
     defaultServingG,
     createdAt,
     archived,
+    icon,
   );
   @override
   bool operator ==(Object other) =>
@@ -2416,7 +2451,8 @@ class Food extends DataClass implements Insertable<Food> {
           other.verified == this.verified &&
           other.defaultServingG == this.defaultServingG &&
           other.createdAt == this.createdAt &&
-          other.archived == this.archived);
+          other.archived == this.archived &&
+          other.icon == this.icon);
 }
 
 class FoodsCompanion extends UpdateCompanion<Food> {
@@ -2431,6 +2467,7 @@ class FoodsCompanion extends UpdateCompanion<Food> {
   final Value<double?> defaultServingG;
   final Value<DateTime> createdAt;
   final Value<bool> archived;
+  final Value<String?> icon;
   const FoodsCompanion({
     this.id = const Value.absent(),
     this.name = const Value.absent(),
@@ -2443,6 +2480,7 @@ class FoodsCompanion extends UpdateCompanion<Food> {
     this.defaultServingG = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.archived = const Value.absent(),
+    this.icon = const Value.absent(),
   });
   FoodsCompanion.insert({
     this.id = const Value.absent(),
@@ -2456,6 +2494,7 @@ class FoodsCompanion extends UpdateCompanion<Food> {
     this.defaultServingG = const Value.absent(),
     required DateTime createdAt,
     this.archived = const Value.absent(),
+    this.icon = const Value.absent(),
   }) : name = Value(name),
        source = Value(source),
        createdAt = Value(createdAt);
@@ -2471,6 +2510,7 @@ class FoodsCompanion extends UpdateCompanion<Food> {
     Expression<double>? defaultServingG,
     Expression<DateTime>? createdAt,
     Expression<bool>? archived,
+    Expression<String>? icon,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -2484,6 +2524,7 @@ class FoodsCompanion extends UpdateCompanion<Food> {
       if (defaultServingG != null) 'default_serving_g': defaultServingG,
       if (createdAt != null) 'created_at': createdAt,
       if (archived != null) 'archived': archived,
+      if (icon != null) 'icon': icon,
     });
   }
 
@@ -2499,6 +2540,7 @@ class FoodsCompanion extends UpdateCompanion<Food> {
     Value<double?>? defaultServingG,
     Value<DateTime>? createdAt,
     Value<bool>? archived,
+    Value<String?>? icon,
   }) {
     return FoodsCompanion(
       id: id ?? this.id,
@@ -2512,6 +2554,7 @@ class FoodsCompanion extends UpdateCompanion<Food> {
       defaultServingG: defaultServingG ?? this.defaultServingG,
       createdAt: createdAt ?? this.createdAt,
       archived: archived ?? this.archived,
+      icon: icon ?? this.icon,
     );
   }
 
@@ -2551,6 +2594,9 @@ class FoodsCompanion extends UpdateCompanion<Food> {
     if (archived.present) {
       map['archived'] = Variable<bool>(archived.value);
     }
+    if (icon.present) {
+      map['icon'] = Variable<String>(icon.value);
+    }
     return map;
   }
 
@@ -2567,7 +2613,8 @@ class FoodsCompanion extends UpdateCompanion<Food> {
           ..write('verified: $verified, ')
           ..write('defaultServingG: $defaultServingG, ')
           ..write('createdAt: $createdAt, ')
-          ..write('archived: $archived')
+          ..write('archived: $archived, ')
+          ..write('icon: $icon')
           ..write(')'))
         .toString();
   }
@@ -7632,6 +7679,830 @@ class WaterEntriesCompanion extends UpdateCompanion<WaterEntry> {
           ..write('at: $at, ')
           ..write('ml: $ml, ')
           ..write('healthUuid: $healthUuid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $SupplementsTable extends Supplements
+    with TableInfo<$SupplementsTable, Supplement> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SupplementsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nutrientsJsonMeta = const VerificationMeta(
+    'nutrientsJson',
+  );
+  @override
+  late final GeneratedColumn<String> nutrientsJson = GeneratedColumn<String>(
+    'nutrients_json',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _archivedMeta = const VerificationMeta(
+    'archived',
+  );
+  @override
+  late final GeneratedColumn<bool> archived = GeneratedColumn<bool>(
+    'archived',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("archived" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    name,
+    nutrientsJson,
+    createdAt,
+    archived,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'supplements';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<Supplement> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('nutrients_json')) {
+      context.handle(
+        _nutrientsJsonMeta,
+        nutrientsJson.isAcceptableOrUnknown(
+          data['nutrients_json']!,
+          _nutrientsJsonMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_nutrientsJsonMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('archived')) {
+      context.handle(
+        _archivedMeta,
+        archived.isAcceptableOrUnknown(data['archived']!, _archivedMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  Supplement map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return Supplement(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      nutrientsJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}nutrients_json'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      archived: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}archived'],
+      )!,
+    );
+  }
+
+  @override
+  $SupplementsTable createAlias(String alias) {
+    return $SupplementsTable(attachedDatabase, alias);
+  }
+}
+
+class Supplement extends DataClass implements Insertable<Supplement> {
+  final int id;
+  final String name;
+
+  /// Catalog units per dose (JSON map).
+  final String nutrientsJson;
+  final DateTime createdAt;
+  final bool archived;
+  const Supplement({
+    required this.id,
+    required this.name,
+    required this.nutrientsJson,
+    required this.createdAt,
+    required this.archived,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['name'] = Variable<String>(name);
+    map['nutrients_json'] = Variable<String>(nutrientsJson);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['archived'] = Variable<bool>(archived);
+    return map;
+  }
+
+  SupplementsCompanion toCompanion(bool nullToAbsent) {
+    return SupplementsCompanion(
+      id: Value(id),
+      name: Value(name),
+      nutrientsJson: Value(nutrientsJson),
+      createdAt: Value(createdAt),
+      archived: Value(archived),
+    );
+  }
+
+  factory Supplement.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return Supplement(
+      id: serializer.fromJson<int>(json['id']),
+      name: serializer.fromJson<String>(json['name']),
+      nutrientsJson: serializer.fromJson<String>(json['nutrientsJson']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      archived: serializer.fromJson<bool>(json['archived']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'name': serializer.toJson<String>(name),
+      'nutrientsJson': serializer.toJson<String>(nutrientsJson),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'archived': serializer.toJson<bool>(archived),
+    };
+  }
+
+  Supplement copyWith({
+    int? id,
+    String? name,
+    String? nutrientsJson,
+    DateTime? createdAt,
+    bool? archived,
+  }) => Supplement(
+    id: id ?? this.id,
+    name: name ?? this.name,
+    nutrientsJson: nutrientsJson ?? this.nutrientsJson,
+    createdAt: createdAt ?? this.createdAt,
+    archived: archived ?? this.archived,
+  );
+  Supplement copyWithCompanion(SupplementsCompanion data) {
+    return Supplement(
+      id: data.id.present ? data.id.value : this.id,
+      name: data.name.present ? data.name.value : this.name,
+      nutrientsJson: data.nutrientsJson.present
+          ? data.nutrientsJson.value
+          : this.nutrientsJson,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      archived: data.archived.present ? data.archived.value : this.archived,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('Supplement(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('nutrientsJson: $nutrientsJson, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('archived: $archived')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, name, nutrientsJson, createdAt, archived);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is Supplement &&
+          other.id == this.id &&
+          other.name == this.name &&
+          other.nutrientsJson == this.nutrientsJson &&
+          other.createdAt == this.createdAt &&
+          other.archived == this.archived);
+}
+
+class SupplementsCompanion extends UpdateCompanion<Supplement> {
+  final Value<int> id;
+  final Value<String> name;
+  final Value<String> nutrientsJson;
+  final Value<DateTime> createdAt;
+  final Value<bool> archived;
+  const SupplementsCompanion({
+    this.id = const Value.absent(),
+    this.name = const Value.absent(),
+    this.nutrientsJson = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.archived = const Value.absent(),
+  });
+  SupplementsCompanion.insert({
+    this.id = const Value.absent(),
+    required String name,
+    required String nutrientsJson,
+    required DateTime createdAt,
+    this.archived = const Value.absent(),
+  }) : name = Value(name),
+       nutrientsJson = Value(nutrientsJson),
+       createdAt = Value(createdAt);
+  static Insertable<Supplement> custom({
+    Expression<int>? id,
+    Expression<String>? name,
+    Expression<String>? nutrientsJson,
+    Expression<DateTime>? createdAt,
+    Expression<bool>? archived,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (name != null) 'name': name,
+      if (nutrientsJson != null) 'nutrients_json': nutrientsJson,
+      if (createdAt != null) 'created_at': createdAt,
+      if (archived != null) 'archived': archived,
+    });
+  }
+
+  SupplementsCompanion copyWith({
+    Value<int>? id,
+    Value<String>? name,
+    Value<String>? nutrientsJson,
+    Value<DateTime>? createdAt,
+    Value<bool>? archived,
+  }) {
+    return SupplementsCompanion(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      nutrientsJson: nutrientsJson ?? this.nutrientsJson,
+      createdAt: createdAt ?? this.createdAt,
+      archived: archived ?? this.archived,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (nutrientsJson.present) {
+      map['nutrients_json'] = Variable<String>(nutrientsJson.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (archived.present) {
+      map['archived'] = Variable<bool>(archived.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SupplementsCompanion(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('nutrientsJson: $nutrientsJson, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('archived: $archived')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $SupplementEntriesTable extends SupplementEntries
+    with TableInfo<$SupplementEntriesTable, SupplementEntry> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $SupplementEntriesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _dateMeta = const VerificationMeta('date');
+  @override
+  late final GeneratedColumn<int> date = GeneratedColumn<int>(
+    'date',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _atMeta = const VerificationMeta('at');
+  @override
+  late final GeneratedColumn<DateTime> at = GeneratedColumn<DateTime>(
+    'at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _supplementIdMeta = const VerificationMeta(
+    'supplementId',
+  );
+  @override
+  late final GeneratedColumn<int> supplementId = GeneratedColumn<int>(
+    'supplement_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES supplements (id) ON DELETE SET NULL',
+    ),
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _nutrientsJsonMeta = const VerificationMeta(
+    'nutrientsJson',
+  );
+  @override
+  late final GeneratedColumn<String> nutrientsJson = GeneratedColumn<String>(
+    'nutrients_json',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _healthUuidsJsonMeta = const VerificationMeta(
+    'healthUuidsJson',
+  );
+  @override
+  late final GeneratedColumn<String> healthUuidsJson = GeneratedColumn<String>(
+    'health_uuids_json',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('[]'),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    date,
+    at,
+    supplementId,
+    name,
+    nutrientsJson,
+    healthUuidsJson,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'supplement_entries';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SupplementEntry> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('date')) {
+      context.handle(
+        _dateMeta,
+        date.isAcceptableOrUnknown(data['date']!, _dateMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_dateMeta);
+    }
+    if (data.containsKey('at')) {
+      context.handle(_atMeta, at.isAcceptableOrUnknown(data['at']!, _atMeta));
+    } else if (isInserting) {
+      context.missing(_atMeta);
+    }
+    if (data.containsKey('supplement_id')) {
+      context.handle(
+        _supplementIdMeta,
+        supplementId.isAcceptableOrUnknown(
+          data['supplement_id']!,
+          _supplementIdMeta,
+        ),
+      );
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('nutrients_json')) {
+      context.handle(
+        _nutrientsJsonMeta,
+        nutrientsJson.isAcceptableOrUnknown(
+          data['nutrients_json']!,
+          _nutrientsJsonMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_nutrientsJsonMeta);
+    }
+    if (data.containsKey('health_uuids_json')) {
+      context.handle(
+        _healthUuidsJsonMeta,
+        healthUuidsJson.isAcceptableOrUnknown(
+          data['health_uuids_json']!,
+          _healthUuidsJsonMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  SupplementEntry map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SupplementEntry(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      date: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}date'],
+      )!,
+      at: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}at'],
+      )!,
+      supplementId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}supplement_id'],
+      ),
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      nutrientsJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}nutrients_json'],
+      )!,
+      healthUuidsJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}health_uuids_json'],
+      )!,
+    );
+  }
+
+  @override
+  $SupplementEntriesTable createAlias(String alias) {
+    return $SupplementEntriesTable(attachedDatabase, alias);
+  }
+}
+
+class SupplementEntry extends DataClass implements Insertable<SupplementEntry> {
+  final int id;
+
+  /// Local day as yyyymmdd.
+  final int date;
+  final DateTime at;
+  final int? supplementId;
+
+  /// Name and content as they were when it was taken.
+  final String name;
+  final String nutrientsJson;
+  final String healthUuidsJson;
+  const SupplementEntry({
+    required this.id,
+    required this.date,
+    required this.at,
+    this.supplementId,
+    required this.name,
+    required this.nutrientsJson,
+    required this.healthUuidsJson,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['date'] = Variable<int>(date);
+    map['at'] = Variable<DateTime>(at);
+    if (!nullToAbsent || supplementId != null) {
+      map['supplement_id'] = Variable<int>(supplementId);
+    }
+    map['name'] = Variable<String>(name);
+    map['nutrients_json'] = Variable<String>(nutrientsJson);
+    map['health_uuids_json'] = Variable<String>(healthUuidsJson);
+    return map;
+  }
+
+  SupplementEntriesCompanion toCompanion(bool nullToAbsent) {
+    return SupplementEntriesCompanion(
+      id: Value(id),
+      date: Value(date),
+      at: Value(at),
+      supplementId: supplementId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(supplementId),
+      name: Value(name),
+      nutrientsJson: Value(nutrientsJson),
+      healthUuidsJson: Value(healthUuidsJson),
+    );
+  }
+
+  factory SupplementEntry.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SupplementEntry(
+      id: serializer.fromJson<int>(json['id']),
+      date: serializer.fromJson<int>(json['date']),
+      at: serializer.fromJson<DateTime>(json['at']),
+      supplementId: serializer.fromJson<int?>(json['supplementId']),
+      name: serializer.fromJson<String>(json['name']),
+      nutrientsJson: serializer.fromJson<String>(json['nutrientsJson']),
+      healthUuidsJson: serializer.fromJson<String>(json['healthUuidsJson']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'date': serializer.toJson<int>(date),
+      'at': serializer.toJson<DateTime>(at),
+      'supplementId': serializer.toJson<int?>(supplementId),
+      'name': serializer.toJson<String>(name),
+      'nutrientsJson': serializer.toJson<String>(nutrientsJson),
+      'healthUuidsJson': serializer.toJson<String>(healthUuidsJson),
+    };
+  }
+
+  SupplementEntry copyWith({
+    int? id,
+    int? date,
+    DateTime? at,
+    Value<int?> supplementId = const Value.absent(),
+    String? name,
+    String? nutrientsJson,
+    String? healthUuidsJson,
+  }) => SupplementEntry(
+    id: id ?? this.id,
+    date: date ?? this.date,
+    at: at ?? this.at,
+    supplementId: supplementId.present ? supplementId.value : this.supplementId,
+    name: name ?? this.name,
+    nutrientsJson: nutrientsJson ?? this.nutrientsJson,
+    healthUuidsJson: healthUuidsJson ?? this.healthUuidsJson,
+  );
+  SupplementEntry copyWithCompanion(SupplementEntriesCompanion data) {
+    return SupplementEntry(
+      id: data.id.present ? data.id.value : this.id,
+      date: data.date.present ? data.date.value : this.date,
+      at: data.at.present ? data.at.value : this.at,
+      supplementId: data.supplementId.present
+          ? data.supplementId.value
+          : this.supplementId,
+      name: data.name.present ? data.name.value : this.name,
+      nutrientsJson: data.nutrientsJson.present
+          ? data.nutrientsJson.value
+          : this.nutrientsJson,
+      healthUuidsJson: data.healthUuidsJson.present
+          ? data.healthUuidsJson.value
+          : this.healthUuidsJson,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SupplementEntry(')
+          ..write('id: $id, ')
+          ..write('date: $date, ')
+          ..write('at: $at, ')
+          ..write('supplementId: $supplementId, ')
+          ..write('name: $name, ')
+          ..write('nutrientsJson: $nutrientsJson, ')
+          ..write('healthUuidsJson: $healthUuidsJson')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    date,
+    at,
+    supplementId,
+    name,
+    nutrientsJson,
+    healthUuidsJson,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SupplementEntry &&
+          other.id == this.id &&
+          other.date == this.date &&
+          other.at == this.at &&
+          other.supplementId == this.supplementId &&
+          other.name == this.name &&
+          other.nutrientsJson == this.nutrientsJson &&
+          other.healthUuidsJson == this.healthUuidsJson);
+}
+
+class SupplementEntriesCompanion extends UpdateCompanion<SupplementEntry> {
+  final Value<int> id;
+  final Value<int> date;
+  final Value<DateTime> at;
+  final Value<int?> supplementId;
+  final Value<String> name;
+  final Value<String> nutrientsJson;
+  final Value<String> healthUuidsJson;
+  const SupplementEntriesCompanion({
+    this.id = const Value.absent(),
+    this.date = const Value.absent(),
+    this.at = const Value.absent(),
+    this.supplementId = const Value.absent(),
+    this.name = const Value.absent(),
+    this.nutrientsJson = const Value.absent(),
+    this.healthUuidsJson = const Value.absent(),
+  });
+  SupplementEntriesCompanion.insert({
+    this.id = const Value.absent(),
+    required int date,
+    required DateTime at,
+    this.supplementId = const Value.absent(),
+    required String name,
+    required String nutrientsJson,
+    this.healthUuidsJson = const Value.absent(),
+  }) : date = Value(date),
+       at = Value(at),
+       name = Value(name),
+       nutrientsJson = Value(nutrientsJson);
+  static Insertable<SupplementEntry> custom({
+    Expression<int>? id,
+    Expression<int>? date,
+    Expression<DateTime>? at,
+    Expression<int>? supplementId,
+    Expression<String>? name,
+    Expression<String>? nutrientsJson,
+    Expression<String>? healthUuidsJson,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (date != null) 'date': date,
+      if (at != null) 'at': at,
+      if (supplementId != null) 'supplement_id': supplementId,
+      if (name != null) 'name': name,
+      if (nutrientsJson != null) 'nutrients_json': nutrientsJson,
+      if (healthUuidsJson != null) 'health_uuids_json': healthUuidsJson,
+    });
+  }
+
+  SupplementEntriesCompanion copyWith({
+    Value<int>? id,
+    Value<int>? date,
+    Value<DateTime>? at,
+    Value<int?>? supplementId,
+    Value<String>? name,
+    Value<String>? nutrientsJson,
+    Value<String>? healthUuidsJson,
+  }) {
+    return SupplementEntriesCompanion(
+      id: id ?? this.id,
+      date: date ?? this.date,
+      at: at ?? this.at,
+      supplementId: supplementId ?? this.supplementId,
+      name: name ?? this.name,
+      nutrientsJson: nutrientsJson ?? this.nutrientsJson,
+      healthUuidsJson: healthUuidsJson ?? this.healthUuidsJson,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (date.present) {
+      map['date'] = Variable<int>(date.value);
+    }
+    if (at.present) {
+      map['at'] = Variable<DateTime>(at.value);
+    }
+    if (supplementId.present) {
+      map['supplement_id'] = Variable<int>(supplementId.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (nutrientsJson.present) {
+      map['nutrients_json'] = Variable<String>(nutrientsJson.value);
+    }
+    if (healthUuidsJson.present) {
+      map['health_uuids_json'] = Variable<String>(healthUuidsJson.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SupplementEntriesCompanion(')
+          ..write('id: $id, ')
+          ..write('date: $date, ')
+          ..write('at: $at, ')
+          ..write('supplementId: $supplementId, ')
+          ..write('name: $name, ')
+          ..write('nutrientsJson: $nutrientsJson, ')
+          ..write('healthUuidsJson: $healthUuidsJson')
           ..write(')'))
         .toString();
   }
@@ -14128,6 +14999,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $DayStatusesTable dayStatuses = $DayStatusesTable(this);
   late final $WeightEntriesTable weightEntries = $WeightEntriesTable(this);
   late final $WaterEntriesTable waterEntries = $WaterEntriesTable(this);
+  late final $SupplementsTable supplements = $SupplementsTable(this);
+  late final $SupplementEntriesTable supplementEntries =
+      $SupplementEntriesTable(this);
   late final $StepsHourlyTable stepsHourly = $StepsHourlyTable(this);
   late final $StepIntervalsTable stepIntervals = $StepIntervalsTable(this);
   late final $HealthDailyTable healthDaily = $HealthDailyTable(this);
@@ -14169,6 +15043,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     dayStatuses,
     weightEntries,
     waterEntries,
+    supplements,
+    supplementEntries,
     stepsHourly,
     stepIntervals,
     healthDaily,
@@ -14215,6 +15091,13 @@ abstract class _$AppDatabase extends GeneratedDatabase {
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('meal_template_items', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'supplements',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('supplement_entries', kind: UpdateKind.update)],
     ),
     WritePropagation(
       on: TableUpdateQuery.onTableName(

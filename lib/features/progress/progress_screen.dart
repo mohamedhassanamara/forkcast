@@ -678,7 +678,7 @@ class _Heatmap extends StatelessWidget {
                     aspectRatio: 1,
                     child: Builder(builder: (_) {
                       final s = history[dateKey(d)];
-                      final known = s != null && s.totals.knownCount(n.key) > 0;
+                      final known = s != null && s.totals.isKnown(n.key);
                       final r = known ? s.totals.get(n.key) / dash.nutrientTargets[n.key]!.value : null;
                       return Tooltip(message: '${n.name} ${Fmt.shortDay(d)}: ${r == null ? 'no data' : Fmt.pct(r)}', child: cell(r, hues[n.key]));
                     }),

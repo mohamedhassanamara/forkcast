@@ -25,6 +25,8 @@ part 'database.g.dart';
     DayStatuses,
     WeightEntries,
     WaterEntries,
+    Supplements,
+    SupplementEntries,
     StepsHourly,
     StepIntervals,
     HealthDaily,
@@ -63,7 +65,7 @@ class AppDatabase extends _$AppDatabase {
   }
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -91,6 +93,12 @@ class AppDatabase extends _$AppDatabase {
               await m.addColumn(userProfiles, userProfiles.waterReminderMinutes);
               await _waterIndex();
             }
+            if (from < 4) {
+              await m.createTable(supplements);
+              await m.createTable(supplementEntries);
+              await _supplementIndex();
+            }
+            if (from < 5) await m.addColumn(foods, foods.icon);
           });
         },
         beforeOpen: (details) async {
@@ -147,9 +155,12 @@ WHERE nutrient_key = 'carbs_g'
     await customStatement('CREATE INDEX IF NOT EXISTS idx_weight_at ON weight_entries(at)');
     await customStatement('CREATE INDEX IF NOT EXISTS idx_quest_date ON quests(date)');
     await _waterIndex();
+    await _supplementIndex();
   }
 
   Future<void> _waterIndex() => customStatement('CREATE INDEX IF NOT EXISTS idx_water_at ON water_entries(at)');
+
+  Future<void> _supplementIndex() => customStatement('CREATE INDEX IF NOT EXISTS idx_supplement_date ON supplement_entries(date)');
 
   /// FTS5 index over food names, kept in sync with triggers.
   Future<void> createSearchIndex() async {

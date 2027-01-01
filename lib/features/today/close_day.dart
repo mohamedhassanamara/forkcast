@@ -216,7 +216,7 @@ class _ResultRevealState extends ConsumerState<ResultReveal> with SingleTickerPr
                           height: stage * .86,
                           child: Stack(alignment: Alignment.bottomCenter, clipBehavior: Clip.none, children: [
                             Positioned(left: 0, right: 0, bottom: 0, height: stage, child: CustomPaint(painter: cloche)),
-                            if (pop > 0) Positioned.fill(child: _Served(items: plateItems(after.summary.entries), t: reduced ? 1 : pop)),
+                            if (pop > 0) Positioned.fill(child: _Served(items: plateItems(after.summary.entries, ref.foodIcons), t: reduced ? 1 : pop)),
                             Positioned(left: 0, right: 0, bottom: 0, height: stage, child: IgnorePointer(child: CustomPaint(painter: ClocheDome(cloche)))),
                             if (win && _t.value > ClochePainter.open && !reduced) const Positioned.fill(child: IgnorePointer(child: Confetti(count: 60, origin: Alignment(0, .5)))),
                           ]),

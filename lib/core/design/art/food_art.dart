@@ -2,6 +2,9 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+part 'food_art_more.dart';
+part 'food_look.dart';
+
 /// Colours of the cut-paper food illustrations. Fixed in every theme: a tomato
 /// is always a tomato.
 abstract final class FoodInk {
@@ -39,9 +42,38 @@ abstract final class FoodInk {
 }
 
 /// What a food looks like on the plate.
-enum FoodArt {
+enum FoodArt implements FoodLook {
   egg, bread, croissant, apple, citrus, banana, berries, grapes, melon, fig, avocado, broccoli, leaves, tomato, carrot, pepper, onion, mushroom, corn, potato, fries,
-  rice, pasta, porridge, beans, soup, steak, drumstick, sausage, fish, shrimp, cheese, yogurt, milk, nuts, oil, butter, jar, coffee, juice, beer, cookie, cake, chocolate, iceCream, pizza, burger, tofu, dish;
+  rice, pasta, porridge, beans, soup, steak, drumstick, sausage, fish, shrimp, cheese, yogurt, milk, nuts, oil, butter, jar, coffee, juice, beer, cookie, cake, chocolate, iceCream, pizza, burger, tofu, dish,
+  // Tunisian
+  couscous, mloukhia, lablabi, shakshuka, kafteji, mechouia, tajine, brik, fricasse, mlawi, tabouna, harissa, makroudh, baklawa, bambalouni, assida, mintTea, dates, olives, pricklyPear,
+  // Everyday
+  stew, salad, sandwich, wrap, skewer, meatballs, sushi, cucumber, eggplant, garlic, chili, strawberry, cherries, pineapple, kiwi, pear, peach, mango, lemon, pomegranate, pancakes, donut, popcorn, honey, water, wine, shake,
+  // Sports nutrition
+  proteinPowder, creatine, preWorkout, proteinBar, energyDrink, spread;
+
+  @override
+  FoodArt get art => this;
+  @override
+  FoodTint? get tint => null;
+  @override
+  String get key => name;
+
+  /// Every icon once, in the order the picker shows them.
+  static const sections = <(String, List<FoodArt>)>[
+    ('Meals', [dish, stew, soup, salad, sandwich, wrap, burger, pizza, sushi]),
+    ('Meat, fish and eggs', [steak, drumstick, sausage, skewer, meatballs, fish, shrimp, egg]),
+    ('Dairy and tofu', [milk, yogurt, cheese, butter, tofu]),
+    ('Bread, grains and beans', [bread, croissant, pancakes, rice, pasta, porridge, beans, fries]),
+    ('Vegetables', [leaves, tomato, cucumber, carrot, pepper, chili, onion, garlic, eggplant, broccoli, mushroom, corn, potato, avocado, olives]),
+    ('Fruit', [apple, pear, peach, mango, banana, citrus, lemon, strawberry, cherries, berries, grapes, fig, dates, pomegranate, pricklyPear, melon, pineapple, kiwi]),
+    ('Sweets and snacks', [chocolate, cookie, cake, donut, iceCream, popcorn, nuts]),
+    ('Jars and oils', [jar, spread, harissa, honey, oil]),
+    ('Drinks', [water, coffee, mintTea, juice, shake, beer, wine]),
+    ('Sports nutrition', [proteinPowder, creatine, preWorkout, proteinBar, energyDrink]),
+    // Only what has no place in the sections above.
+    ('Tunisian', [couscous, mloukhia, lablabi, shakshuka, kafteji, mechouia, tajine, brik, fricasse, mlawi, tabouna, makroudh, baklawa, bambalouni, assida]),
+  ];
 
   /// Best guess from a food's name, then its group. Order matters: the more
   /// specific words come first.
@@ -77,9 +109,39 @@ enum FoodArt {
   static final _ends = RegExp('^(e?s)?(?![a-zà-ÿ])');
 
   static const _words = <(FoodArt, List<String>)>[
+    // Dishes by name, before anything in them: “ojja merguez” is no sausage.
+    (couscous, ['couscous', 'kosksi', 'couscousi']),
+    (mloukhia, ['mloukhi', 'mloukia', 'mlokhia', 'molokhi', 'melokhi', 'moloukhi']),
+    (lablabi, ['lablabi', 'lablebi', 'leblebi']),
+    (shakshuka, ['shakshuka', 'shakshouka', 'chakchouka', 'chakchuka', 'ojja']),
+    (kafteji, ['kafteji', 'kaftaji', 'keftaji']),
+    (mechouia, ['mechouia', 'mechwiya', 'méchouia']),
+    (tajine, ['tajine', 'tajin']),
+    (brik, ['brik', 'bricks', 'malsouka']),
+    (stew, ['chicken fricassee']),
+    (fricasse, ['fricass']),
+    (mlawi, ['mlawi', 'mlewi', 'mellawi', 'msemen']),
+    (tabouna, ['tabouna', 'tabouneh', 'khobz']),
+    (makroudh, ['makroud', 'makrout']),
+    (baklawa, ['baklava', 'baklawa']),
+    (bambalouni, ['bambaloun', 'bambalon', 'yoyo']),
+    (assida, ['assida', 'zgougou']),
+    (mintTea, ['mint tea', 'thé à la menthe', 'the a la menthe']),
+    (pricklyPear, ['prickly pear', 'figue de barbarie', 'barbary fig']),
+    (tomato, ['cherry tomato']),
+    (sushi, ['sushi', 'maki', 'sashimi']),
+    // Before their flavour: “chocolate whey” is no chocolate.
+    (creatine, ['creatine', 'créatine']),
+    (preWorkout, ['pre-workout', 'preworkout', 'pre workout', 'bcaa']),
+    (proteinBar, ['protein bar', 'barre protéinée']),
+    (energyDrink, ['energy drink', 'red bull', 'boisson énergisante']),
+    (shake, ['shake', 'smoothie']),
+    (proteinPowder, ['whey', 'casein', 'protein powder', 'protein isolate', 'mass gainer', 'protéine en poudre']),
     // First: “tuna, canned in water” is no drink, “breast, stewed” no soup.
     (fish, ['tuna, ', 'sardines']),
     (fish, ['anchov']),
+    (cheese, ['cheese spread']),
+    (spread, ['spread', 'nutella', 'tartiner', 'peanut butter', 'almond butter', 'beurre de cacahu', 'speculoos', 'biscoff', 'hazelnut cream', 'pistachio cream', 'chocolate cream', 'crème de pistache']),
     (chocolate, ['milk chocolate']),
     (yogurt, ['yogurt', 'yoghurt', 'skyr']),
     (cheese, ['mozzarella', 'cream cheese']),
@@ -91,26 +153,37 @@ enum FoodArt {
     (sausage, ['sausage']),
     (drumstick, ['chicken breast', 'chicken thigh']),
     (pizza, ['pizza']),
-    (burger, ['burger', 'hot dog', 'sandwich', 'shawarma', 'kebab', 'wrap', 'panini', 'taco']),
+    (burger, ['burger', 'hot dog']),
+    (sandwich, ['sandwich', 'panini']),
+    (wrap, ['shawarma', 'chawarma', 'kebab', 'wrap', 'taco', 'burrito', 'libanais']),
+    (skewer, ['skewer', 'brochette', 'mechoui', 'méchoui', 'shish']),
     (iceCream, ['ice cream', 'sorbet', 'gelato']),
-    (fries, ['fries', 'chips', 'pretzel', 'popcorn', 'crisps', 'frites']),
-    (soup, ['soup', 'stew', 'chorba', 'shakshuka', 'curry', 'tagine', 'chili con', 'broth', 'lablabi', 'ragu', 'sauce']),
-    (jar, ['peanut butter', 'almond butter', 'tahini', 'jam', 'honey', 'syrup', 'paste', 'harissa', 'ketchup', 'mustard', 'mayonnaise', 'pesto', 'hummus', 'halva', 'sugar', 'salt', 'cumin', 'paprika', 'cinnamon', 'turmeric', 'pepper, black', 'black pepper', 'caraway', 'coriander seed', 'oregano', 'powder', 'whey', 'vinegar']),
-    (milk, ['milk', 'buttermilk', 'kefir', 'lben', 'shake']),
+    (popcorn, ['popcorn', 'pop-corn']),
+    (fries, ['fries', 'chips', 'pretzel', 'crisps', 'frites']),
+    (stew, ['stew', 'curry', 'tagine', 'chili con', 'ragu', 'ragout', 'ragoût', 'goulash', 'camounia', 'kamounia', 'marka', 'marqa']),
+    (soup, ['soup', 'chorba', 'broth', 'sauce']),
+    (honey, ['honey', 'miel']),
+    (harissa, ['harissa']),
+    (jar, ['tahini', 'jam', 'confiture', 'marmalade', 'syrup', 'paste', 'ketchup', 'mustard', 'mayonnaise', 'pesto', 'hummus', 'halva', 'sugar', 'salt', 'cumin', 'paprika', 'cinnamon', 'turmeric', 'pepper, black', 'black pepper', 'caraway', 'coriander seed', 'oregano', 'powder', 'vinegar']),
+    (milk, ['milk', 'buttermilk', 'kefir', 'lben']),
     (oil, [' oil', 'oil ', 'huile']),
-    (coffee, ['coffee', 'espresso', 'tea', 'latte', 'cappuccino']),
+    (coffee, ['coffee', 'espresso', 'tea', 'latte', 'cappuccino', 'café', 'thé']),
     (beer, ['beer']),
-    (juice, ['juice', 'cola', 'soda', 'drink', 'lemonade', 'water', 'wine', 'smoothie']),
+    (juice, ['juice', 'cola', 'soda', 'drink', 'lemonade', 'citronnade', 'jus']),
+    (wine, ['wine']),
+    (water, ['water', 'eau']),
     (chocolate, ['chocolate', 'brownie']),
-    (cookie, ['cookie', 'biscuit', 'cracker', 'granola bar', 'protein bar', 'rice cake', 'doughnut', 'donut']),
-    (cake, ['cake', 'cheesecake', 'cupcake', 'pastry', 'baklava', 'tart', 'muffin', 'pudding', 'makroudh']),
+    (cookie, ['cookie', 'biscuit', 'cracker', 'granola bar', 'rice cake']),
+    (donut, ['doughnut', 'donut', 'beignet']),
+    (cake, ['cake', 'cheesecake', 'cupcake', 'pastry', 'tart', 'muffin', 'pudding']),
     (croissant, ['croissant']),
     (egg, ['egg', 'omelet', 'omelette', 'frittata']),
     (fish, ['tuna', 'salmon', 'sardine', 'cod', 'sea bass', 'tilapia', 'mackerel', 'anchov', 'sea bream', 'trout', 'herring', 'fish', 'swordfish', 'catfish', 'thon']),
     (shrimp, ['shrimp', 'prawn', 'squid', 'octopus', 'mussel', 'crab', 'calamari']),
     (drumstick, ['chicken', 'turkey', 'duck', 'poulet', 'wing']),
     (sausage, ['sausage', 'merguez', 'salami', 'bacon', 'ham', 'jerky', 'lunch meat']),
-    (steak, ['beef', 'lamb', 'veal', 'pork', 'steak', 'liver', 'rabbit', 'meatball', 'kofta', 'mince']),
+    (meatballs, ['meatball', 'kofta', 'kefta', 'boulette']),
+    (steak, ['beef', 'lamb', 'veal', 'pork', 'steak', 'liver', 'rabbit', 'mince']),
     (yogurt, ['yogurt', 'yoghurt', 'skyr', 'labneh', 'cream', 'ricotta', 'cottage']),
     (cheese, ['cheese', 'feta', 'mozzarella', 'cheddar', 'parmesan', 'gouda', 'edam', 'halloumi', 'emmental']),
     (tofu, ['tofu', 'tempeh']),
@@ -118,50 +191,94 @@ enum FoodArt {
     (avocado, ['avocado', 'guacamole']),
     (beans, ['lentil', 'chickpea', 'bean', 'soybean', 'pea', 'peas', 'edamame', 'falafel']),
     (pasta, ['pasta', 'spaghetti', 'noodle', 'lasagna', 'macaroni', 'penne']),
-    (porridge, ['oat', 'oatmeal', 'granola', 'porridge', 'cereal', 'flakes', 'muesli', 'bran']),
+    (porridge, ['oat', 'oatmeal', 'granola', 'porridge', 'cereal', 'flakes', 'muesli', 'bran', 'bsissa']),
     (bread, ['tortilla']),
     (corn, ['corn', 'polenta']),
-    (rice, ['rice', 'couscous', 'bulgur', 'quinoa', 'barley', 'millet', 'buckwheat', 'semolina', 'flour', 'risotto']),
-    (bread, ['bread', 'baguette', 'pita', 'tortilla', 'bagel', 'toast', 'tabouna', 'pancake', 'crepe', 'mlawi']),
+    (rice, ['rice', 'bulgur', 'quinoa', 'barley', 'millet', 'buckwheat', 'semolina', 'flour', 'risotto']),
+    (pancakes, ['pancake', 'crepe', 'crêpe']),
+    (bread, ['bread', 'baguette', 'pita', 'tortilla', 'bagel', 'toast']),
     (potato, ['potato', 'cassava', 'turnip', 'ginger']),
     (banana, ['banana', 'plantain']),
-    (citrus, ['orange', 'mandarin', 'clementine', 'lemon', 'grapefruit', 'lime']),
-    (berries, ['berries', 'berry', 'cherr', 'pomegranate']),
-    (grapes, ['grapes', 'raisin', 'olive', 'capers']),
-    (fig, ['fig', 'date', 'prune', 'plum', 'eggplant', 'beetroot', 'radish']),
+    (citrus, ['orange', 'mandarin', 'clementine', 'grapefruit']),
+    (lemon, ['lemon', 'lime', 'citron']),
+    (strawberry, ['strawberr', 'fraise']),
+    (cherries, ['cherr', 'cerise']),
+    (pomegranate, ['pomegranate', 'grenade']),
+    (berries, ['berries', 'berry']),
+    (leaves, ['grape leaves']),
+    (olives, ['olive', 'capers']),
+    (grapes, ['grapes', 'raisin']),
+    (dates, ['date', 'datte', 'deglet']),
+    (eggplant, ['eggplant', 'aubergine']),
+    (fig, ['fig', 'prune', 'plum', 'beetroot', 'radish']),
     (melon, ['watermelon', 'melon', 'pumpkin', 'squash', 'papaya']),
     (carrot, ['carrot']),
     (tomato, ['tomato', 'persimmon']),
-    (pepper, ['pepper', 'chili', 'jalap']),
-    (onion, ['onion', 'garlic', 'leek', 'fennel']),
+    (chili, ['chili', 'chilli', 'jalap', 'hot pepper']),
+    (pepper, ['pepper']),
+    (garlic, ['garlic', 'ail']),
+    (onion, ['onion', 'leek', 'poireau', 'fennel']),
     (mushroom, ['mushroom']),
     (broccoli, ['broccoli', 'cauliflower']),
     (nuts, ['almond', 'walnut', 'nut', 'peanut', 'hazelnut', 'pecan', 'macadamia', 'coconut', 'pistachio', 'cashew', 'seed']),
-    (leaves, ['salad', 'spinach', 'lettuce', 'kale', 'arugula', 'chard', 'cabbage', 'parsley', 'mint', 'peppermint', 'basil', 'greens', 'cress', 'seaweed', 'leaves', 'zucchini', 'cucumber', 'celery', 'asparagus', 'okra', 'artichoke', 'dill', 'choy', 'cilantro', 'sprouts']),
-    (apple, ['apple', 'pear', 'peach', 'apricot', 'nectarine', 'quince', 'guava', 'mango', 'kiwi', 'pineapple']),
+    (salad, ['salad']),
+    (cucumber, ['cucumber', 'zucchini', 'courgette', 'concombre', 'pickle']),
+    (leaves, ['spinach', 'lettuce', 'kale', 'arugula', 'chard', 'cabbage', 'parsley', 'mint', 'peppermint', 'basil', 'greens', 'cress', 'seaweed', 'leaves', 'celery', 'asparagus', 'okra', 'artichoke', 'dill', 'choy', 'cilantro', 'sprouts']),
+    (pineapple, ['pineapple', 'ananas']),
+    (kiwi, ['kiwi']),
+    (mango, ['mango', 'mangue']),
+    (peach, ['peach', 'apricot', 'nectarine', 'pêche', 'abricot']),
+    (pear, ['pear', 'poire', 'quince', 'guava']),
+    (apple, ['apple']),
   ];
+
+  /// What it shows, for the icon picker.
+  @override
+  String get label => switch (this) {
+        citrus => 'Orange',
+        leaves => 'Greens',
+        drumstick => 'Chicken',
+        iceCream => 'Ice cream',
+        dish => 'Any dish',
+        fricasse => 'Fricassé',
+        mintTea => 'Mint tea',
+        pricklyPear => 'Prickly pear',
+        proteinPowder => 'Protein',
+        preWorkout => 'Pre-workout',
+        proteinBar => 'Protein bar',
+        energyDrink => 'Energy drink',
+        _ => name[0].toUpperCase() + name.substring(1),
+      };
 
   /// The main colour, for bars and dots that stand for this food.
   Color get hue => switch (this) {
-        egg || cheese || butter || banana || corn || oil || fries || beer => FoodInk.butter,
-        bread || croissant || potato || cookie || pizza || burger || nuts || porridge => FoodInk.crust,
-        rice || pasta || milk || yogurt || tofu || onion || cake || iceCream => FoodInk.creamShade,
-        apple || tomato || pepper || jar || soup || melon => FoodInk.tomato,
-        citrus || carrot || juice => FoodInk.carrot,
-        berries || grapes => FoodInk.berry,
-        fig => FoodInk.fig,
-        avocado || broccoli || leaves || beans => FoodInk.leaf,
-        fish || shrimp || sausage => FoodInk.pinkDark,
-        steak || drumstick || mushroom => FoodInk.steak,
-        coffee || chocolate => FoodInk.cocoa,
+        egg || cheese || butter || banana || corn || oil || fries || beer || couscous || tajine || pineapple || mango || lemon || popcorn => FoodInk.butter,
+        bread || croissant || potato || cookie || pizza || burger || nuts || porridge || lablabi || brik || fricasse || mlawi || tabouna || makroudh || baklawa || bambalouni || sandwich || wrap || pancakes || honey || mintTea => FoodInk.crust,
+        rice || pasta || milk || yogurt || tofu || onion || cake || iceCream || garlic || sushi => FoodInk.creamShade,
+        apple || tomato || pepper || jar || soup || melon || shakshuka || mechouia || harissa || chili || strawberry || cherries || pomegranate || wine || preWorkout => FoodInk.tomato,
+        citrus || carrot || juice || kafteji || peach => FoodInk.carrot,
+        berries || grapes || water || creatine || energyDrink => FoodInk.berry,
+        fig || eggplant || pricklyPear => FoodInk.fig,
+        avocado || broccoli || leaves || beans || mloukhia || olives || salad || cucumber || kiwi || pear => FoodInk.leaf,
+        fish || shrimp || sausage || donut || shake => FoodInk.pinkDark,
+        steak || drumstick || mushroom || stew || skewer || meatballs => FoodInk.steak,
+        coffee || chocolate || dates || assida || proteinPowder || proteinBar || spread => FoodInk.cocoa,
         dish => FoodInk.bowl,
       };
+}
+
+/// How each food is drawn: the icon picked for it, or else the best guess.
+class FoodIcons {
+  const FoodIcons(this.picked);
+  final Map<int, FoodLook> picked;
+
+  FoodLook of(String name, {int? foodId, String? group}) => picked[foodId] ?? FoodLook.of(name, group: group);
 }
 
 /// One illustrated food, drawn in a 100 × 100 box.
 class FoodGlyph extends StatelessWidget {
   const FoodGlyph(this.art, {super.key, this.size = 44, this.semanticLabel});
-  final FoodArt art;
+  final FoodLook art;
   final double size;
   final String? semanticLabel;
 
@@ -175,7 +292,7 @@ class FoodGlyph extends StatelessWidget {
 
 class FoodPainter extends CustomPainter {
   const FoodPainter(this.art);
-  final FoodArt art;
+  final FoodLook art;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -237,9 +354,10 @@ void _bowl(Canvas c, {Color color = FoodInk.bowl, Color dark = FoodInk.bowlDark}
   _shaded(c, p, color, dark, by: const Offset(-8, -5));
 }
 
-/// Paints [art] in a 100 × 100 space.
-void paintFood(Canvas c, FoodArt art) {
-  switch (art) {
+/// Paints [look] in a 100 × 100 space.
+void paintFood(Canvas c, FoodLook look) {
+  final t = look.tint;
+  switch (look.art) {
     case FoodArt.egg:
       final white = Path()
         ..moveTo(20, 34)
@@ -295,10 +413,10 @@ void paintFood(Canvas c, FoodArt art) {
         ..cubicTo(66, 94, 82, 80, 86, 56)
         ..cubicTo(92, 30, 70, 14, 50, 30)
         ..close();
-      _shaded(c, p, FoodInk.tomato, FoodInk.tomatoDark);
+      _shaded(c, p, t?.base ?? FoodInk.tomato, t?.dark ?? FoodInk.tomatoDark);
       c.drawLine(const Offset(50, 32), const Offset(54, 14), _s(FoodInk.cocoa, 5));
       _leaf(c, const Offset(56, 20), 1.1, 24, 11, FoodInk.leaf);
-      c.drawOval(_o(30, 44, 10, 16), _f(FoodInk.tomatoLight));
+      c.drawOval(_o(30, 44, 10, 16), _f(t?.light ?? FoodInk.tomatoLight));
     case FoodArt.citrus:
       c
         ..drawCircle(const Offset(50, 52), 38, _f(FoodInk.carrot))
@@ -335,8 +453,8 @@ void paintFood(Canvas c, FoodArt art) {
       _leaf(c, const Offset(52, 18), .9, 22, 10, FoodInk.leaf);
     case FoodArt.grapes:
       for (final o in const [Offset(34, 36), Offset(54, 34), Offset(72, 38), Offset(44, 54), Offset(64, 55), Offset(54, 73)]) {
-        _shaded(c, Path()..addOval(Rect.fromCircle(center: o, radius: 13)), FoodInk.leaf, FoodInk.leafDark, by: const Offset(-4, -4));
-        c.drawCircle(o + const Offset(-4, -4), 3, _f(FoodInk.leafLight));
+        _shaded(c, Path()..addOval(Rect.fromCircle(center: o, radius: 13)), t?.base ?? FoodInk.leaf, t?.dark ?? FoodInk.leafDark, by: const Offset(-4, -4));
+        c.drawCircle(o + const Offset(-4, -4), 3, _f(t?.light ?? FoodInk.leafLight));
       }
       c.drawLine(const Offset(54, 24), const Offset(56, 10), _s(FoodInk.cocoa, 5));
     case FoodArt.melon:
@@ -438,10 +556,10 @@ void paintFood(Canvas c, FoodArt art) {
         ..cubicTo(74, 92, 84, 78, 86, 50)
         ..cubicTo(90, 26, 70, 14, 50, 28)
         ..close();
-      _shaded(c, p, FoodInk.tomato, FoodInk.tomatoDark);
+      _shaded(c, p, t?.base ?? FoodInk.tomato, t?.dark ?? FoodInk.tomatoDark);
       c
-        ..drawPath(Path()..moveTo(40, 36)..quadraticBezierTo(34, 60, 40, 80), _s(FoodInk.tomatoDark, 3.4))
-        ..drawPath(Path()..moveTo(60, 36)..quadraticBezierTo(66, 60, 60, 80), _s(FoodInk.tomatoDark, 3.4))
+        ..drawPath(Path()..moveTo(40, 36)..quadraticBezierTo(34, 60, 40, 80), _s((t?.dark ?? FoodInk.tomatoDark), 3.4))
+        ..drawPath(Path()..moveTo(60, 36)..quadraticBezierTo(66, 60, 60, 80), _s((t?.dark ?? FoodInk.tomatoDark), 3.4))
         ..drawPath(Path()..moveTo(50, 30)..quadraticBezierTo(48, 16, 58, 10), _s(FoodInk.leafDark, 8));
     case FoodArt.onion:
       final p = Path()
@@ -551,8 +669,8 @@ void paintFood(Canvas c, FoodArt art) {
             _s(FoodInk.creamShade.withValues(alpha: .8), 4.5));
       }
       c
-        ..drawOval(_o(50, 50, 80, 20), _f(FoodInk.tomato))
-        ..drawOval(_o(40, 48, 16, 5), _f(FoodInk.tomatoLight));
+        ..drawOval(_o(50, 50, 80, 20), _f(t?.base ?? FoodInk.tomato))
+        ..drawOval(_o(40, 48, 16, 5), _f(t?.light ?? FoodInk.tomatoLight));
       _leaf(c, const Offset(62, 52), .9, 14, 6, FoodInk.leaf);
       _bowl(c, color: FoodInk.cream, dark: FoodInk.creamShade);
     case FoodArt.steak:
@@ -653,15 +771,15 @@ void paintFood(Canvas c, FoodArt art) {
           FoodInk.glass,
           const Color(0xFFA9CCD8));
       c
-        ..drawOval(_o(50, 38, 66, 18), _f(FoodInk.white))
+        ..drawOval(_o(50, 38, 66, 18), _f(t?.milky ?? FoodInk.white))
         ..drawPath(
             Path()
               ..moveTo(30, 36)
               ..cubicTo(34, 14, 52, 24, 48, 12)
               ..cubicTo(66, 18, 68, 26, 70, 36)
               ..close(),
-            _f(FoodInk.white))
-        ..drawCircle(const Offset(62, 26), 7, _f(FoodInk.berry));
+            _f(t?.milky ?? FoodInk.white))
+        ..drawCircle(const Offset(62, 26), 7, _f(t?.base ?? FoodInk.berry));
     case FoodArt.milk:
       final g = Path()
         ..moveTo(24, 12)
@@ -675,8 +793,8 @@ void paintFood(Canvas c, FoodArt art) {
         ..drawPath(g, _f(FoodInk.glass))
         ..save()
         ..clipPath(g)
-        ..drawRect(const Rect.fromLTRB(0, 32, 100, 100), _f(FoodInk.cream))
-        ..drawRect(const Rect.fromLTRB(60, 32, 100, 100), _f(FoodInk.creamShade))
+        ..drawRect(const Rect.fromLTRB(0, 32, 100, 100), _f(t?.milky ?? FoodInk.cream))
+        ..drawRect(const Rect.fromLTRB(60, 32, 100, 100), _f(t?.milkyDark ?? FoodInk.creamShade))
         ..restore();
     case FoodArt.nuts:
       for (final (x, y, a) in const [(32.0, 60.0, -.5), (66.0, 62.0, .5), (50.0, 34.0, .1)]) {
@@ -717,7 +835,7 @@ void paintFood(Canvas c, FoodArt art) {
       _shaded(c, _rr(20, 38, 80, 74, 7), FoodInk.butter, FoodInk.butterDark, by: const Offset(0, -14));
       c.drawLine(const Offset(62, 40), const Offset(62, 58), _s(FoodInk.butterDark, 3));
     case FoodArt.jar:
-      _shaded(c, _rr(20, 26, 80, 90, 14), FoodInk.tomato, FoodInk.tomatoDark, by: const Offset(-9, 0));
+      _shaded(c, _rr(20, 26, 80, 90, 14), t?.base ?? FoodInk.tomato, t?.dark ?? FoodInk.tomatoDark, by: const Offset(-9, 0));
       c
         ..drawRRect(_r(24, 10, 76, 28, 6), _f(FoodInk.butter))
         ..drawRRect(_r(28, 44, 72, 74, 6), _f(FoodInk.cream))
@@ -752,8 +870,8 @@ void paintFood(Canvas c, FoodArt art) {
         ..drawPath(g, _f(FoodInk.glass))
         ..save()
         ..clipPath(g)
-        ..drawRect(const Rect.fromLTRB(0, 38, 100, 100), _f(FoodInk.carrot))
-        ..drawRect(const Rect.fromLTRB(60, 38, 100, 100), _f(FoodInk.carrotDark))
+        ..drawRect(const Rect.fromLTRB(0, 38, 100, 100), _f(t?.base ?? FoodInk.carrot))
+        ..drawRect(const Rect.fromLTRB(60, 38, 100, 100), _f(t?.dark ?? FoodInk.carrotDark))
         ..restore();
     case FoodArt.beer:
       c.drawArc(_o(74, 56, 26, 34), -1.6, 3.2, false, _s(FoodInk.glass, 7));
@@ -813,9 +931,9 @@ void paintFood(Canvas c, FoodArt art) {
             ..close(),
           FoodInk.crust,
           FoodInk.crustDark);
-      _shaded(c, _oval(36, 38, 36, 36), FoodInk.pink, FoodInk.pinkDark, by: const Offset(-4, -4));
-      _shaded(c, _oval(64, 38, 36, 36), FoodInk.cream, FoodInk.creamShade, by: const Offset(-4, -4));
-      _shaded(c, _oval(50, 22, 34, 34), FoodInk.cocoa, FoodInk.cocoaDark, by: const Offset(-4, -4));
+      _shaded(c, _oval(36, 38, 36, 36), t?.light ?? FoodInk.pink, t?.base ?? FoodInk.pinkDark, by: const Offset(-4, -4));
+      _shaded(c, _oval(64, 38, 36, 36), t?.base ?? FoodInk.cream, t?.dark ?? FoodInk.creamShade, by: const Offset(-4, -4));
+      _shaded(c, _oval(50, 22, 34, 34), t?.milky ?? FoodInk.cocoa, t?.dark ?? FoodInk.cocoaDark, by: const Offset(-4, -4));
     case FoodArt.pizza:
       c.drawPath(
           Path()
@@ -867,5 +985,7 @@ void paintFood(Canvas c, FoodArt art) {
         ..drawCircle(const Offset(38, 46), 8, _f(FoodInk.tomato))
         ..drawCircle(const Offset(60, 52), 7, _f(FoodInk.tomato));
       _leaf(c, const Offset(50, 42), .3, 24, 9, FoodInk.leaf);
+    default:
+      _paintMore(c, look);
   }
 }

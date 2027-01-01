@@ -14,8 +14,58 @@ void main() {
     if (shotsEnabled) await loadShotFonts();
   });
   for (final b in Brightness.values) {
+    testWidgets('icon colours ${b.name}', (tester) async {
+      tester.view.physicalSize = const Size(1000, 1360);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final key = GlobalKey();
+      await tester.pumpWidget(MaterialApp(
+        theme: b == Brightness.dark ? FcTheme.dark() : FcTheme.light(),
+        home: RepaintBoundary(
+          key: key,
+          child: Scaffold(
+            body: Column(children: [
+              for (final a in FoodArt.values)
+                if (a.tints.isNotEmpty)
+                  Row(children: [for (final l in [a, for (final t in a.tints) a.tinted(t)]) Padding(padding: Insets.all(4), child: FoodGlyph(l, size: 80))]),
+            ]),
+          ),
+        ),
+      ));
+      await tester.pump(const Duration(milliseconds: 300));
+      final ro = key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+      await tester.runAsync(() async {
+        final bytes = await (await ro.toImage()).toByteData(format: ui.ImageByteFormat.png);
+        File('$shotsDir/tints_${b.name}.png').writeAsBytesSync(bytes!.buffer.asUint8List());
+      });
+    }, skip: !shotsEnabled);
+    testWidgets('icons ${b.name}', (tester) async {
+      tester.view.physicalSize = const Size(1330, 1650);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final key = GlobalKey();
+      await tester.pumpWidget(MaterialApp(
+        theme: b == Brightness.dark ? FcTheme.dark() : FcTheme.light(),
+        home: RepaintBoundary(
+          key: key,
+          child: Scaffold(
+            body: Wrap(children: [
+              for (final (_, icons) in FoodArt.sections)
+                for (final a in icons)
+                  SizedBox(width: 133, height: 150, child: Column(children: [FoodGlyph(a, size: 110), Text(a.label, style: FcType.footnote)])),
+            ]),
+          ),
+        ),
+      ));
+      await tester.pump(const Duration(milliseconds: 300));
+      final ro = key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+      await tester.runAsync(() async {
+        final bytes = await (await ro.toImage()).toByteData(format: ui.ImageByteFormat.png);
+        File('$shotsDir/icons_${b.name}.png').writeAsBytesSync(bytes!.buffer.asUint8List());
+      });
+    }, skip: !shotsEnabled);
     testWidgets('art ${b.name}', (tester) async {
-      tester.view.physicalSize = const Size(1000, 1500);
+      tester.view.physicalSize = const Size(1000, 1800);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
       final key = GlobalKey();

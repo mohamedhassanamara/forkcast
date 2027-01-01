@@ -43,7 +43,7 @@ class DayScreen extends ConsumerWidget {
             sliver: SliverList.list(children: [
               Center(
                 child: PlateView(
-                  items: plateItems(v.summary.entries),
+                  items: plateItems(v.summary.entries, ref.foodIcons),
                   progress: 1,
                   showRim: false,
                   size: math.min(Sizes.plate, MediaQuery.sizeOf(context).width - Space.screen * 2),
@@ -60,6 +60,11 @@ class DayScreen extends ConsumerWidget {
               ],
               Gap.v32,
               MealList(entries: v.summary.entries, day: day),
+              if (v.summary.supplements.isNotEmpty) ...[
+                Gap.v24,
+                Text('Supplements', style: FcType.headline.tint(c.textPrimary)),
+                Text(v.summary.supplements.map((s) => s.name).join(', '), style: FcType.subhead.tint(c.textSecondary)),
+              ],
             ]),
           ),
       ],

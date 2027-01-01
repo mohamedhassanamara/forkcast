@@ -444,14 +444,14 @@ class _Ways extends StatelessWidget {
 }
 
 /// The meal this person usually has now: one tap.
-class _Usual extends StatelessWidget {
+class _Usual extends ConsumerWidget {
   const _Usual({required this.meal, required this.slot, required this.onAdd});
   final UsualMeal meal;
   final MealSlot slot;
   final VoidCallback onAdd;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final c = context.fc;
     final names = meal.entries.map((e) => e.name.split(',').first).join(', ');
     return FcCard(
@@ -460,7 +460,7 @@ class _Usual extends StatelessWidget {
           width: Space.x10 + Space.x4 * (meal.entries.length.clamp(1, 3) - 1) + Space.x1,
           height: Space.touch,
           child: Stack(children: [
-            for (final (i, e) in meal.entries.take(3).indexed) Positioned(left: i * Space.x4, child: FoodGlyph(FoodArt.of(e.name))),
+            for (final (i, e) in meal.entries.take(3).indexed) Positioned(left: i * Space.x4, child: FoodGlyph(ref.foodIcons.of(e.name, foodId: e.foodId))),
           ]),
         ),
         Gap.h12,
@@ -479,7 +479,7 @@ class _Usual extends StatelessWidget {
 
 /// A food in a list: what it looks like, its name, and either the amount you
 /// had last time (one tap to repeat) or its energy per 100 g.
-class FoodHitTile extends StatelessWidget {
+class FoodHitTile extends ConsumerWidget {
   const FoodHitTile({required this.hit, required this.onTap, super.key, this.onAdd, this.onEdit, this.now});
   final FoodHit hit;
 
@@ -490,7 +490,7 @@ class FoodHitTile extends StatelessWidget {
   final VoidCallback? onEdit;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final c = context.fc;
     final kcal = hit.kcalPer100;
     final last = hit.lastGrams;
@@ -508,7 +508,7 @@ class FoodHitTile extends StatelessWidget {
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: Space.x12 + Space.x3),
             child: Row(children: [
-              ExcludeSemantics(child: FoodGlyph(FoodArt.of(hit.name, group: hit.isRecipe ? 'recipe' : hit.group), size: Space.x12)),
+              ExcludeSemantics(child: FoodGlyph(ref.foodIcons.of(hit.name, foodId: hit.isRecipe ? null : hit.id, group: hit.isRecipe ? 'recipe' : hit.group), size: Space.x12)),
               Gap.h12,
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
@@ -530,20 +530,20 @@ class FoodHitTile extends StatelessWidget {
   }
 }
 
-class _MealRow extends StatelessWidget {
+class _MealRow extends ConsumerWidget {
   const _MealRow({required this.meal, required this.onAdd, required this.onDelete});
   final ({MealTemplate template, List<MealTemplateItem> items}) meal;
   final VoidCallback onAdd;
   final VoidCallback onDelete;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final c = context.fc;
     final kcal = meal.items.fold<double>(0, (a, i) => a + (decodeNutrients(i.nutrientsJson ?? '{}')[NutrientKeys.energy] ?? 0));
     return ConstrainedBox(
       constraints: const BoxConstraints(minHeight: Space.x12 + Space.x3),
       child: Row(children: [
-        FoodGlyph(meal.items.isEmpty ? FoodArt.of(meal.template.name) : FoodArt.of(meal.items.first.name), size: Space.x12),
+        FoodGlyph(meal.items.isEmpty ? FoodLook.of(meal.template.name) : ref.foodIcons.of(meal.items.first.name, foodId: meal.items.first.foodId), size: Space.x12),
         Gap.h12,
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

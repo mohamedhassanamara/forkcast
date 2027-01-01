@@ -8,6 +8,7 @@ import 'package:forkcast/data/health/health_gateway.dart';
 import 'package:forkcast/data/repos/food_repository.dart';
 import 'package:forkcast/data/repos/log_repository.dart';
 import 'package:forkcast/data/repos/profile_repository.dart';
+import 'package:forkcast/data/repos/supplement_repository.dart';
 import 'package:forkcast/data/repos/water_repository.dart';
 import 'package:forkcast/domain/engine/dates.dart';
 import 'package:forkcast/domain/engine/day_scoring.dart';
@@ -81,11 +82,15 @@ class Dashboard {
     this.usual,
     this.latestWeighIn,
     required this.water,
+    this.supplements = const [],
   });
 
   /// The newest reading, exactly as the scale gave it.
   final WeightEntry? latestWeighIn;
   final WaterDay water;
+
+  /// What the user takes, by name.
+  final List<Supplement> supplements;
 
   /// What the trend is read from: the last 14 days.
   final int weighIns14;
@@ -169,7 +174,7 @@ class WeeklyReview {
   final double avgTarget;
   final double? tdeeStart;
   final double? tdeeEnd;
-  final List<({String name, double kcal})> topSources;
+  final List<({String name, double kcal, int? foodId})> topSources;
 
   /// Nutrient key → number of days under 70% of target.
   final List<(String, int)> lowNutrients;
@@ -288,7 +293,11 @@ class EngineService {
     final elevatedRhr = rhr7 != null && rhr28 != null && rhr7 - rhr28 >= 5;
     final bfValues = bodyFat.entries.toList()..sort((a, b) => a.key.compareTo(b.key));
     final latestBf = bfValues.isEmpty ? null : bfValues.last.value;
-    final latestLean = lean.isEmpty ? null : (lean.entries.toList()..sort((a, b) => a.key.compareTo(b.key))).last.value;
+    // Lean mass from before the newest weigh-in describes an older body: the
+    // body fat % carries over to the new weight, kilos don't.
+    final newestLean = lean.isEmpty ? null : (lean.entries.toList()..sort((a, b) => a.key.compareTo(b.key))).last;
+    final leanIsOld = newestLean != null && weightRows.isNotEmpty && newestLean.key < dateKey(weightRows.last.at);
+    final latestLean = leanIsOld && latestBf != null ? null : newestLean?.value;
     final bf28 = bfValues.where((e) => e.key >= dateKey(addDays(today, -28))).toList();
     final recomp = HealthRules.isRecomp(
       weightSlope28: trend.rate(28, today)?.kgPerWeek,
@@ -565,7 +574,7 @@ class EngineService {
     }
 
     // ---- Today -----------------------------------------------------------------
-    final summary = summaries[dateKey(today)] ?? DaySummary(day: today, entries: const [], totals: NutrientTotals.empty);
+    final summary = summaries[dateKey(today)] ?? await logs.summary(today);
     final nutrientTargets = NutrientTargets.build(dri: dri, sex: sex, age: age, kcal: targets.kcal);
     final nutrientScore = NutrientScorer.score(summary.totals, nutrientTargets);
     final projection = DayScoring.project(
@@ -742,6 +751,7 @@ class EngineService {
     return Dashboard(
       latestWeighIn: weightRows.lastOrNull,
       water: water,
+      supplements: await SupplementRepository(db).all(),
       profile: p,
       today: today,
       now: t,

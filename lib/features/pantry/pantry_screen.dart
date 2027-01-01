@@ -7,6 +7,7 @@ import 'package:forkcast/app/providers.dart';
 import 'package:forkcast/core/design/design.dart';
 import 'package:forkcast/core/format.dart';
 import 'package:forkcast/data/repos/log_repository.dart';
+import 'package:forkcast/data/repos/supplement_repository.dart';
 import 'package:forkcast/data/services/engine_service.dart';
 import 'package:forkcast/domain/engine/dates.dart';
 import 'package:forkcast/domain/engine/gap_fixer.dart';
@@ -15,6 +16,7 @@ import 'package:forkcast/domain/nutrients/catalog.dart';
 import 'package:forkcast/domain/nutrients/nutrient_math.dart';
 import 'package:forkcast/domain/nutrients/nutrient_targets.dart';
 import 'package:forkcast/features/log/log_actions.dart';
+import 'package:forkcast/features/pantry/supplements.dart';
 import 'package:forkcast/features/tour/tour_anchor.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -27,7 +29,8 @@ class JarView {
   final double value;
   final double target;
 
-  /// Share of today's foods that reported it.
+  /// Share of today's foods that reported it; 1 when a supplement gave some,
+  /// so a jar just filled never reads as unknown.
   final double known;
   final int tier;
   final Color color;
@@ -53,7 +56,7 @@ class JarView {
     }
 
     final t = d.summary.totals;
-    return [for (final n in list) JarView(n, t.get(n.key), d.nutrientTargets[n.key]!.value, t.completeness(n.key), d.game.codexTier(n.key).index, hue(n))]
+    return [for (final n in list) JarView(n, t.get(n.key), d.nutrientTargets[n.key]!.value, t.fromSupplements(n.key) ? 1 : t.completeness(n.key), d.game.codexTier(n.key).index, hue(n))]
       ..sort((a, b) => a.ratio.compareTo(b.ratio));
   }
 }
@@ -187,7 +190,10 @@ class PantryScreen extends ConsumerWidget {
                 ? '${low.first.nutrient.name} is the one running low.'
                 : '${low[0].nutrient.name} and ${low[1].nutrient.name} are lowest. Tap a jar to see what fills it.';
     final groups = [
-      if (empty) ('All jars', '', jars) else ...[
+      if (empty) ...[
+        ('From supplements', '', [for (final j in jars) if (j.value > 0) j]),
+        ('All jars', '', [for (final j in jars) if (j.value <= 0) j]),
+      ] else ...[
         ('Running low', 'under half of today’s target', low),
         ('Filling up', 'on the way', by(JarState.filling)),
         ('Full', 'target reached', covered),
@@ -204,6 +210,10 @@ class PantryScreen extends ConsumerWidget {
         SliverPadding(
           padding: Insets.fromLTRB(Space.screen, 0, Space.screen, 0),
           sliver: SliverToBoxAdapter(child: Text(lead, style: FcType.body.tint(c.textSecondary))),
+        ),
+        SliverPadding(
+          padding: Insets.fromLTRB(Space.screen, Space.x4, Space.screen, 0),
+          sliver: SliverToBoxAdapter(child: SupplementStrip(dash: d)),
         ),
         for (final (title, sub, list) in shown)
             SliverPadding(
@@ -290,7 +300,9 @@ class _JarSheetState extends ConsumerState<_JarSheet> {
     if (j == null) return const SizedBox.shrink();
     final sources = [
       for (final e in d.summary.entries)
-        if ((e.nutrients[widget.nutrientKey] ?? 0) > 0) (e, e.nutrients[widget.nutrientKey]!),
+        if ((e.nutrients[widget.nutrientKey] ?? 0) > 0) (e.name, e.nutrients[widget.nutrientKey]!, ref.foodIcons.of(e.name, foodId: e.foodId)),
+      for (final s in d.summary.supplements)
+        if ((s.nutrients[widget.nutrientKey] ?? 0) > 0) (s.name, s.nutrients[widget.nutrientKey]!, null),
     ]..sort((a, b) => b.$2.compareTo(a.$2));
     final silent = d.summary.entries.where((e) => e.nutrients[widget.nutrientKey] == null).length;
     final days = d.game.codexDays[widget.nutrientKey] ?? 0;
@@ -317,13 +329,13 @@ class _JarSheetState extends ConsumerState<_JarSheet> {
         if (sources.isNotEmpty) ...[
           Gap.v24,
           Text('From today', style: FcType.headline.tint(c.textPrimary)),
-          for (final (e, v) in sources.take(4))
+          for (final (name, v, art) in sources.take(4))
             Padding(
               padding: Insets.only(t: Space.x2),
               child: Row(children: [
-                FoodGlyph(FoodArt.of(e.name), size: Space.x8),
+                if (art == null) SizedBox(width: Space.x8, child: Icon(FcIcons.pill, size: Sizes.icon, color: c.textSecondary)) else FoodGlyph(art, size: Space.x8),
                 Gap.h12,
-                Expanded(child: Text(e.name, style: FcType.subhead.tint(c.textPrimary), maxLines: 1, overflow: TextOverflow.ellipsis)),
+                Expanded(child: Text(name, style: FcType.subhead.tint(c.textPrimary), maxLines: 1, overflow: TextOverflow.ellipsis)),
                 Text(Fmt.nutrient(widget.nutrientKey, v), style: FcType.subhead.semibold.tabular.tint(c.textPrimary)),
               ]),
             ),
@@ -338,7 +350,7 @@ class _JarSheetState extends ConsumerState<_JarSheet> {
             Padding(
               padding: Insets.v(Space.x1),
               child: Row(children: [
-                FoodGlyph(FoodArt.of(s.name)),
+                FoodGlyph(FoodLook.of(s.name)),
                 Gap.h12,
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -357,6 +369,8 @@ class _JarSheetState extends ConsumerState<_JarSheet> {
                 ),
               ]),
             ),
+        Gap.v24,
+        JarSupplements(dash: d, nutrientKey: widget.nutrientKey),
       ]),
     );
   }
@@ -383,9 +397,10 @@ Future<void> showNutrientTable(BuildContext context, Dashboard dash) => showFcSh
                 for (final n in NutrientCatalog.all.where((x) => x.category == cat))
                   _Row(
                     nutrient: n,
-                    value: totals.knownCount(n.key) == 0 ? null : totals.get(n.key),
+                    value: totals.isKnown(n.key) ? totals.get(n.key) : null,
                     coverage: totals.completeness(n.key),
                     target: dash.nutrientTargets[n.key],
+                    overLimit: dash.nutrientTargets[n.key]?.exceedsUl(totals) ?? false,
                   ),
               ],
           ]),
@@ -402,18 +417,18 @@ String _cat(NutrientCategory c) => switch (c) {
     };
 
 class _Row extends StatelessWidget {
-  const _Row({required this.nutrient, required this.value, required this.coverage, required this.target});
+  const _Row({required this.nutrient, required this.value, required this.coverage, required this.target, required this.overLimit});
   final Nutrient nutrient;
   final double? value;
   final double coverage;
   final NutrientTarget? target;
+  final bool overLimit;
 
   @override
   Widget build(BuildContext context) {
     final c = context.fc;
     final v = value;
     final t = target?.value;
-    final ul = target?.ul;
     final limit = nutrient.targetType == TargetType.limit;
     final r = t == null || t == 0 || v == null ? null : v / t;
     return Padding(
@@ -426,7 +441,7 @@ class _Row extends StatelessWidget {
         ]),
         if (r != null) ...[Gap.v4, FcProgressBar(value: r, height: Space.x1, color: limit && r > 1 ? c.loss : r >= 1 ? c.win : c.textSecondary)],
         if (coverage < 1 && v != null) Text('${Fmt.pct(coverage)} of foods reported this', style: FcType.footnote.tint(c.textSecondary)),
-        if (ul != null && v != null && v > ul) Text('Above the upper limit of ${Fmt.nutrient(nutrient.key, ul)}', style: FcType.footnote.tint(c.warning)),
+        if (overLimit) Text('Above ${upperLimitText(target!)}', style: FcType.footnote.tint(c.warning)),
       ]),
     );
   }

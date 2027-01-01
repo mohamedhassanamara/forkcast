@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_timezone/flutter_timezone.dart';
+import 'package:forkcast/core/design/art/food_art.dart';
 import 'package:forkcast/data/db/database.dart';
 import 'package:forkcast/data/health/health_gateway.dart';
 import 'package:forkcast/data/health/real_health_gateway.dart';
@@ -10,6 +11,7 @@ import 'package:forkcast/data/repos/food_repository.dart';
 import 'package:forkcast/data/repos/log_repository.dart';
 import 'package:forkcast/data/repos/profile_repository.dart';
 import 'package:forkcast/data/repos/shop_repository.dart';
+import 'package:forkcast/data/repos/supplement_repository.dart';
 import 'package:forkcast/data/repos/water_repository.dart';
 import 'package:forkcast/data/services/backup_service.dart';
 import 'package:forkcast/data/services/capture_service.dart';
@@ -54,6 +56,10 @@ final waterRepoProvider = Provider((ref) {
   final sync = ref.watch(healthSyncProvider);
   return WaterRepository(ref.watch(dbProvider), onWritten: sync.enqueueWater, onSamplesRemoved: sync.enqueueDeleteSamples);
 });
+final supplementRepoProvider = Provider((ref) {
+  final sync = ref.watch(healthSyncProvider);
+  return SupplementRepository(ref.watch(dbProvider), onTaken: sync.enqueueSupplement, onSamplesRemoved: sync.enqueueDeleteSamples);
+});
 final dayServiceProvider = Provider((ref) => DayService(ref.watch(dbProvider)));
 final backupServiceProvider = Provider((ref) => BackupService(ref.watch(dbProvider)));
 final captureServiceProvider = Provider(
@@ -74,6 +80,18 @@ class DataVersion extends Notifier<int> {
 }
 
 final dataVersionProvider = NotifierProvider<DataVersion, int>(DataVersion.new);
+
+/// Food icons picked by hand. Kept while it reloads, so icons never flash back.
+final foodIconsProvider = FutureProvider<FoodIcons>((ref) async {
+  ref.watch(dataVersionProvider);
+  return FoodIcons({
+    for (final MapEntry(key: id, value: icon) in (await ref.watch(foodRepoProvider).pickedIcons()).entries) id: ?FoodLook.parse(icon),
+  });
+});
+
+extension FoodIconsRef on WidgetRef {
+  FoodIcons get foodIcons => watch(foodIconsProvider).value ?? const FoodIcons({});
+}
 
 final profileProvider = StreamProvider<UserProfile?>((ref) => ref.watch(profileRepoProvider).watch());
 

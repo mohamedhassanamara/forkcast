@@ -29,7 +29,7 @@ class MealEntryView {
   final String meta;
   final double kcal;
   final FoodOrigin? origin;
-  final FoodArt? art;
+  final FoodLook? art;
   final bool deletable;
   final VoidCallback? onTap;
   final VoidCallback? onDelete;
@@ -127,7 +127,7 @@ class EntryRow extends StatelessWidget {
           child: Padding(
             padding: Insets.v(Space.x2),
             child: Row(children: [
-              ExcludeSemantics(child: FoodGlyph(entry.art ?? FoodArt.of(entry.name))),
+              ExcludeSemantics(child: FoodGlyph(entry.art ?? FoodLook.of(entry.name))),
               Gap.h12,
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [

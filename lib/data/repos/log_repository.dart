@@ -71,9 +71,12 @@ class UsualMeal {
 
 /// Per-day intake summary used by the engines.
 class DaySummary {
-  const DaySummary({required this.day, required this.entries, required this.totals});
+  const DaySummary({required this.day, required this.entries, required this.totals, this.supplements = const []});
   final DateTime day;
   final List<LogEntry> entries;
+
+  /// Doses taken that day, oldest first. Their nutrients are in [totals].
+  final List<SupplementEntry> supplements;
   final NutrientTotals totals;
 
   double get kcal => totals.get(NutrientKeys.energy);
@@ -181,22 +184,37 @@ class LogRepository {
         ..orderBy([(e) => OrderingTerm(expression: e.eatenAt)]))
       .get();
 
+  Future<List<SupplementEntry>> _supplements(DateTime from, DateTime to) => (db.select(db.supplementEntries)
+        ..where((e) => e.date.isBetweenValues(dateKey(from), dateKey(to)))
+        ..orderBy([(e) => OrderingTerm(expression: e.at), (e) => OrderingTerm(expression: e.id)]))
+      .get();
+
+  static DaySummary _summary(DateTime day, List<LogEntry> entries, List<SupplementEntry> supplements) => DaySummary(
+        day: day,
+        entries: entries,
+        supplements: supplements,
+        totals: NutrientTotals.of(entries.map((x) => x.nutrients), supplements: supplements.map((x) => decodeNutrients(x.nutrientsJson))),
+      );
+
+  /// Every day with food. A day with nothing but a supplement is not a logged
+  /// day, so it is left out here; [summary] always has it.
   Future<Map<int, DaySummary>> summaries(DateTime from, DateTime to) async {
     final entries = await between(from, to);
+    final pills = <int, List<SupplementEntry>>{};
+    for (final s in await _supplements(from, to)) {
+      pills.putIfAbsent(s.date, () => []).add(s);
+    }
     final byDay = <int, List<LogEntry>>{};
     for (final e in entries) {
       byDay.putIfAbsent(e.date, () => []).add(e);
     }
     return {
       for (final e in byDay.entries)
-        e.key: DaySummary(day: fromDateKey(e.key), entries: e.value, totals: NutrientTotals.of(e.value.map((x) => x.nutrients))),
+        e.key: _summary(fromDateKey(e.key), e.value, pills[e.key] ?? const []),
     };
   }
 
-  Future<DaySummary> summary(DateTime day) async {
-    final entries = await forDay(day);
-    return DaySummary(day: dayOf(day), entries: entries, totals: NutrientTotals.of(entries.map((x) => x.nutrients)));
-  }
+  Future<DaySummary> summary(DateTime day) async => _summary(dayOf(day), await forDay(day), await _supplements(day, day));
 
   /// Copy every entry of [slot] on [from] to [toSlot] on [to]. Returns the new
   /// entry ids, for undo.
@@ -286,13 +304,15 @@ class LogRepository {
   }
 
   /// Top calorie sources between two days.
-  Future<List<({String name, double kcal})>> topSources(DateTime from, DateTime to, {int limit = 5}) async {
+  Future<List<({String name, double kcal, int? foodId})>> topSources(DateTime from, DateTime to, {int limit = 5}) async {
     final entries = await between(from, to);
     final by = <String, double>{};
+    final ids = <String, int?>{};
     for (final e in entries) {
       by[e.name] = (by[e.name] ?? 0) + e.kcal;
+      ids[e.name] = e.foodId ?? ids[e.name];
     }
-    final list = by.entries.map((e) => (name: e.key, kcal: e.value)).toList()..sort((a, b) => b.kcal.compareTo(a.kcal));
+    final list = by.entries.map((e) => (name: e.key, kcal: e.value, foodId: ids[e.key])).toList()..sort((a, b) => b.kcal.compareTo(a.kcal));
     return list.take(limit).toList();
   }
 }

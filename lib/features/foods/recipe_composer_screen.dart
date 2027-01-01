@@ -167,7 +167,7 @@ class _RecipeComposerScreenState extends ConsumerState<RecipeComposerScreen> {
           padding: Insets.fromLTRB(Space.screen, 0, Space.screen, Space.x3),
           child: Row(children: [
             PlateView(
-              items: [for (final i in _items) PlateItem(id: identityHashCode(i), art: FoodArt.of(i.name), weight: i.grams)],
+              items: [for (final i in _items) PlateItem(id: identityHashCode(i), art: ref.foodIcons.of(i.name, foodId: i.foodId), weight: i.grams)],
               progress: 0,
               showRim: false,
               size: Space.x20 * 1.9,
@@ -257,16 +257,16 @@ class _RecipeComposerScreenState extends ConsumerState<RecipeComposerScreen> {
   }
 }
 
-class _IngredientRow extends StatefulWidget {
+class _IngredientRow extends ConsumerStatefulWidget {
   const _IngredientRow({required this.item, required this.onChanged, required this.onRemove});
   final _Ing item;
   final VoidCallback onChanged;
   final VoidCallback onRemove;
   @override
-  State<_IngredientRow> createState() => _IngredientRowState();
+  ConsumerState<_IngredientRow> createState() => _IngredientRowState();
 }
 
-class _IngredientRowState extends State<_IngredientRow> {
+class _IngredientRowState extends ConsumerState<_IngredientRow> {
   late final _g = TextEditingController(text: widget.item.grams.round().toString());
   @override
   void dispose() {
@@ -281,7 +281,7 @@ class _IngredientRowState extends State<_IngredientRow> {
     return Padding(
       padding: Insets.v(Space.x1),
       child: Row(children: [
-        FoodGlyph(FoodArt.of(widget.item.name)),
+        FoodGlyph(ref.foodIcons.of(widget.item.name, foodId: widget.item.foodId)),
         Gap.h12,
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

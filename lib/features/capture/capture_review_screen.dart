@@ -134,7 +134,7 @@ class _CaptureReviewScreenState extends ConsumerState<CaptureReviewScreen> {
               child: ListView(padding: Insets.fromLTRB(Space.screen, 0, Space.screen, Space.x10), children: [
                 Center(
                   child: PlateView(
-                    items: [for (final i in on) PlateItem(id: identityHashCode(i), art: FoodArt.of(i.name), weight: i.nutrients[NutrientKeys.energy] ?? 0)],
+                    items: [for (final i in on) PlateItem(id: identityHashCode(i), art: ref.foodIcons.of(i.name, foodId: i.useVerified ? i.match?.id : null), weight: i.nutrients[NutrientKeys.energy] ?? 0)],
                     progress: _items.isEmpty ? 0 : _served / _items.length,
                     size: math.min(Sizes.plate - Space.x10, MediaQuery.sizeOf(context).width - Space.x20),
                     semanticLabel: 'Plate with ${plural(on.length, 'food')}',
@@ -268,7 +268,7 @@ class _Food extends ConsumerWidget {
           child: Padding(
             padding: Insets.v(Space.x2),
             child: Row(children: [
-              FoodGlyph(FoodArt.of(it.name), size: Space.x12),
+              FoodGlyph(ref.foodIcons.of(it.name, foodId: it.useVerified ? it.match?.id : null), size: Space.x12),
               Gap.h12,
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

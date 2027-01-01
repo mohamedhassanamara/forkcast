@@ -81,7 +81,7 @@ class _EditEntryState extends ConsumerState<_EditEntry> {
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         if (e.external || e.grams <= 0)
           Row(children: [
-            FoodGlyph(FoodArt.of(e.name), size: Sizes.badge),
+            FoodGlyph(ref.foodIcons.of(e.name, foodId: e.foodId), size: Sizes.badge),
             Gap.h16,
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -97,7 +97,7 @@ class _EditEntryState extends ConsumerState<_EditEntry> {
             nutrients: nutrients,
             portions: _portions,
             dash: ref.watch(dashboardProvider).value,
-            art: FoodArt.of(e.name),
+            art: ref.foodIcons.of(e.name, foodId: e.foodId),
           ),
         if (e.external) ...[
           Gap.v16,

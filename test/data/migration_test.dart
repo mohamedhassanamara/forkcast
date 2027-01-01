@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:forkcast/data/db/database.dart';
 import 'package:forkcast/data/repos/food_repository.dart';
 import 'package:forkcast/data/repos/log_repository.dart';
+import 'package:forkcast/data/repos/supplement_repository.dart';
 import 'package:forkcast/data/services/backup_service.dart';
 import 'package:sqlite3/common.dart' show CommonDatabase;
 
@@ -46,7 +47,11 @@ void main() {
     expect((await foods.per100(2))['carbs_g'], 5, reason: 'verified foods are untouched');
     expect((await foods.per100(3))['carbs_g'], 60);
 
+    expect(await foods.pickedIcons(), isEmpty);
+    await foods.updateFood(3, name: 'Oat bar', per100: await foods.per100(3), icon: 'cookie');
+    expect(await foods.pickedIcons(), {3: 'cookie'});
     expect(await db.select(db.waterEntries).get(), isEmpty);
+    expect(await db.select(db.supplementEntries).get(), isEmpty);
     expect(await db.select(db.purchases).get(), isEmpty);
     expect(await db.select(db.foodCorrections).get(), isEmpty);
     expect(await db.select(db.ignoredSamples).get(), isEmpty);
@@ -64,7 +69,7 @@ void main() {
     await db.close();
   });
 
-  test('v2 → v3 keeps the profile and weigh-ins and adds water', () async {
+  test('v2 → latest keeps the profile and weigh-ins, adds water and supplements', () async {
     final db = AppDatabase(
       NativeDatabase.memory(setup: (raw) {
         if (raw.userVersion != 0) return;
@@ -85,6 +90,9 @@ void main() {
     expect((await db.select(db.weightEntries).getSingle()).kg, 91.35);
     await db.into(db.waterEntries).insert(WaterEntriesCompanion.insert(at: DateTime(2026, 12, 29, 8), ml: 250));
     expect(await db.select(db.waterEntries).get(), hasLength(1));
+    final pills = SupplementRepository(db);
+    await pills.take((await pills.get(await pills.create('D3', {'vitamin_d_mcg': 25}, now: DateTime(2026, 12, 29))))!, DateTime(2026, 12, 29, 8));
+    expect((await LogRepository(db).summary(DateTime(2026, 12, 29))).totals.get('vitamin_d_mcg'), 25);
     await db.close();
   });
 

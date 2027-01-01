@@ -108,7 +108,7 @@
   "tMicUnknownTitle": "Inconnu n'est pas zéro",
   "tMicUnknownBody": "Beaucoup d'aliments ne listent pas tout. Ces bocaux indiquent inconnu, jamais vide.",
   "tMicGapTitle": "Du manque à l'assiette",
-  "tMicGapBody": "Touchez un bocal pour voir ce qui le remplit. Le plus en enregistre un aussitôt.",
+  "tMicGapBody": "Touchez un bocal pour voir les aliments et compléments qui le remplissent. Le plus en enregistre un aussitôt.",
   "tMicLimitTitle": "Plutôt des chiffres ?",
   "tMicLimitBody": "Ceci ouvre chaque nutriment en chiffres. Une alerte signale aussi les limites dépassées.",
   "tMicHeatTitle": "Deux semaines d'un coup d'œil",

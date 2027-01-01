@@ -162,6 +162,7 @@ class FoodRepository {
     String? sourceRef,
     bool verified = false,
     double? defaultServingG,
+    String? icon,
     List<PortionOption> portions = const [],
   }) async {
     final id = await db.transaction(() async {
@@ -172,6 +173,7 @@ class FoodRepository {
             sourceRef: Value(sourceRef),
             verified: Value(verified),
             defaultServingG: Value(defaultServingG),
+            icon: Value(icon),
             createdAt: clock(),
           ));
       await _writeNutrients(id, per100);
@@ -184,18 +186,24 @@ class FoodRepository {
     return id;
   }
 
-  Future<void> updateFood(int id, {required String name, String? brand, required NutrientMap per100, double? defaultServingG}) async {
+  Future<void> updateFood(int id, {required String name, String? brand, required NutrientMap per100, double? defaultServingG, String? icon}) async {
     await db.transaction(() async {
       await (db.update(db.foods)..where((f) => f.id.equals(id))).write(FoodsCompanion(
             name: Value(name),
             brand: Value(brand),
             defaultServingG: Value(defaultServingG),
+            icon: Value(icon),
           ));
       await (db.delete(db.foodNutrients)..where((n) => n.foodId.equals(id))).go();
       await _writeNutrients(id, per100);
     });
     invalidate();
   }
+
+  /// Icons picked by hand, by food id. Every other food follows its name.
+  Future<Map<int, String>> pickedIcons() async => {
+        for (final f in await (db.select(db.foods)..where((f) => f.icon.isNotNull())).get()) f.id: f.icon!,
+      };
 
   Future<void> archiveFood(int id) => _setArchived(id, true);
   Future<void> unarchiveFood(int id) => _setArchived(id, false);

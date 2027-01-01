@@ -16,8 +16,8 @@ import 'package:forkcast/features/today/entry_sheets.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The day's entries as foods for the plate, biggest first by energy.
-List<PlateItem> plateItems(Iterable<LogEntry> entries) => [
-      for (final e in entries) PlateItem(id: e.id, art: FoodArt.of(e.name), weight: e.kcal),
+List<PlateItem> plateItems(Iterable<LogEntry> entries, FoodIcons icons) => [
+      for (final e in entries) PlateItem(id: e.id, art: icons.of(e.name, foodId: e.foodId), weight: e.kcal),
     ];
 
 /// Meals of one day (today or a past one) with add, edit, delete and undo.
@@ -54,6 +54,7 @@ class _Meal extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final c = context.fc;
     final today = dayOf(ref.read(clockProvider)());
+    final icons = ref.foodIcons;
     return MealSection(
       title: slot.label,
       onAdd: () => unawaited(openLog(context, LogTarget(day, slot))),
@@ -87,6 +88,7 @@ class _Meal extends ConsumerWidget {
               if (e.external) 'from Apple Health',
             ].join(' · '),
             kcal: e.kcal,
+            art: icons.of(e.name, foodId: e.foodId),
             origin: _origin(e),
             deletable: !e.external,
             onTap: () => unawaited(showEditEntrySheet(context, ref, e)),

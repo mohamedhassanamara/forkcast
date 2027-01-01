@@ -92,6 +92,7 @@ abstract final class FcIcons {
   static const apple = IconData(0xe516, fontFamily: 'PhosphorRegular');
   static const clipboard = IconData(0xe196, fontFamily: 'PhosphorRegular');
   static const sun = IconData(0xe472, fontFamily: 'PhosphorRegular');
+  static const pill = IconData(0xe700, fontFamily: 'PhosphorRegular');
   static const drop = IconData(0xe210, fontFamily: 'PhosphorRegular');
   static const dropOn = IconData(0xe210, fontFamily: 'PhosphorFill');
   static const sneaker = IconData(0xe80c, fontFamily: 'PhosphorRegular');
